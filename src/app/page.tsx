@@ -1,3 +1,6 @@
+// 28Nov2026 - Used Claude Code to add Dubai hero videos and drop the Utah car, Utah bushes and second Dolomites clips; shuffle all hero clips
+// 28Nov2026 - Used Claude Code to make hero RSVP a prefetched client-side link
+// 28Nov2026 - Used Claude Code to point hero RSVP to the on-site /rsvp page
 // 22Oct2026 - Used Composer via Cursor to restyle homepage hero to match E2 bright-middle outline RSVP mocks
 // 22Oct2026 - Used Composer via Cursor to add muted Everywhere track with sound toggle by place name
 // 22Oct2026 - Used Composer via Cursor to wait for canplaythrough before hero advances + cache-bust reencoded clips
@@ -38,6 +41,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, type SyntheticEvent } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useI18n } from "@/lib/i18n/context";
 import { heroTitleFont, forum } from "@/lib/fonts";
@@ -45,7 +49,8 @@ import { heroTitleFont, forum } from "@/lib/fonts";
 let homeHasAnimated = false;
 
 const MEDIA_BASE = "https://media.rickyandrosa.com";
-const RSVP_URL = "https://rsvp.rickyandrosa.com";
+const RSVP_URL = "/rsvp";
+const MotionLink = motion.create(Link);
 /** Bumps when hero MP4s change so browsers drop old immutable caches. */
 const HERO_CACHE_BUST = "v=20261022f";
 /** Fleetwood Mac — “I want to be with you everywhere”. Upload via `npm run upload-media`. */
@@ -72,15 +77,12 @@ const HERO_VIDEOS: HeroVideo[] = [
   { src: heroSrc("Norway00010920.mp4"), objectPosition: "30% 65%", location: "Blåisvatnet, Norway" },
   { src: heroSrc("Zion00007503.mp4"), objectPosition: "40% 55%", location: "Utah" },
   { src: heroSrc("Zion00008579.mp4"), objectPosition: "40% 60%", location: "Utah" },
-  { src: heroSrc("Zion00015383.mp4"), location: "Utah" },
   { src: heroSrc("CostaRica00023976.mp4"), objectPosition: "50% 70%", location: "Playa Cocles, Costa Rica" },
-  { src: heroSrc("Zion00001567.mp4"), location: "Utah" },
   { src: heroSrc("Dolomites00003000.mp4"), location: "Dolomites, Italy" },
-  { src: heroSrc("Dolomites00011000.mp4"), location: "Dolomites, Italy" },
+  { src: heroSrc("Dubai00000000.mp4"), location: "Dubai, UAE" },
+  { src: heroSrc("DubaiDesert00000360.mp4"), objectPosition: "45% 50%", location: "Arabian Desert" },
+  { src: heroSrc("DubaiDunes00000000.mp4"), location: "Arabian Desert" },
 ];
-
-const OPENING_ZION = HERO_VIDEOS.find((v) => v.src.includes("Zion00007503"))!;
-const OPENING_DOLOMITES = HERO_VIDEOS.find((v) => v.src.includes("Dolomites00003000"))!;
 
 function shuffleArray<T>(arr: T[]): T[] {
   const shuffled = [...arr];
@@ -91,12 +93,17 @@ function shuffleArray<T>(arr: T[]): T[] {
   return shuffled;
 }
 
-/** Dolomites first, Zion second, then a shuffle of the rest. Later cycles reshuffle all. */
+/** Fully random order; later cycles reshuffle without repeating the clip just shown. */
 function buildOpeningQueue(): HeroVideo[] {
-  const rest = HERO_VIDEOS.filter(
-    (v) => v.src !== OPENING_ZION.src && v.src !== OPENING_DOLOMITES.src,
-  );
-  return [OPENING_DOLOMITES, OPENING_ZION, ...shuffleArray(rest)];
+  return shuffleArray(HERO_VIDEOS);
+}
+
+function reshuffleAfter(last: HeroVideo | undefined): HeroVideo[] {
+  const queue = shuffleArray(HERO_VIDEOS);
+  if (last && queue.length > 1 && queue[0].src === last.src) {
+    [queue[0], queue[1]] = [queue[1], queue[0]];
+  }
+  return queue;
 }
 
 function useRotatingVideo(intervalMs = 8000) {
@@ -116,7 +123,7 @@ function useRotatingVideo(intervalMs = 8000) {
     nextReadyRef.current = false;
     posRef.current += 1;
     if (posRef.current >= queueRef.current.length) {
-      queueRef.current = shuffleArray(HERO_VIDEOS);
+      queueRef.current = reshuffleAfter(queueRef.current[queueRef.current.length - 1]);
       posRef.current = 0;
     }
     setCurrent(queueRef.current[posRef.current]);
@@ -414,10 +421,8 @@ export default function Home() {
           {t.home.city}
         </motion.p>
 
-        <motion.a
+        <MotionLink
           href={RSVP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
           initial={homeHasAnimated ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           whileHover={{ scale: 1.03 }}
@@ -431,7 +436,7 @@ export default function Home() {
           onTouchStart={(e) => e.stopPropagation()}
         >
           {t.nav.rsvp}
-        </motion.a>
+        </MotionLink>
       </div>
 
       {/* Place name + sound — bottom right */}

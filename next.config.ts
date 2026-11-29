@@ -1,14 +1,9 @@
+// 28Nov2026 - Used Claude Code to unhide Events, Bologna Guide, and Our Story
 import type { NextConfig } from "next";
 
 const showAllPages = process.env.NEXT_PUBLIC_SHOW_ALL_PAGES === "true";
 
 const hiddenPageRedirects = [
-  { source: "/events", destination: "/", permanent: false },
-  { source: "/events/:path*", destination: "/", permanent: false },
-  { source: "/bologna-guide", destination: "/", permanent: false },
-  { source: "/bologna-guide/:path*", destination: "/", permanent: false },
-  { source: "/our-story", destination: "/", permanent: false },
-  { source: "/our-story/:path*", destination: "/", permanent: false },
   { source: "/reverse-registry", destination: "/", permanent: false },
   { source: "/reverse-registry/:path*", destination: "/", permanent: false },
   { source: "/singles", destination: "/", permanent: false },

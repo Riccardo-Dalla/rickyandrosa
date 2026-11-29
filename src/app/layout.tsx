@@ -1,3 +1,4 @@
+// 28Nov2026 - Used Claude Code to preconnect to RSVPify, mount the persistent RSVP embed, and remove the site footer
 // 22Oct2026 - Used Composer via Cursor to wire Quasar Velour CSS variable on root layout
 // 22Oct2026 - Used Composer via Cursor to wire Xyric Nocturne CSS variable on root layout
 // 22Oct2026 - Used Composer via Cursor to wire Allura CSS variable on root layout
@@ -21,7 +22,7 @@ import {
 } from "@/lib/fonts";
 import { I18nProvider } from "@/lib/i18n/context";
 import { Navigation } from "@/components/Navigation";
-import { Footer } from "@/components/Footer";
+import { RsvpEmbed } from "@/components/RsvpEmbed";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -85,6 +86,10 @@ export default function RootLayout({
         <meta name="theme-color" content="#1A1614" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        {/* Warm up RSVPify (form embed on /rsvp) */}
+        <link rel="preconnect" href="https://rickyandrosa.rsvpify.com" />
+        <link rel="preconnect" href="https://cdn.rsvpify.com" />
+        <link rel="preconnect" href="https://assets.rsvpify.com" crossOrigin="anonymous" />
       </head>
       <body
         className={`${spectral.variable} ${inter.variable} ${greatVibes.variable} ${forum.variable} ${pinyonScript.variable} ${parisienne.variable} ${italianno.variable} ${allura.variable} ${playfairDisplay.variable} antialiased`}
@@ -97,7 +102,7 @@ export default function RootLayout({
         <I18nProvider>
           <Navigation />
           <main className="bg-ivory">{children}</main>
-          <Footer />
+          <RsvpEmbed />
         </I18nProvider>
       </body>
     </html>

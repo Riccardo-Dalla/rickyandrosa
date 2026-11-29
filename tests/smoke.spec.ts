@@ -39,7 +39,16 @@ test("Navigation is visible on homepage", async ({ page }) => {
   await expect(nav).toBeVisible({ timeout: 10000 });
 });
 
-const hiddenRoutes = ["/events", "/bologna-guide", "/our-story", "/reverse-registry"];
+const publicRoutes = ["/events", "/bologna-guide", "/our-story", "/rsvp"];
+
+for (const route of publicRoutes) {
+  test(`${route} loads without errors`, async ({ page }) => {
+    const response = await page.goto(route, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(200);
+  });
+}
+
+const hiddenRoutes = ["/reverse-registry"];
 const showAllPages = process.env.NEXT_PUBLIC_SHOW_ALL_PAGES === "true";
 
 for (const route of hiddenRoutes) {

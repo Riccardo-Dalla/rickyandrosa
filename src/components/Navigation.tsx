@@ -1,6 +1,7 @@
 // 22Oct2026 - Used Composer via Cursor to soften homepage minimal-nav logo hierarchy
 // 22Oct2026 - Used Composer via Cursor to fix mobile burger X gap at center cross
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav item
+// 28Nov2026 - Used Claude Code to always show the menu, drop Reverse Registry, point RSVP to /rsvp, and keep the bar transparent until scrolled
 "use client";
 
 import { useState, useEffect } from "react";
@@ -10,28 +11,21 @@ import { motion, AnimatePresence } from "framer-motion";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/lib/i18n/context";
 
-const showAllPages = process.env.NEXT_PUBLIC_SHOW_ALL_PAGES === "true";
-
 function useNavItems() {
   const { t } = useI18n();
-  const allItems = [
+  return [
     { label: t.nav.home, href: "/" },
     { label: t.nav.events, href: "/events" },
     { label: t.nav.bolognaGuide, href: "/bologna-guide" },
     { label: t.nav.ourStory, href: "/our-story" },
-    { label: t.nav.reverseRegistry, href: "/reverse-registry" },
-    { label: t.nav.rsvp, href: "https://rsvp.rickyandrosa.com", external: true },
+    { label: t.nav.rsvp, href: "/rsvp" },
   ];
-  
-  if (showAllPages) return allItems;
-  return [];
 }
 
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const isSaveTheDate = pathname === "/save-the-date";
   const { t } = useI18n();
   const NAV_ITEMS = useNavItems();
@@ -48,29 +42,8 @@ export function Navigation() {
 
   if (isSaveTheDate || pathname?.startsWith("/singles")) return null;
 
-  const showSolid = scrolled || !isHome;
-
-  // Minimal nav for homepage when feature flag is off
-  if (isHome && !showAllPages) {
-    return (
-      <motion.header
-        initial={false}
-        animate={{ y: 0 }}
-        className="fixed top-0 left-0 right-0 z-50"
-      >
-        <nav className="flex items-center justify-between px-4 py-4 sm:px-6" style={{ paddingTop: "max(1rem, env(safe-area-inset-top, 0px))" }}>
-          <Link href="/" className="block shrink-0" aria-label="R&R Home">
-            <img
-              src="https://media.rickyandrosa.com/rr-logo-gold.png"
-              alt="R&R"
-              className="h-8 w-auto opacity-90"
-            />
-          </Link>
-          <LanguageToggle className="relative z-50 text-white/90" />
-        </nav>
-      </motion.header>
-    );
-  }
+  // Transparent over every page's dark top section; solid once scrolled onto ivory content
+  const showSolid = scrolled;
 
   return (
     <>
