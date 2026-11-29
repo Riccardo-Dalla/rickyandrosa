@@ -40,6 +40,11 @@
   --color-deep: #1A1614;
   /* Save-the-date invite modal & forest-themed panels */
   --color-forest: #081410;
+  /* R&R Wedding Design System palette (28Nov2026 - Used Claude Code to add brand tokens) */
+  --color-rr-green: #1F3A2E;
+  --color-rr-gold: #C5A47E;
+  --color-rr-blush: #E7C2BC;
+  --color-rr-cream: #F7F4F1;
 }
 
 @theme inline {
@@ -53,6 +58,10 @@
   --color-card: var(--color-card);
   --color-deep: var(--color-deep);
   --color-forest: var(--color-forest);
+  --color-rr-green: var(--color-rr-green);
+  --color-rr-gold: var(--color-rr-gold);
+  --color-rr-blush: var(--color-rr-blush);
+  --color-rr-cream: var(--color-rr-cream);
 
   /* Spectral = default body / editorial serif; Inter = UI & H2-style labels; Great Vibes = script date/H1; Pinyon = --font-pinyon on body + --font-monogram alias (see body {}) */
   --font-serif: var(--font-spectral);

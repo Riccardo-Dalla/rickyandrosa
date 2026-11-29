@@ -1,6 +1,7 @@
 // 22Oct2026 - Used Composer via Cursor to add homepage dateShort/city copy keys
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav i18n key
 // 22Oct2026 - Used Composer via Cursor to rename Reverse Registry labels to Registry
+// 28Nov2026 - Used Claude Code to rewrite the Bologna guide copy (restaurants, gelato, sights, foods)
 const en = {
   nav: {
     home: "Home",
@@ -186,187 +187,56 @@ const en = {
   },
 
   bolognaGuide: {
-    aCuratedGuide: "A Curated Guide",
+    eyebrow: "A Guide to",
     bologna: "Bologna",
     subtitle:
-      "La Dotta, La Grassa, La Rossa — The Learned, The Fat, The Red. Our favorite places in one of Italy\u2019s most delicious cities.",
+      "La Dotta, La Grassa, La Rossa: the learned, the fat, the red.",
+    history: [
+      "Bologna is home to the oldest university in continuous operation in the Western world, founded in 1088. Scholars came from all over Europe to study here, which earned the city its first nickname, La Dotta: the learned.",
+      "By the 1200s nearly a hundred tower houses rose over its streets. About twenty still stand, led by the leaning Asinelli and Garisenda. The terracotta rooftops and brick palazzi make it La Rossa, and a kitchen that gave the world tortellini, ragù and mortadella makes it La Grassa.",
+      "Its more than 60 km of porticoes, a UNESCO World Heritage Site since 2021, keep the city shaded in summer and dry in winter. It's a place made for walking slowly and eating well.",
+    ],
+    filterAll: "All",
     categories: {
-      Hotels: "Hotels",
-      Restaurants: "Restaurants",
-      "Cafés": "Cafés",
-      Gelato: "Gelato",
-      Bars: "Bars",
-      "Things to Do": "Things to Do",
-      Neighborhoods: "Neighborhoods",
+      restaurants: "Restaurants",
+      gelato: "Gelato",
+      sights: "Sightseeing",
     } as Record<string, string>,
-    recommendations: {
-      Hotels: [
-        {
-          name: "Hotel Metropolitan",
-          description:
-            "Our top pick. A refined four-star hotel in the heart of Bologna, steps from Piazza Maggiore. Elegant rooms, rooftop terrace, and impeccable service.",
-          highlight: true,
-          tag: "Our Top Pick",
-        },
-        {
-          name: "Grand Hotel Majestic già Baglioni",
-          description:
-            "Bologna's most prestigious address. A palatial five-star with frescoed ceilings and centuries of history.",
-        },
-        {
-          name: "Art Hotel Commercianti",
-          description:
-            "Charming boutique hotel overlooking the Basilica di San Petronio. Medieval architecture meets modern comfort.",
-        },
-        {
-          name: "Hotel Corona d'Oro",
-          description:
-            "A historic gem near the Two Towers. Art Nouveau details, central location, and a beautifully preserved palazzo setting.",
-        },
-      ],
-      Restaurants: [
-        {
-          name: "Trattoria Anna Maria",
-          description:
-            "An institution for handmade pasta. The tortellini in brodo is legendary. Book well in advance.",
-          tag: "Must Visit",
-        },
-        {
-          name: "Drogheria della Rosa",
-          description:
-            "Set inside a former pharmacy, this intimate spot serves refined Bolognese cuisine with a creative twist.",
-        },
-        {
-          name: "Osteria dell'Orsa",
-          description:
-            "A beloved local favorite in the university quarter. Generous portions, fair prices, and a lively atmosphere.",
-        },
-        {
-          name: "Ristorante Rodrigo",
-          description:
-            "Elevated Emilian cuisine in an elegant setting. Perfect for a special dinner.",
-        },
-        {
-          name: "Sfoglia Rina",
-          description:
-            "Watch pasta being made by hand through the glass window. Simple, perfect, unforgettable.",
-        },
-      ],
-      "Cafés": [
-        {
-          name: "Caffè Terzi",
-          description:
-            "The best specialty coffee in Bologna. A sleek, minimalist space with exceptional espresso.",
-          tag: "Best Coffee",
-        },
-        {
-          name: "Aroma Caffè",
-          description:
-            "A cozy café with excellent pastries and a peaceful courtyard. Ideal for a slow morning.",
-        },
-        {
-          name: "Camera a Sud",
-          description:
-            "Southern Italian charm in the heart of Bologna. Great brunch spot with Neapolitan-inspired pastries.",
-        },
-      ],
-      Gelato: [
-        {
-          name: "Cremeria Funivia",
-          description:
-            "Artisanal gelato made with the finest local ingredients. The pistachio is otherworldly.",
-          tag: "Our Favorite",
-        },
-        {
-          name: "Cremeria Santo Stefano",
-          description:
-            "Classic and beloved. Rich, creamy flavors in a beautiful piazza setting.",
-        },
-        {
-          name: "La Sorbetteria Castiglione",
-          description:
-            "Inventive seasonal flavors alongside the classics. Always a queue — always worth it.",
-        },
-      ],
-      Bars: [
-        {
-          name: "Camera a Sud",
-          description:
-            "Aperitivo culture at its finest. Great cocktails and a vibrant atmosphere.",
-        },
-        {
-          name: "Ruggine",
-          description:
-            "A trendy bar with craft cocktails and natural wines. Industrial-chic setting near the canal.",
-        },
-        {
-          name: "Le Stanze",
-          description:
-            "Set inside a former private chapel with stunning frescoed walls. One of the most unique bars in Italy.",
-          tag: "Unique",
-        },
-        {
-          name: "Enoteca Italiana",
-          description:
-            "An intimate wine bar with an exceptional selection of Italian wines and local charcuterie.",
-        },
-      ],
-      "Things to Do": [
-        {
-          name: "Climb the Asinelli Tower",
-          description:
-            "498 steps to the best panoramic view of Bologna. Arrive early to avoid lines.",
-          tag: "Must Do",
-        },
-        {
-          name: "Portico di San Luca",
-          description:
-            "Walk the world's longest portico — 3.8 km of covered arches leading to the stunning hilltop sanctuary.",
-        },
-        {
-          name: "Piazza Maggiore",
-          description:
-            "The beating heart of the city. Explore the Basilica, Neptune Fountain, and medieval architecture.",
-        },
-        {
-          name: "Mercato di Mezzo",
-          description:
-            "A vibrant indoor food market in the Quadrilatero. Sample local specialties and soak in the energy.",
-        },
-        {
-          name: "Day Trip to Modena",
-          description:
-            "Visit the home of balsamic vinegar and Ferrari. Just 30 minutes by train.",
-        },
-      ],
-      Neighborhoods: [
-        {
-          name: "Quadrilatero",
-          description:
-            "The ancient market district. Narrow streets lined with food shops, delis, and artisan boutiques.",
-          tag: "Food & Shopping",
-        },
-        {
-          name: "Santo Stefano",
-          description:
-            "Quiet, elegant, and photogenic. Beautiful piazzas, antique shops, and the stunning seven-church complex.",
-        },
-        {
-          name: "University Quarter",
-          description:
-            "The lively heart of student Bologna. Murals, bookshops, affordable eats, and youthful energy.",
-        },
-        {
-          name: "Bolognina",
-          description:
-            "The emerging creative district across the station. Multicultural restaurants, street art, and a local vibe.",
-        },
-      ],
-    } as Record<string, { name: string; description: string; highlight?: boolean; tag?: string }[]>,
-    fromUsToYou: "From Us to You",
-    makeItYourOwn: "Make It Your Own",
-    closingNote:
-      "Bologna is a city best explored on foot, with an open appetite and a sense of curiosity. Wander the porticoes, stumble into a hidden courtyard, and let the city surprise you. These are our favorites — but the best discoveries will be yours.",
+    categoryIntros: {
+      restaurants: "Where we'd take you for dinner. Book ahead, especially on weekends.",
+      gelato: "Bologna takes gelato seriously. Try a cream flavor at each and pick a favorite.",
+      sights: "All walkable from the center, except San Luca, which is a beautiful uphill walk.",
+    } as Record<string, string>,
+    foodsTitle: "Foods to Try",
+    foodsIntro: "Order these at least once while you're here.",
+    foods: [
+      { name: "Tortellini in brodo", description: "Tiny filled pasta in a rich capon broth. Bologna's Christmas dish, served all year." },
+      { name: "Tagliatelle al ragù", description: "The real \"bolognese\": slow-cooked meat sauce on fresh egg pasta. Never with spaghetti." },
+      { name: "Lasagne verdi", description: "Spinach pasta layered with ragù and béchamel, baked until the edges crisp." },
+      { name: "Mortadella", description: "The city's pride. Order it sliced paper-thin, or in cubes with a glass of Pignoletto." },
+      { name: "Crescentine & tigelle", description: "Fried dough and small flatbreads, made for salumi, cheese and squacquerone." },
+      { name: "Zuppa inglese", description: "A spoon dessert of custard, chocolate and liqueur-soaked sponge." },
+    ],
+    places: {
+      orsa: { area: "University quarter", description: "A lively student-quarter osteria with shared tables. Go for the tagliatelle al ragù." },
+      santa: { area: "Via Urbana", description: "A warm, family-run trattoria loved for its handmade pasta and classic Bolognese cooking." },
+      diana: { area: "Via Volturno", description: "Old-school elegance since 1909: white tablecloths, the bollito cart and perfect tortellini in brodo." },
+      pescherie: { area: "Quadrilatero", description: "The old market lanes, packed with salumerie and wine bars. Grab a board of mortadella and a glass outside." },
+      "vecchia-stalla": { area: "Via Santo Stefano", description: "Small cremeria with rich, creamy flavors. Perfect after a walk around Santo Stefano." },
+      cavour: { area: "Piazza Cavour", description: "Elegant gelato under the porticoes. Their cream flavors are some of the best in town." },
+      gianni: { area: "Via San Vitale", description: "A Bologna classic by the Two Towers, known for indulgent flavors like Crema Gianni." },
+      "piazza-maggiore": { area: "City center", description: "The heart of Bologna, framed by the vast, unfinished facade of San Petronio. Step inside to see the giant meridian line." },
+      nettuno: { area: "Piazza del Nettuno", description: "Giambologna's 16th-century Neptune, just off Piazza Maggiore. A favorite meeting point." },
+      archiginnasio: { area: "Piazza Galvani", description: "The university's first permanent seat, covered in coats of arms, with a carved wooden anatomy theater." },
+      "due-torri": { area: "Porta Ravegnana", description: "The leaning Asinelli and Garisenda towers, Bologna's medieval skyline. Garisenda is under restoration." },
+      "santo-stefano": { area: "Piazza Santo Stefano", description: "The \"Seven Churches\": a maze of chapels and cloisters on one of the city's prettiest squares." },
+      "san-luca": { area: "Colle della Guardia", description: "The hilltop sanctuary watching over the city, reached by the world's longest portico. Worth the climb for the view." },
+      portici: { area: "Throughout the city", description: "Over 60 km of arcaded walkways, a UNESCO World Heritage Site. Start at Arco del Meloncello to walk up to San Luca." },
+    } as Record<string, { name?: string; area: string; description: string }>,
+    openInMaps: "Open in Google Maps",
+    saveList: "Save the whole list to Google Maps",
+    mapLabel: "Map of our Bologna recommendations",
+    mapUnavailable: "The map couldn't load. Every place still opens in Google Maps.",
   },
 
   reverseRegistry: {

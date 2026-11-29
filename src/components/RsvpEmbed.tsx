@@ -46,7 +46,7 @@ export function RsvpEmbed() {
   return (
     // top-[72px] clears the fixed nav. The iframe stays in a centered column because
     // RSVPify scales its header image to the iframe width. The green matches the
-    // RSVPify theme (its language screen is set to it via Custom CSS in RSVPify).
+    // RSVPify theme.
     <div
       aria-hidden={!isRsvp}
       inert={!isRsvp}

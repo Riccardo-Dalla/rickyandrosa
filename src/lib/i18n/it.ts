@@ -1,5 +1,7 @@
 import type { Translations } from "./en";
 
+// 28Nov2026 - Used Claude Code to rewrite the Bologna guide copy (restaurants, gelato, sights, foods)
+
 // 22Oct2026 - Used Composer via Cursor to add homepage dateShort/city copy keys
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav i18n key
 // 22Oct2026 - Used Composer via Cursor to rename Reverse Registry labels to Registry
@@ -188,187 +190,56 @@ const it: Translations = {
   },
 
   bolognaGuide: {
-    aCuratedGuide: "Una Guida Curata",
+    eyebrow: "Una Guida a",
     bologna: "Bologna",
     subtitle:
-      "La Dotta, La Grassa, La Rossa. I nostri posti preferiti in una delle città più deliziose d\u2019Italia.",
+      "La Dotta, La Grassa, La Rossa.",
+    history: [
+      "Bologna ospita la più antica università del mondo occidentale ancora in attività, fondata nel 1088. Studiosi da tutta Europa venivano a studiare qui, ed è da loro che nasce il primo soprannome della città: La Dotta.",
+      "Nel Duecento quasi cento case torri svettavano sulle sue strade. Ne restano una ventina, guidate dalle pendenti Asinelli e Garisenda. I tetti in cotto e i palazzi di mattoni la rendono La Rossa, e una cucina che ha regalato al mondo tortellini, ragù e mortadella la rende La Grassa.",
+      "Gli oltre 60 km di portici, Patrimonio UNESCO dal 2021, la tengono all'ombra d'estate e all'asciutto d'inverno. Una città fatta per camminare piano e mangiare bene.",
+    ],
+    filterAll: "Tutti",
     categories: {
-      Hotels: "Hotel",
-      Restaurants: "Ristoranti",
-      "Cafés": "Caffè",
-      Gelato: "Gelaterie",
-      Bars: "Bar",
-      "Things to Do": "Cosa Fare",
-      Neighborhoods: "Quartieri",
-    },
-    recommendations: {
-      Hotels: [
-        {
-          name: "Hotel Metropolitan",
-          description:
-            "La nostra prima scelta. Un raffinato hotel quattro stelle nel cuore di Bologna, a due passi da Piazza Maggiore. Camere eleganti, terrazza panoramica e servizio impeccabile.",
-          highlight: true,
-          tag: "La Nostra Scelta",
-        },
-        {
-          name: "Grand Hotel Majestic già Baglioni",
-          description:
-            "L\u2019indirizzo più prestigioso di Bologna. Un palazzo cinque stelle con soffitti affrescati e secoli di storia.",
-        },
-        {
-          name: "Art Hotel Commercianti",
-          description:
-            "Affascinante boutique hotel con vista sulla Basilica di San Petronio. Architettura medievale e comfort moderno.",
-        },
-        {
-          name: "Hotel Corona d\u2019Oro",
-          description:
-            "Un gioiello storico vicino alle Due Torri. Dettagli Art Nouveau, posizione centrale e un palazzo splendidamente conservato.",
-        },
-      ],
-      Restaurants: [
-        {
-          name: "Trattoria Anna Maria",
-          description:
-            "Un\u2019istituzione per la pasta fatta a mano. I tortellini in brodo sono leggendari. Prenotate con largo anticipo.",
-          tag: "Da Non Perdere",
-        },
-        {
-          name: "Drogheria della Rosa",
-          description:
-            "In una ex farmacia, questo locale intimo serve cucina bolognese raffinata con un tocco creativo.",
-        },
-        {
-          name: "Osteria dell\u2019Orsa",
-          description:
-            "Un punto di riferimento nella zona universitaria. Porzioni generose, prezzi onesti e atmosfera vivace.",
-        },
-        {
-          name: "Ristorante Rodrigo",
-          description:
-            "Cucina emiliana elevata in un ambiente elegante. Perfetto per una cena speciale.",
-        },
-        {
-          name: "Sfoglia Rina",
-          description:
-            "Guardate la pasta fatta a mano attraverso la vetrina. Semplice, perfetto, indimenticabile.",
-        },
-      ],
-      "Cafés": [
-        {
-          name: "Caffè Terzi",
-          description:
-            "Il miglior caffè specialty di Bologna. Uno spazio minimal con un espresso eccezionale.",
-          tag: "Miglior Caffè",
-        },
-        {
-          name: "Aroma Caffè",
-          description:
-            "Un caffè accogliente con ottime paste e un cortile tranquillo. Ideale per una mattina lenta.",
-        },
-        {
-          name: "Camera a Sud",
-          description:
-            "Fascino del Sud Italia nel cuore di Bologna. Ottimo per il brunch con paste di ispirazione napoletana.",
-        },
-      ],
-      Gelato: [
-        {
-          name: "Cremeria Funivia",
-          description:
-            "Gelato artigianale con i migliori ingredienti locali. Il pistacchio è fuori dal mondo.",
-          tag: "Il Nostro Preferito",
-        },
-        {
-          name: "Cremeria Santo Stefano",
-          description:
-            "Classica e amata. Gusti ricchi e cremosi in una bellissima piazza.",
-        },
-        {
-          name: "La Sorbetteria Castiglione",
-          description:
-            "Gusti stagionali creativi accanto ai classici. Sempre coda — sempre ne vale la pena.",
-        },
-      ],
-      Bars: [
-        {
-          name: "Camera a Sud",
-          description:
-            "La cultura dell\u2019aperitivo al suo meglio. Ottimi cocktail e atmosfera vivace.",
-        },
-        {
-          name: "Ruggine",
-          description:
-            "Un bar alla moda con cocktail artigianali e vini naturali. Stile industrial-chic vicino al canale.",
-        },
-        {
-          name: "Le Stanze",
-          description:
-            "In un\u2019ex cappella privata con splendide pareti affrescate. Uno dei bar più unici d\u2019Italia.",
-          tag: "Unico",
-        },
-        {
-          name: "Enoteca Italiana",
-          description:
-            "Un\u2019enoteca intima con un\u2019eccezionale selezione di vini italiani e salumi locali.",
-        },
-      ],
-      "Things to Do": [
-        {
-          name: "Salire sulla Torre degli Asinelli",
-          description:
-            "498 gradini per la migliore vista panoramica di Bologna. Arrivate presto per evitare le code.",
-          tag: "Da Fare",
-        },
-        {
-          name: "Portico di San Luca",
-          description:
-            "Percorrete il portico più lungo del mondo — 3,8 km di arcate coperte fino allo splendido santuario in collina.",
-        },
-        {
-          name: "Piazza Maggiore",
-          description:
-            "Il cuore pulsante della città. Esplorate la Basilica, la Fontana del Nettuno e l\u2019architettura medievale.",
-        },
-        {
-          name: "Mercato di Mezzo",
-          description:
-            "Un vivace mercato coperto nel Quadrilatero. Assaggiate le specialità locali e respirate l\u2019energia.",
-        },
-        {
-          name: "Gita a Modena",
-          description:
-            "Visitate la patria dell\u2019aceto balsamico e della Ferrari. Solo 30 minuti in treno.",
-        },
-      ],
-      Neighborhoods: [
-        {
-          name: "Quadrilatero",
-          description:
-            "L\u2019antico quartiere del mercato. Strade strette fiancheggiate da botteghe alimentari, gastronomie e negozi artigianali.",
-          tag: "Cibo & Shopping",
-        },
-        {
-          name: "Santo Stefano",
-          description:
-            "Tranquillo, elegante e fotogenico. Piazze bellissime, negozi di antiquariato e lo splendido complesso delle Sette Chiese.",
-        },
-        {
-          name: "Zona Universitaria",
-          description:
-            "Il cuore vivace della Bologna studentesca. Murales, librerie, locali economici ed energia giovanile.",
-        },
-        {
-          name: "Bolognina",
-          description:
-            "Il quartiere creativo emergente oltre la stazione. Ristoranti multiculturali, street art e un\u2019atmosfera locale.",
-        },
-      ],
-    },
-    fromUsToYou: "Da Noi a Voi",
-    makeItYourOwn: "Fatela Vostra",
-    closingNote:
-      "Bologna è una città che si esplora meglio a piedi, con appetito e curiosità. Passeggiate sotto i portici, scoprite un cortile nascosto e lasciate che la città vi sorprenda. Questi sono i nostri posti preferiti — ma le migliori scoperte saranno le vostre.",
+      restaurants: "Ristoranti",
+      gelato: "Gelato",
+      sights: "Da Vedere",
+    } as Record<string, string>,
+    categoryIntros: {
+      restaurants: "Dove vi porteremmo a cena. Meglio prenotare, soprattutto nel weekend.",
+      gelato: "A Bologna il gelato è una cosa seria. Provate un gusto crema in ognuna e scegliete il vostro preferito.",
+      sights: "Tutto raggiungibile a piedi dal centro, tranne San Luca: una bellissima passeggiata in salita.",
+    } as Record<string, string>,
+    foodsTitle: "Da Assaggiare",
+    foodsIntro: "Da ordinare almeno una volta durante il soggiorno.",
+    foods: [
+      { name: "Tortellini in brodo", description: "Piccola pasta ripiena in un ricco brodo di cappone. Il piatto di Natale, servito tutto l'anno." },
+      { name: "Tagliatelle al ragù", description: "La vera \"bolognese\": ragù cotto a lungo su pasta fresca all'uovo. Mai con gli spaghetti." },
+      { name: "Lasagne verdi", description: "Sfoglia agli spinaci a strati con ragù e besciamella, gratinata fino ai bordi croccanti." },
+      { name: "Mortadella", description: "L'orgoglio della città. Tagliata sottilissima, o a cubetti con un calice di Pignoletto." },
+      { name: "Crescentine e tigelle", description: "Pasta fritta e piccoli pani tondi, fatti per salumi, formaggi e squacquerone." },
+      { name: "Zuppa inglese", description: "Dolce al cucchiaio con crema, cioccolato e pan di Spagna bagnato all'alchermes." },
+    ],
+    places: {
+      orsa: { area: "Zona universitaria", description: "Osteria vivace in zona universitaria, con tavoli condivisi. Da provare le tagliatelle al ragù." },
+      santa: { area: "Via Urbana", description: "Trattoria accogliente a conduzione familiare, amata per la pasta fatta a mano e la cucina bolognese classica." },
+      diana: { area: "Via Volturno", description: "Eleganza d'altri tempi dal 1909: tovaglie bianche, il carrello dei bolliti e tortellini in brodo perfetti." },
+      pescherie: { area: "Quadrilatero", description: "Le vie dell'antico mercato, piene di salumerie e osterie. Un tagliere di mortadella e un calice all'aperto." },
+      "vecchia-stalla": { area: "Via Santo Stefano", description: "Piccola cremeria dai gusti ricchi e cremosi. Perfetta dopo un giro a Santo Stefano." },
+      cavour: { area: "Piazza Cavour", description: "Gelato elegante sotto i portici. I gusti crema sono tra i migliori della città." },
+      gianni: { area: "Via San Vitale", description: "Un classico bolognese vicino alle Due Torri, famoso per gusti golosi come la Crema Gianni." },
+      "piazza-maggiore": { name: "Piazza Maggiore e San Petronio", area: "Centro", description: "Il cuore di Bologna, dominato dall'enorme facciata incompiuta di San Petronio. Entrate a vedere la grande meridiana." },
+      nettuno: { area: "Piazza del Nettuno", description: "Il Nettuno cinquecentesco del Giambologna, accanto a Piazza Maggiore. Il punto d'incontro preferito." },
+      archiginnasio: { area: "Piazza Galvani", description: "La prima sede stabile dell'Università, coperta di stemmi, con il Teatro Anatomico in legno intagliato." },
+      "due-torri": { area: "Porta Ravegnana", description: "Asinelli e Garisenda, le torri pendenti simbolo della Bologna medievale. La Garisenda è in restauro." },
+      "santo-stefano": { area: "Piazza Santo Stefano", description: "Le \"Sette Chiese\": un intreccio di cappelle e chiostri su una delle piazze più belle della città." },
+      "san-luca": { area: "Colle della Guardia", description: "Il santuario sul colle che veglia sulla città, raggiungibile con il portico più lungo del mondo. La vista vale la salita." },
+      portici: { name: "Portici (UNESCO)", area: "In tutta la città", description: "Oltre 60 km di portici, Patrimonio UNESCO. Partite dall'Arco del Meloncello per salire a San Luca." },
+    } as Record<string, { name?: string; area: string; description: string }>,
+    openInMaps: "Apri in Google Maps",
+    saveList: "Salva tutta la lista su Google Maps",
+    mapLabel: "Mappa dei nostri consigli a Bologna",
+    mapUnavailable: "Non è stato possibile caricare la mappa. Ogni luogo si apre comunque in Google Maps.",
   },
 
   reverseRegistry: {
