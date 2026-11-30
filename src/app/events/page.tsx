@@ -1,3 +1,4 @@
+// 30Nov2026 - Used Claude Code to add a one-line description under each event name
 // 29Nov2026 - Used Claude Code to add flip-to-outfit-ideas on the dress code
 // 29Nov2026 - Used Claude Code to rebuild Events from the website deck: welcome party + ceremony with drawings, venue maps, directions and calendar links
 "use client";
@@ -88,6 +89,11 @@ export default function Events() {
                   {/* Details */}
                   <div className="px-6 pb-4 pt-6 text-center">
                     <h2 className="font-sans text-lg font-semibold uppercase tracking-[0.18em] text-rr-gold">{copy?.name}</h2>
+                    {copy?.description && (
+                      <p className="mx-auto mt-2 max-w-sm text-balance font-serif text-[15px] italic leading-relaxed text-rr-cream/75">
+                        {copy.description}
+                      </p>
+                    )}
                     <p className="mt-3 font-sans text-sm font-semibold text-rr-cream">{copy?.when}</p>
                     {mapsUrl ? (
                       <a
@@ -112,13 +118,13 @@ export default function Events() {
                           type="button"
                           onClick={() => toggle(event.id)}
                           aria-label={`${copy.dressCode}: ${e.dressCodeIdeas}`}
-                          className="group inline-flex items-center gap-2 font-serif text-sm italic text-rr-cream/75 transition-colors hover:text-rr-gold"
+                          className="group inline-flex items-center gap-1.5 font-serif text-sm italic text-rr-cream/75 transition-colors hover:text-rr-gold"
                         >
                           <span className="underline decoration-rr-gold/50 underline-offset-4 group-hover:decoration-rr-gold">
                             {copy.dressCode}
                           </span>
-                          <span className="not-italic font-sans text-[9px] font-semibold uppercase tracking-[0.25em] text-rr-gold">
-                            {e.dressCodeIdeas} ↻
+                          <span aria-hidden="true" className="not-italic text-[15px] leading-none text-rr-gold">
+                            ↻
                           </span>
                         </button>
                       </div>

@@ -138,7 +138,7 @@ const it: Translations = {
     title: "Gli Eventi",
     addToCalendar: "Aggiungi al calendario",
     googleCalendar: "Google Calendar",
-    appleOutlook: "Apple / Outlook (.ics)",
+    appleOutlook: "Apple / Outlook",
     mapUnavailable: "Non è stato possibile caricare la mappa. Tocca il luogo per aprirlo in Google Maps.",
     dressCodeIdeas: "Idee per l'outfit",
     back: "Indietro",
@@ -161,6 +161,7 @@ const it: Translations = {
     list: {
       welcome: {
         name: "Festa di Benvenuto",
+        description: "Una serata nel cuore di Bologna per darvi il benvenuto, tra ottimi cocktail e gelato.",
         when: "Venerdì 18 giugno",
         venue: "Palazzo degli Strazzaroli, Bologna",
         dressCode: "Dress code: cocktail",
@@ -168,12 +169,13 @@ const it: Translations = {
       },
       ceremony: {
         name: "Festa di Nozze",
+        description: "Una festa in giardino, senza fretta, in una villa storica con tutte le persone a cui vogliamo bene.",
         when: "Sabato 19 giugno · ore 16",
         venue: "Villa Benni, Bologna",
         dressCode: "Dress code: black tie facoltativo",
         calendarTitle: "Matrimonio di Rosa & Riccardo 💍",
       },
-    } as Record<string, { name: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
+    } as Record<string, { name: string; description: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
   },
 
   hotels: {

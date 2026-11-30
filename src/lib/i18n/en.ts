@@ -135,7 +135,7 @@ const en = {
     title: "Event Details",
     addToCalendar: "Add to calendar",
     googleCalendar: "Google Calendar",
-    appleOutlook: "Apple / Outlook (.ics)",
+    appleOutlook: "Apple / Outlook",
     mapUnavailable: "The map couldn't load. Tap the venue to open it in Google Maps.",
     dressCodeIdeas: "Outfit ideas",
     back: "Back",
@@ -158,6 +158,7 @@ const en = {
     list: {
       welcome: {
         name: "Welcome Party",
+        description: "An evening in the heart of Bologna to welcome everyone, with great cocktails and gelato.",
         when: "Friday, June 18",
         venue: "Palazzo degli Strazzaroli, Bologna",
         dressCode: "Dress code: cocktail attire",
@@ -165,12 +166,13 @@ const en = {
       },
       ceremony: {
         name: "Wedding Celebration",
+        description: "A relaxed garden party in a historic villa with all our favorite people.",
         when: "Saturday, June 19 · 4 PM",
         venue: "Villa Benni, Bologna",
         dressCode: "Dress code: black tie optional",
         calendarTitle: "Rosa & Riccardo's Wedding 💍",
       },
-    } as Record<string, { name: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
+    } as Record<string, { name: string; description: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
   },
 
   hotels: {
