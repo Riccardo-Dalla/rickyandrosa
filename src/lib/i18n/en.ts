@@ -126,6 +126,10 @@ const en = {
     quoteAuthor: "— Maya Angelou",
   },
 
+  rsvpPage: {
+    fallback: "Form not loading? Open it here",
+  },
+
   events: {
     eyebrow: "June 18–19, 2027",
     title: "Event Details",

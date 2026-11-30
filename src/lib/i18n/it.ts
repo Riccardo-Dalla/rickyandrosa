@@ -129,6 +129,10 @@ const it: Translations = {
     quoteAuthor: "— Maya Angelou",
   },
 
+  rsvpPage: {
+    fallback: "La pagina non si carica? Aprila qui",
+  },
+
   events: {
     eyebrow: "18–19 giugno 2027",
     title: "Gli Eventi",

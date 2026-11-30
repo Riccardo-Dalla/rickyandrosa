@@ -482,7 +482,7 @@ export default function Home() {
               >
                 <span
                   className={`block w-1 rounded-full transition-all duration-500 sm:w-1.5 ${
-                    on ? "h-3 bg-white/95 shadow-[0_0_6px_rgba(0,0,0,0.35)] sm:h-4" : "h-1 bg-white/35 group-hover:bg-white/60 sm:h-1.5"
+                    on ? "h-1 bg-white shadow-[0_0_6px_rgba(255,255,255,0.7)] sm:h-1.5" : "h-1 bg-white/35 group-hover:bg-white/60 sm:h-1.5"
                   }`}
                 />
               </button>
