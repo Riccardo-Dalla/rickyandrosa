@@ -1,3 +1,4 @@
+// 29Nov2026 - Used Claude Code to stop preloading fonts that most pages never use
 // 22Oct2026 - Used Composer via Cursor to tighten Great Vibes fallback metrics for hero CLS
 // 22Oct2026 - Used Composer via Cursor to load Quasar Velour Script for homepage hero names
 // 22Oct2026 - Used Composer via Cursor to load Xyric Nocturne for homepage hero title
@@ -50,6 +51,8 @@ export const greatVibes = Great_Vibes({
   subsets: ["latin"],
   weight: "400",
   display: "block",
+  // Not used on every page: load on demand instead of preloading everywhere
+  preload: false,
   adjustFontFallback: true,
 });
 
@@ -67,6 +70,8 @@ export const parisienne = Parisienne({
   subsets: ["latin"],
   weight: "400",
   display: "block",
+  // Not used on every page: load on demand instead of preloading everywhere
+  preload: false,
 });
 
 export const italianno = Italianno({
@@ -74,6 +79,8 @@ export const italianno = Italianno({
   subsets: ["latin"],
   weight: "400",
   display: "block",
+  // Not used on every page: load on demand instead of preloading everywhere
+  preload: false,
 });
 
 export const allura = Allura({
@@ -81,6 +88,8 @@ export const allura = Allura({
   subsets: ["latin"],
   weight: "400",
   display: "block",
+  // Not used on every page: load on demand instead of preloading everywhere
+  preload: false,
 });
 
 /** Playfair Display — hero title candidate + elsewhere (ampersand, pages). */
@@ -90,6 +99,8 @@ export const playfairDisplay = Playfair_Display({
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   display: "block",
+  // Not used on every page: load on demand instead of preloading everywhere
+  preload: false,
 });
 
 const heroTitleByKey = {

@@ -1,7 +1,7 @@
 // 22Oct2026 - Used Composer via Cursor to soften homepage minimal-nav logo hierarchy
 // 22Oct2026 - Used Composer via Cursor to fix mobile burger X gap at center cross
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav item
-// 28Nov2026 - Used Claude Code to always show the menu, drop Reverse Registry, point RSVP to /rsvp, and keep the bar transparent until scrolled
+// 28Nov2026 - Used Claude Code to always show the menu, drop Reverse Registry, point RSVP to /rsvp, keep the bar transparent until scrolled, and add Hotels
 "use client";
 
 import { useState, useEffect } from "react";
@@ -16,6 +16,7 @@ function useNavItems() {
   return [
     { label: t.nav.home, href: "/" },
     { label: t.nav.events, href: "/events" },
+    { label: t.nav.hotels, href: "/hotels" },
     { label: t.nav.bolognaGuide, href: "/bologna-guide" },
     { label: t.nav.ourStory, href: "/our-story" },
     { label: t.nav.rsvp, href: "/rsvp" },

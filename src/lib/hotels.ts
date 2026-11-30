@@ -1,0 +1,60 @@
+// 29Nov2026 - Used Claude Code to add the hotels list with Google place IDs and photo picks (Brun uses our own photo)
+
+export interface Hotel {
+  /** Stable key; also used to look up translated copy in t.hotels.list */
+  id: string;
+  name: string;
+  /** Google place ID: used for the photo and the Google Maps link */
+  placeId: string;
+  /** Book button target. Swap Touring's for the hotel-block link when it's ready. */
+  bookingUrl: string;
+  /** Index of the Google listing photo to show (photos ordered as Google returns them) */
+  photoIndex: number;
+  /** Our own photo (in /public) instead of the Google listing photo */
+  photoUrl?: string;
+  /** CSS object-position for the photo in its 16:10 frame */
+  photoPosition?: string;
+  /** Shown as "Average price: …"; omit to hide the line */
+  priceRange?: string;
+  /** Hotel block / where the couple is staying */
+  featured?: boolean;
+}
+
+export const HOTELS: Hotel[] = [
+  {
+    id: "touring",
+    name: "Hotel Touring",
+    placeId: "ChIJVZn9S8DUf0cRAVRS-MCooac",
+    bookingUrl: "https://www.hoteltouring.it/",
+    photoIndex: 3,
+    featured: true,
+  },
+  {
+    id: "brun",
+    name: "Hotel Brun",
+    placeId: "ChIJjdkVEJXUf0cRJRqebcEtyGM",
+    bookingUrl: "https://www.hotelbrun.com/",
+    photoIndex: 4,
+    photoUrl: "/hotels/brun.jpg",
+    photoPosition: "50% 0%",
+  },
+  {
+    id: "cavour",
+    name: "Hotel Cavour",
+    placeId: "ChIJSf61JJbUf0cRqBTI_nmiLKc",
+    bookingUrl: "http://www.cavour-hotel.com/",
+    photoIndex: 6,
+  },
+];
+
+export interface HotelPhoto {
+  url: string;
+  author?: string;
+  authorUri?: string;
+}
+
+export function hotelMapsUrl(hotel: Hotel) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${hotel.name}, Bologna`,
+  )}&query_place_id=${hotel.placeId}`;
+}

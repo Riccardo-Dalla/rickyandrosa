@@ -1,212 +1,227 @@
+// 29Nov2026 - Used Claude Code to add flip-to-outfit-ideas on the dress code
+// 29Nov2026 - Used Claude Code to rebuild Events from the website deck: welcome party + ceremony with drawings, venue maps, directions and calendar links
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { AnimatedSection, FadeIn } from "@/components/AnimatedSection";
+import { FadeIn } from "@/components/AnimatedSection";
+import { VenueMap } from "@/components/events/VenueMap";
+import { AddToCalendar } from "@/components/events/AddToCalendar";
+import { PinterestBoard } from "@/components/events/PinterestBoard";
 import { useI18n } from "@/lib/i18n/context";
+import { pinyonScript } from "@/lib/fonts";
+import { WEDDING_EVENTS, venueMapsUrl } from "@/lib/events";
 
-const MOODBOARD_ASPECTS = [
-  "aspect-[3/4]",
-  "aspect-[4/5]",
-  "aspect-[2/3]",
-  "aspect-[3/4]",
-  "aspect-[4/3]",
-  "aspect-[3/4]",
-  "aspect-[5/6]",
-  "aspect-[3/4]",
-];
+const eyebrow = "font-sans text-[10px] font-medium uppercase tracking-[0.35em]";
+const pillButton = `${eyebrow} inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-semibold tracking-[0.22em] transition-colors`;
+
+function ExternalArrow({ className = "h-3 w-3" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className} aria-hidden="true">
+      <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" strokeLinejoin="round" />
+      <circle cx="12" cy="10" r="2.25" />
+    </svg>
+  );
+}
 
 export default function Events() {
   const { t } = useI18n();
-  const moodboardItems = t.events.moodboard.map((label, i) => ({
-    aspect: MOODBOARD_ASPECTS[i],
-    label,
-  }));
+  const e = t.events;
+  const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
+  const toggle = (id: string) => setFlippedIds((f) => ({ ...f, [id]: !f[id] }));
 
   return (
-    <>
-      {/* ─── Hero ─── */}
-      <section className="relative flex min-h-[60vh] items-center justify-center bg-deep px-6">
-        <div className="absolute inset-0 bg-gradient-to-b from-deep via-charcoal/90 to-deep" />
-        <div className="relative z-10 text-center">
+    <div className="min-h-[100dvh] bg-rr-green">
+      <div className="mx-auto max-w-[1600px] px-5 pb-8 pt-20 sm:px-8 lg:px-10 lg:pt-[88px]">
+        <header className="mb-8">
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            className="font-sans text-[11px] font-medium uppercase tracking-[0.4em] text-gold"
+            transition={{ delay: 0.1, duration: 0.6 }}
+            className={`${eyebrow} text-rr-blush`}
           >
-            {t.events.theWeekend}
+            {e.eyebrow}
           </motion.p>
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 1 }}
-            className="mt-4 font-serif text-5xl font-light tracking-wide text-white sm:text-6xl md:text-7xl"
+            transition={{ delay: 0.2, duration: 0.8 }}
+            className={`${pinyonScript.className} text-[4rem] leading-[1.05] text-rr-gold sm:text-[5rem]`}
           >
-            {t.events.theCelebration}
+            {e.title}
           </motion.h1>
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: 1, duration: 0.8 }}
-            className="mx-auto mt-6 h-px w-16 bg-gold"
-          />
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.3, duration: 0.8 }}
-            className="mt-6 font-sans text-sm font-light text-white/60"
-          >
-            {t.events.subtitle}
-          </motion.p>
-        </div>
-      </section>
+        </header>
 
-      {/* ─── Events ─── */}
-      <section className="bg-ivory px-6 py-28 lg:px-12">
-        <div className="mx-auto max-w-4xl">
-          {t.events.eventList.map((event, i) => (
-            <AnimatedSection
-              key={event.name}
-              delay={i * 0.1}
-              className="mb-20 last:mb-0"
-            >
-              <div className="border border-divider bg-white p-8 sm:p-12">
-                <p className="font-sans text-[10px] font-medium uppercase tracking-[0.4em] text-gold">
-                  {event.tag}
-                </p>
-                <h2 className="mt-3 font-serif text-4xl font-light tracking-wide text-charcoal sm:text-5xl">
-                  {event.name}
-                </h2>
-                <div className="mt-6 h-px w-12 bg-gold/40" />
+        <div className="mx-auto grid max-w-[1100px] gap-5 md:grid-cols-2">
+          {WEDDING_EVENTS.map((event, i) => {
+            const copy = e.list[event.id];
+            const ideas = e.inspo[event.id];
+            const flipped = !!flippedIds[event.id];
+            const mapsUrl = venueMapsUrl(event);
+            return (
+              <FadeIn key={event.id} delay={i * 0.1} className="h-full [perspective:1800px]">
+                {/* Flip card: both faces share one grid cell so the card keeps the taller face's height */}
+                <div
+                  className={`grid h-full transition-transform duration-700 ease-out [transform-style:preserve-3d] ${
+                    flipped ? "[transform:rotateY(180deg)]" : ""
+                  }`}
+                >
+                <article
+                  inert={flipped}
+                  aria-hidden={flipped}
+                  className="flex h-full flex-col overflow-hidden rounded-2xl border border-rr-gold/30 bg-rr-green [backface-visibility:hidden] [grid-area:1/1]"
+                >
+                  {/* Drawing */}
+                  <div className="flex h-40 items-end justify-center px-8 pt-8">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small line drawing from the deck */}
+                    <img src={event.illustration} alt="" className="max-h-full w-auto max-w-full object-contain opacity-90" />
+                  </div>
 
-                <p className="mt-6 font-sans text-sm font-light leading-relaxed text-warm-gray">
-                  {event.description}
-                </p>
-
-                <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  <div>
-                    <p className="font-sans text-[10px] font-medium uppercase tracking-[0.3em] text-warm-gray/60">
-                      {t.events.date}
-                    </p>
-                    <p className="mt-1 font-serif text-lg text-charcoal">
-                      {event.date}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-sans text-[10px] font-medium uppercase tracking-[0.3em] text-warm-gray/60">
-                      {t.events.time}
-                    </p>
-                    <p className="mt-1 font-serif text-lg text-charcoal">
-                      {event.time}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-sans text-[10px] font-medium uppercase tracking-[0.3em] text-warm-gray/60">
-                      {t.events.venue}
-                    </p>
-                    <p className="mt-1 font-serif text-lg text-charcoal">
-                      {event.venue}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-sans text-[10px] font-medium uppercase tracking-[0.3em] text-warm-gray/60">
-                      {t.events.dressCode}
-                    </p>
-                    <p className="mt-1 font-serif text-lg text-charcoal">
-                      {event.dresscode}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Map placeholder — replace src with actual Google Maps embed URL */}
-                <div className="mt-8 overflow-hidden rounded-sm border border-divider">
-                  <div className="flex h-48 items-center justify-center bg-gradient-to-br from-sage/10 to-ivory">
-                    <div className="text-center">
-                      <svg
-                        className="mx-auto h-8 w-8 text-warm-gray/30"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
+                  {/* Details */}
+                  <div className="px-6 pb-4 pt-6 text-center">
+                    <h2 className="font-sans text-lg font-semibold uppercase tracking-[0.18em] text-rr-gold">{copy?.name}</h2>
+                    <p className="mt-3 font-sans text-sm font-semibold text-rr-cream">{copy?.when}</p>
+                    {mapsUrl ? (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1.5 font-serif text-[15px] text-rr-cream/85 underline decoration-rr-gold/50 underline-offset-4 transition-colors hover:text-rr-gold hover:decoration-rr-gold"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1}
-                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1}
-                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                      <p className="mt-2 font-sans text-xs text-warm-gray/40">
-                        {event.address}
+                        <PinIcon />
+                        {copy?.venue}
+                        <ExternalArrow className="h-3 w-3 text-rr-gold" />
+                      </a>
+                    ) : (
+                      <p className="mt-1 inline-flex items-center gap-1.5 font-serif text-[15px] text-rr-cream/85">
+                        <PinIcon />
+                        {copy?.venue}
                       </p>
-                      {/* <iframe src="GOOGLE_MAPS_EMBED_URL" width="100%" height="192" style={{border:0}} allowFullScreen loading="lazy" /> */}
-                    </div>
+                    )}
+                    {copy?.dressCode && (
+                      <div className="mt-2">
+                        <button
+                          type="button"
+                          onClick={() => toggle(event.id)}
+                          aria-label={`${copy.dressCode}: ${e.dressCodeIdeas}`}
+                          className="group inline-flex items-center gap-2 font-serif text-sm italic text-rr-cream/75 transition-colors hover:text-rr-gold"
+                        >
+                          <span className="underline decoration-rr-gold/50 underline-offset-4 group-hover:decoration-rr-gold">
+                            {copy.dressCode}
+                          </span>
+                          <span className="not-italic font-sans text-[9px] font-semibold uppercase tracking-[0.25em] text-rr-gold">
+                            {e.dressCodeIdeas} ↻
+                          </span>
+                        </button>
+                      </div>
+                    )}
                   </div>
-                </div>
-              </div>
-            </AnimatedSection>
-          ))}
-        </div>
-      </section>
 
-      {/* ─── Dress Code Inspiration ─── */}
-      <section className="bg-white px-6 py-28 lg:px-12">
-        <div className="mx-auto max-w-6xl">
-          <FadeIn>
-            <div className="text-center">
-              <p className="font-sans text-[11px] font-medium uppercase tracking-[0.4em] text-gold">
-                {t.events.whatToWear}
-              </p>
-              <h2 className="mt-4 font-serif text-4xl font-light tracking-wide text-charcoal sm:text-5xl">
-                {t.events.dressCodeInspiration}
-              </h2>
-              <div className="editorial-divider" />
-              <p className="mx-auto mt-4 max-w-lg font-sans text-sm font-light leading-relaxed text-warm-gray">
-                {t.events.dressCodeDescription}
-              </p>
-            </div>
-          </FadeIn>
-
-          {/* Moodboard grid */}
-          <div className="mt-16 columns-2 gap-4 sm:columns-3 lg:columns-4">
-            {moodboardItems.map((item, i) => (
-              <AnimatedSection key={i} delay={i * 0.05}>
-                <div className="group mb-4 break-inside-avoid">
-                  <div
-                    className={`${item.aspect} relative overflow-hidden rounded-sm bg-gradient-to-br from-rose/20 via-divider to-sage/20`}
-                  >
-                    {/* Replace with real images: <Image src={item.image} fill className="object-cover" alt={item.label} /> */}
-                    <div className="absolute inset-0 flex items-end bg-gradient-to-t from-charcoal/40 to-transparent p-4 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-                      <p className="font-sans text-xs font-light text-white">
-                        {item.label}
-                      </p>
+                  {/* Map + actions, or coming soon */}
+                  <div className="px-4 pb-4">
+                    {event.venue && mapsUrl && (
+                      <>
+                    <div className="h-48 overflow-hidden rounded-xl ring-1 ring-rr-cream/10">
+                          <VenueMap
+                            lat={event.venue.lat}
+                            lng={event.venue.lng}
+                            zoom={event.venue.zoom}
+                            label={event.venue.name}
+                            unavailableText={e.mapUnavailable}
+                          />
                     </div>
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                          <AddToCalendar
+                            event={event}
+                            title={copy?.calendarTitle ?? ""}
+                            label={e.addToCalendar}
+                            googleLabel={e.googleCalendar}
+                            icsLabel={e.appleOutlook}
+                            className={`${pillButton} border border-rr-gold/50 text-rr-gold hover:border-rr-gold hover:bg-rr-gold/10`}
+                          />
+                    </div>
+                      </>
+                    )}
                   </div>
-                </div>
-              </AnimatedSection>
-            ))}
-          </div>
+                </article>
 
-          <FadeIn>
-            <div className="mt-16 text-center">
-              <div className="inline-flex items-center gap-4 border border-divider px-8 py-4">
-                <span className="font-sans text-[10px] font-medium uppercase tracking-[0.3em] text-warm-gray">
-                  {t.events.suggestedAttire}
-                </span>
-                <span className="h-4 w-px bg-divider" />
-                <span className="font-serif text-lg text-charcoal">
-                  {t.events.gardenFormal}
-                </span>
-              </div>
-            </div>
-          </FadeIn>
+                {/* Back: outfit ideas. Clicking anywhere on it flips back (links inside stop the click). */}
+                <article
+                  inert={!flipped}
+                  aria-hidden={!flipped}
+                  onClick={() => toggle(event.id)}
+                  className="flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-rr-gold/40 bg-rr-cream p-6 text-left [backface-visibility:hidden] [grid-area:1/1] [transform:rotateY(180deg)] sm:p-7"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className={`${eyebrow} text-warm-gray`}>{copy?.name}</p>
+                      <h3 className={`${pinyonScript.className} mt-1 text-5xl leading-tight text-rr-green`}>{ideas?.title}</h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        toggle(event.id);
+                      }}
+                      className={`${pillButton} shrink-0 border border-rr-green/30 text-rr-green hover:bg-rr-green hover:text-rr-cream`}
+                    >
+                      ↺ {e.back}
+                    </button>
+                  </div>
+                  <dl className="mt-5 space-y-4">
+                    <div>
+                      <dt className={`${eyebrow} text-rr-gold`}>{e.forHer}</dt>
+                      <dd className="mt-1 font-serif text-[15px] leading-relaxed text-charcoal/85">{ideas?.her}</dd>
+                    </div>
+                    <div>
+                      <dt className={`${eyebrow} text-rr-gold`}>{e.forHim}</dt>
+                      <dd className="mt-1 font-serif text-[15px] leading-relaxed text-charcoal/85">{ideas?.him}</dd>
+                    </div>
+                  </dl>
+                  <p className="mt-5 rounded-xl bg-rr-green/5 px-4 py-3 font-serif text-sm italic leading-relaxed text-charcoal/75">
+                    {ideas?.tip}
+                  </p>
+                  {event.inspoPhotos && event.inspoPhotos.length > 0 && (
+                    <div className={`mt-5 grid gap-2 ${event.inspoPhotos.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
+                      {event.inspoPhotos.map((photo) => (
+                        <figure key={photo.src} className="relative aspect-[3/5] overflow-hidden rounded-lg bg-white">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- small inspiration photos */}
+                          <img src={photo.src} alt="" loading="lazy" className="h-full w-full object-contain p-1 pb-4" />
+                          {photo.credit && (
+                            <figcaption className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-1.5 pb-1 pt-4 font-sans text-[8px] text-white/90">
+                              {photo.href ? (
+                                <a href={photo.href} target="_blank" rel="noopener noreferrer" onClick={(ev) => ev.stopPropagation()}>
+                                  {photo.credit}
+                                </a>
+                              ) : (
+                                photo.credit
+                              )}
+                            </figcaption>
+                          )}
+                        </figure>
+                      ))}
+                    </div>
+                  )}
+                  {event.pinterestBoard && flipped && (
+                    <div className="mt-5 min-h-0 flex-1 overflow-y-auto" onClick={(ev) => ev.stopPropagation()}>
+                      <PinterestBoard url={event.pinterestBoard} width={420} />
+                    </div>
+                  )}
+                </article>
+                </div>
+              </FadeIn>
+            );
+          })}
         </div>
-      </section>
-    </>
+      </div>
+    </div>
   );
 }

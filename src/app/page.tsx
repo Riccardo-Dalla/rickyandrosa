@@ -1,3 +1,4 @@
+// 29Nov2026 - Used Claude Code to add hero clip dots, swipe up/down and mouse-wheel between clips, and the IMG_2659 clip
 // 28Nov2026 - Used Claude Code to add Dubai hero videos and drop the Utah car, Utah bushes and second Dolomites clips; shuffle all hero clips
 // 28Nov2026 - Used Claude Code to make hero RSVP a prefetched client-side link
 // 28Nov2026 - Used Claude Code to point hero RSVP to the on-site /rsvp page
@@ -82,6 +83,7 @@ const HERO_VIDEOS: HeroVideo[] = [
   { src: heroSrc("Dubai00000000.mp4"), location: "Dubai, UAE" },
   { src: heroSrc("DubaiDesert00000360.mp4"), objectPosition: "45% 50%", location: "Arabian Desert" },
   { src: heroSrc("DubaiDunes00000000.mp4"), location: "Arabian Desert" },
+  { src: heroSrc("IMG2659_00000300.mp4"), location: "Daymaniyat Islands, Oman" },
 ];
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -112,25 +114,42 @@ function useRotatingVideo(intervalMs = 8000) {
   const [current, setCurrent] = useState<HeroVideo | null>(null);
   const [next, setNext] = useState<HeroVideo | null>(null);
   const [tick, setTick] = useState(0);
+  const [position, setPosition] = useState(0);
+  const [count, setCount] = useState(0);
   const [paused, setPaused] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const preloadRef = useRef<HTMLVideoElement | null>(null);
   const nextReadyRef = useRef(false);
   const pendingAdvanceRef = useRef(false);
 
-  const commitAdvance = useCallback(() => {
+  /** Show queue position `pos` now (cross-fades via AnimatePresence) and restart the 8s timer. */
+  const goTo = useCallback((pos: number) => {
+    const queue = queueRef.current;
+    if (queue.length === 0) return;
     pendingAdvanceRef.current = false;
     nextReadyRef.current = false;
-    posRef.current += 1;
-    if (posRef.current >= queueRef.current.length) {
-      queueRef.current = reshuffleAfter(queueRef.current[queueRef.current.length - 1]);
-      posRef.current = 0;
-    }
-    setCurrent(queueRef.current[posRef.current]);
-    const nextPos = (posRef.current + 1) % queueRef.current.length;
-    setNext(queueRef.current[nextPos]);
+    posRef.current = pos;
+    setPosition(pos);
+    setCurrent(queue[pos]);
+    setNext(queue[(pos + 1) % queue.length]);
     setTick((t) => t + 1);
   }, []);
+
+  const commitAdvance = useCallback(() => {
+    let pos = posRef.current + 1;
+    if (pos >= queueRef.current.length) {
+      queueRef.current = reshuffleAfter(queueRef.current[queueRef.current.length - 1]);
+      pos = 0;
+    }
+    goTo(pos);
+  }, [goTo]);
+
+  /** Swipe down: previous clip in this shuffle (wraps to the last one). */
+  const goBack = useCallback(() => {
+    const len = queueRef.current.length;
+    if (len === 0) return;
+    goTo((posRef.current - 1 + len) % len);
+  }, [goTo]);
 
   const requestAdvance = useCallback(() => {
     if (nextReadyRef.current) {
@@ -146,6 +165,7 @@ function useRotatingVideo(intervalMs = 8000) {
     const queue = buildOpeningQueue();
     queueRef.current = queue;
     posRef.current = 0;
+    setCount(queue.length);
     setCurrent(queue[0]);
     setNext(queue[1]);
   }, []);
@@ -179,6 +199,11 @@ function useRotatingVideo(intervalMs = 8000) {
     current,
     nextSrc: next?.src ?? null,
     advance: requestAdvance,
+    skipForward: commitAdvance,
+    skipBack: goBack,
+    goTo,
+    position,
+    count,
     pause,
     resume,
     videoRef,
@@ -286,6 +311,11 @@ export default function Home() {
     current: currentVideo,
     nextSrc,
     advance,
+    skipForward,
+    skipBack,
+    goTo,
+    position,
+    count,
     pause,
     resume,
     videoRef,
@@ -305,23 +335,35 @@ export default function Home() {
   }, []);
   if (currentVideo) activeSrcRef.current = currentVideo.src;
 
-  // Touch-only hold-to-pause (desktop mouse handlers removed — less confusing).
+  // Touch: hold to pause; swipe up for the next clip, swipe down for the previous one.
   // Skip interactive controls: preventDefault on touchstart cancels the later click on iOS/Android.
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
     let holding = false;
+    let startX = 0;
+    let startY = 0;
+    const SWIPE_PX = 50;
     const onTouchStart = (e: TouchEvent) => {
       const target = e.target;
       if (target instanceof Element && target.closest("a, button")) return;
       e.preventDefault();
       holding = true;
+      startX = e.touches[0]?.clientX ?? 0;
+      startY = e.touches[0]?.clientY ?? 0;
       pause();
     };
-    const onTouchEnd = () => {
+    const onTouchEnd = (e: TouchEvent) => {
       if (!holding) return;
       holding = false;
+      const touch = e.changedTouches[0];
+      const dx = (touch?.clientX ?? startX) - startX;
+      const dy = (touch?.clientY ?? startY) - startY;
       resume();
+      if (Math.abs(dy) > SWIPE_PX && Math.abs(dy) > Math.abs(dx)) {
+        if (dy < 0) skipForward();
+        else skipBack();
+      }
     };
     el.addEventListener("touchstart", onTouchStart, { passive: false });
     el.addEventListener("touchend", onTouchEnd);
@@ -331,7 +373,44 @@ export default function Home() {
       el.removeEventListener("touchend", onTouchEnd);
       el.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, [pause, resume]);
+  }, [pause, resume, skipForward, skipBack]);
+
+  // Mouse wheel / trackpad: scroll down for the next clip, up for the previous one.
+  // After a switch, ignore wheel events until the gesture (incl. trackpad inertia) goes quiet,
+  // so one flick moves exactly one clip.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const THRESHOLD = 40;
+    const QUIET_MS = 250;
+    const MIN_GAP_MS = 600;
+    let acc = 0;
+    let locked = false;
+    let lastSwitch = 0;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // pinch-zoom gesture
+      e.preventDefault();
+      clearTimeout(quiet);
+      quiet = setTimeout(() => {
+        locked = false;
+        acc = 0;
+      }, QUIET_MS);
+      if (locked || Date.now() - lastSwitch < MIN_GAP_MS) return;
+      acc += e.deltaY;
+      if (Math.abs(acc) < THRESHOLD) return;
+      if (acc > 0) skipForward();
+      else skipBack();
+      acc = 0;
+      locked = true;
+      lastSwitch = Date.now();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      clearTimeout(quiet);
+    };
+  }, [skipForward, skipBack]);
 
   return (
     <section
@@ -382,6 +461,35 @@ export default function Home() {
           />
         )}
       </AnimatePresence>
+
+      {/* Clip dots: one per video in this shuffle; tap to jump */}
+      {count > 1 && (
+        <nav
+          aria-label="Hero videos"
+          className="absolute right-0 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center sm:right-5"
+        >
+          {Array.from({ length: count }, (_, i) => {
+            const on = i === position;
+            return (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Video ${i + 1} of ${count}`}
+                aria-current={on ? "true" : undefined}
+                onClick={() => goTo(i)}
+                onTouchStart={(e) => e.stopPropagation()}
+                className="group flex h-3 w-3.5 items-center justify-center sm:h-4 sm:w-6"
+              >
+                <span
+                  className={`block w-1 rounded-full transition-all duration-500 sm:w-1.5 ${
+                    on ? "h-3 bg-white/95 shadow-[0_0_6px_rgba(0,0,0,0.35)] sm:h-4" : "h-1 bg-white/35 group-hover:bg-white/60 sm:h-1.5"
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Overall video-plane fade (~20%) — delete this node + .hero-video-fade in globals.css to revert */}
       <div aria-hidden="true" className="hero-video-fade" />
