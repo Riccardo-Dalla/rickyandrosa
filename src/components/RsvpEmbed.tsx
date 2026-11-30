@@ -65,28 +65,43 @@ export function RsvpEmbed() {
   const canPreload = isTouch === false;
   const shouldLoad = isRsvp || (canPreload && preloaded);
 
-  // On /rsvp: probe the RSVPify host; if this browser is being challenged, open the form directly.
+  // Probe the RSVPify host once the form starts loading (also during desktop preloading), so the
+  // result is ready by the time the guest reaches /rsvp. "pending" keeps the iframe hidden, so a
+  // blocked guest never sees the blank "refused to connect" frame before being redirected.
+  const [probe, setProbe] = useState<"pending" | "ok" | "blocked" | "timeout">("pending");
   useEffect(() => {
-    if (!isRsvp || !AUTO_REDIRECT_WHEN_BLOCKED) return;
-    let done = false;
+    if (!shouldLoad || !AUTO_REDIRECT_WHEN_BLOCKED || probe !== "pending") return;
+    let settled = false;
     const img = new Image();
-    const timer = setTimeout(() => (done = true), PROBE_TIMEOUT_MS);
+    const timer = setTimeout(() => {
+      settled = true;
+      setProbe("timeout");
+    }, PROBE_TIMEOUT_MS);
     img.onload = () => {
-      done = true;
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
+      setProbe("ok");
     };
     img.onerror = () => {
-      if (done) return;
-      done = true;
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
-      window.location.assign(RSVPIFY_DIRECT_URL);
+      setProbe("blocked");
     };
     img.src = `${BLOCK_PROBE_URL}?probe=${Date.now()}`;
     return () => {
-      done = true;
+      settled = true;
       clearTimeout(timer);
     };
-  }, [isRsvp]);
+  }, [shouldLoad, probe]);
+
+  // Blocked and on /rsvp: open the form directly (replace, so Back returns to the previous page).
+  useEffect(() => {
+    if (isRsvp && probe === "blocked") window.location.replace(RSVPIFY_DIRECT_URL);
+  }, [isRsvp, probe]);
+
+  const showForm = !AUTO_REDIRECT_WHEN_BLOCKED || probe === "ok" || probe === "timeout";
 
   // Off /rsvp, start loading shortly after the page settles (desktop only).
   useEffect(() => {
@@ -120,8 +135,15 @@ export function RsvpEmbed() {
             src={RSVPIFY_FORM_URL}
             title="RSVP"
             allow="payment"
-            className={`mx-auto block min-h-0 w-full max-w-3xl flex-1 border-0 ${isTouch ? "order-last" : ""}`}
+            className={`mx-auto block min-h-0 w-full max-w-3xl flex-1 border-0 transition-opacity duration-500 ${
+              isTouch ? "order-last" : ""
+            } ${showForm ? "opacity-100" : "invisible opacity-0"}`}
           />
+          {!showForm && (
+            <div className="absolute inset-0 flex items-center justify-center" aria-live="polite">
+              <span className="h-8 w-8 animate-spin rounded-full border-2 border-rr-gold/30 border-t-rr-gold" />
+            </div>
+          )}
           {/* Always-available way out if the embed is blocked (blank "refused to connect" frame).
               Phones: a clear bar on top. Desktop: a small pill in the corner. */}
           <a
