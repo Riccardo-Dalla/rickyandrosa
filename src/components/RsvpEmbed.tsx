@@ -1,5 +1,6 @@
 // 28Nov2026 - Used Claude Code to keep the RSVPify form loaded in the root layout so /rsvp opens instantly
 // 30Nov2026 - Used Claude Code to add an always-visible "open the form directly" fallback link
+// 30Nov2026 - Used Claude Code to preload the form on phones too (after the block check, skipped on data saver / slow connections)
 "use client";
 
 import { useEffect, useState } from "react";
@@ -29,12 +30,23 @@ const PROBE_TIMEOUT_MS = 6000;
 const SKIP_PRELOAD = ["/save-the-date", "/singles"];
 /** Wait after page load before warming the form, so it never competes with the page itself. */
 const PRELOAD_DELAY_MS = 2000;
+/** Phones wait longer: the form is ~5.5 MB and the hero videos come first. */
+const PRELOAD_DELAY_TOUCH_MS = 4000;
+
+/** Data saver on, or a 2G/3G connection (Chrome/Android only; iPhones don't report this). */
+function prefersLessData(): boolean {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+    .connection;
+  return !!conn && (conn.saveData === true || /(^|-)2g$|^3g$/.test(conn.effectiveType ?? ""));
+}
 
 /**
  * RSVPify sits behind Cloudflare. When Cloudflare decides to check a visitor, its check page
  * refuses to load inside another site's frame, and phone browsers (all of iOS) block the
  * "verified" cookie in embeds, so the embedded form often shows a blank "refused to connect"
  * frame on phones. Every device gets a link that opens RSVPify directly as a fallback.
+ * Before the form loads, a tiny image from RSVPify checks for this: blocked guests on /rsvp are
+ * sent to the form directly, and phones skip the background preload.
  */
 function useIsTouchDevice() {
   const [touch, setTouch] = useState<boolean | null>(null);
@@ -61,16 +73,21 @@ export function RsvpEmbed() {
   const skip = SKIP_PRELOAD.some((p) => pathname?.startsWith(p));
   const isTouch = useIsTouchDevice();
   const [preloaded, setPreloaded] = useState(false);
-  // Embed everywhere when on /rsvp. Background preloading only on desktop (saves phone data).
-  const canPreload = isTouch === false;
-  const shouldLoad = isRsvp || (canPreload && preloaded);
+  // Only read in effects and after the delayed preload, so server and first client render match.
+  const [lessData] = useState(() => typeof navigator !== "undefined" && prefersLessData());
+  // Background preloading off /rsvp: desktop and phones, except on data saver / slow connections.
+  const canPreload = isTouch !== null && !lessData;
 
   // Probe the RSVPify host once the form starts loading (also during desktop preloading), so the
   // result is ready by the time the guest reaches /rsvp. "pending" keeps the iframe hidden, so a
   // blocked guest never sees the blank "refused to connect" frame before being redirected.
   const [probe, setProbe] = useState<"pending" | "ok" | "blocked" | "timeout">("pending");
+  const wantForm = isRsvp || (canPreload && preloaded);
+  // Phones only start the ~5.5 MB form in the background once the check passes, so a guest who
+  // would be blocked downloads nothing. Desktop loads it alongside the check, as before.
+  const shouldLoad = isRsvp || (wantForm && (!isTouch || probe === "ok" || !AUTO_REDIRECT_WHEN_BLOCKED));
   useEffect(() => {
-    if (!shouldLoad || !AUTO_REDIRECT_WHEN_BLOCKED || probe !== "pending") return;
+    if (!wantForm || !AUTO_REDIRECT_WHEN_BLOCKED || probe !== "pending") return;
     let settled = false;
     const img = new Image();
     const timer = setTimeout(() => {
@@ -94,7 +111,7 @@ export function RsvpEmbed() {
       settled = true;
       clearTimeout(timer);
     };
-  }, [shouldLoad, probe]);
+  }, [wantForm, probe]);
 
   // Blocked and on /rsvp: open the form directly (replace, so Back returns to the previous page).
   useEffect(() => {
@@ -103,12 +120,12 @@ export function RsvpEmbed() {
 
   const showForm = !AUTO_REDIRECT_WHEN_BLOCKED || probe === "ok" || probe === "timeout";
 
-  // Off /rsvp, start loading shortly after the page settles (desktop only).
+  // Off /rsvp, start loading shortly after the page settles.
   useEffect(() => {
-    if (!canPreload || shouldLoad || skip) return;
+    if (!canPreload || preloaded || isRsvp || skip) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const schedule = () => {
-      timer = setTimeout(() => setPreloaded(true), PRELOAD_DELAY_MS);
+      timer = setTimeout(() => setPreloaded(true), isTouch ? PRELOAD_DELAY_TOUCH_MS : PRELOAD_DELAY_MS);
     };
     if (document.readyState === "complete") schedule();
     else window.addEventListener("load", schedule, { once: true });
@@ -116,7 +133,7 @@ export function RsvpEmbed() {
       window.removeEventListener("load", schedule);
       if (timer) clearTimeout(timer);
     };
-  }, [canPreload, shouldLoad, skip]);
+  }, [canPreload, preloaded, isRsvp, skip, isTouch]);
 
   return (
     // top-[72px] clears the fixed nav. The iframe stays in a centered column because

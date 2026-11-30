@@ -47,6 +47,8 @@ next-env.d.ts
 
 # media (served from Cloudflare R2)
 *.mp4
+# Hero video stills live on R2 with the videos (npm run upload-media)
+public/hero-videos/posters/
 *.mp3
 *.mov
 *.webm

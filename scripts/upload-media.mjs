@@ -1,3 +1,4 @@
+// 30Nov2026 - Used Claude Code to upload hero video poster JPGs
 // 22Oct2026 - Used Composer via Cursor to purge CF cache-bust ?v= hero URLs with uploads
 // 22Oct2026 - Used Composer via Cursor to upload brand gold PNGs (names + amp) to R2
 // 22Oct2026 - Used Composer via Cursor to purge ?v= cache-bust URLs for hero gold PNGs too
@@ -32,7 +33,7 @@ const s3 = new S3Client({
 });
 
 const PUBLIC_DIR = resolve("public");
-const EXTENSIONS = new Set([".mp4", ".mp3", ".mov", ".webm", ".png"]);
+const EXTENSIONS = new Set([".mp4", ".mp3", ".mov", ".webm", ".png", ".jpg"]);
 /** Site chrome served by Next — keep off the media CDN. */
 const PNG_SKIP = new Set([
   "apple-touch-icon.png",
@@ -51,6 +52,7 @@ const CONTENT_TYPES = {
   ".mov": "video/quicktime",
   ".webm": "video/webm",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
 };
 
 function findMedia(dir) {
@@ -63,6 +65,8 @@ function findMedia(dir) {
       const ext = entry.name.slice(entry.name.lastIndexOf("."));
       if (!EXTENSIONS.has(ext)) continue;
       if (ext === ".png" && PNG_SKIP.has(basename(full))) continue;
+      // JPGs: only the hero video posters (other JPGs are site images served by Next).
+      if (ext === ".jpg" && !full.includes(`${join("hero-videos", "posters")}`)) continue;
       results.push(full);
     }
   }

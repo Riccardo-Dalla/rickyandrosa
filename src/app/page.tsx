@@ -1,3 +1,4 @@
+// 30Nov2026 - Used Claude Code to show a still of each hero clip when the browser blocks autoplay (e.g. iPhone Low Power Mode)
 // 29Nov2026 - Used Claude Code to add hero clip dots, swipe up/down and mouse-wheel between clips, and the IMG_2659 clip
 // 28Nov2026 - Used Claude Code to add Dubai hero videos and drop the Utah car, Utah bushes and second Dolomites clips; shuffle all hero clips
 // 28Nov2026 - Used Claude Code to make hero RSVP a prefetched client-side link
@@ -67,6 +68,15 @@ function heroSrc(file: string) {
   return `${MEDIA_BASE}/hero-videos/${file}?${HERO_CACHE_BUST}`;
 }
 
+/** Bumps when the poster JPGs change. */
+const HERO_POSTER_CACHE_BUST = "p=20261130";
+
+/** Still of the clip (hero-videos/posters/<name>.jpg), shown only when autoplay is blocked. */
+function heroPoster(videoSrc: string) {
+  const file = videoSrc.split("/").pop()!.split("?")[0].replace(/\.mp4$/, ".jpg");
+  return `${MEDIA_BASE}/hero-videos/posters/${file}?${HERO_POSTER_CACHE_BUST}`;
+}
+
 const HERO_VIDEOS: HeroVideo[] = [
   { src: heroSrc("GH010038_1732759039324.mp4"), location: "La Fortuna, Costa Rica" },
   { src: heroSrc("GH010071_1732989066470.mp4"), location: "Tortuguero, Costa Rica" },
@@ -121,6 +131,16 @@ function useRotatingVideo(intervalMs = 8000) {
   const preloadRef = useRef<HTMLVideoElement | null>(null);
   const nextReadyRef = useRef(false);
   const pendingAdvanceRef = useRef(false);
+  /**
+   * The browser refused to autoplay (iPhone Low Power Mode, some data savers). Then each clip
+   * shows its still instead, and the rotation runs as a slideshow without waiting for videos to
+   * buffer (they may never load). A tap starts playback, which clears this.
+   */
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const autoplayBlockedRef = useRef(false);
+  useEffect(() => {
+    autoplayBlockedRef.current = autoplayBlocked;
+  }, [autoplayBlocked]);
 
   /** Show queue position `pos` now (cross-fades via AnimatePresence) and restart the 8s timer. */
   const goTo = useCallback((pos: number) => {
@@ -152,7 +172,7 @@ function useRotatingVideo(intervalMs = 8000) {
   }, [goTo]);
 
   const requestAdvance = useCallback(() => {
-    if (nextReadyRef.current) {
+    if (nextReadyRef.current || autoplayBlockedRef.current) {
       commitAdvance();
       return;
     }
@@ -192,8 +212,20 @@ function useRotatingVideo(intervalMs = 8000) {
 
   const resume = useCallback(() => {
     setPaused(false);
-    videoRef.current?.play();
+    // Runs inside the tap, so it also starts playback where autoplay was blocked.
+    videoRef.current?.play().catch(() => {});
   }, []);
+
+  // Each new clip: try to play it; NotAllowedError means autoplay is blocked.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !current) return;
+    el.play().catch((err: unknown) => {
+      if (err instanceof DOMException && err.name === "NotAllowedError") setAutoplayBlocked(true);
+    });
+  }, [current]);
+
+  const onPlaying = useCallback(() => setAutoplayBlocked(false), []);
 
   return {
     current,
@@ -209,6 +241,8 @@ function useRotatingVideo(intervalMs = 8000) {
     videoRef,
     preloadRef,
     onNextReady,
+    autoplayBlocked,
+    onPlaying,
   };
 }
 
@@ -321,6 +355,8 @@ export default function Home() {
     videoRef,
     preloadRef,
     onNextReady,
+    autoplayBlocked,
+    onPlaying,
   } = useRotatingVideo(8000);
   const {
     muted,
@@ -334,6 +370,11 @@ export default function Home() {
     homeHasAnimated = true;
   }, []);
   if (currentVideo) activeSrcRef.current = currentVideo.src;
+
+  // Slideshow mode: fetch the next still ahead of time.
+  useEffect(() => {
+    if (autoplayBlocked && nextSrc) new Image().src = heroPoster(nextSrc);
+  }, [autoplayBlocked, nextSrc]);
 
   // Touch: hold to pause; swipe up for the next clip, swipe down for the previous one.
   // Skip interactive controls: preventDefault on touchstart cancels the later click on iOS/Android.
@@ -455,9 +496,28 @@ export default function Home() {
             className="absolute inset-0 h-full w-full object-cover"
             style={{ objectPosition: currentVideo.objectPosition }}
             src={currentVideo.src}
+            onPlaying={onPlaying}
             onEnded={(e) => {
               if (e.currentTarget.src.includes(activeSrcRef.current.split("?")[0])) advance();
             }}
+          />
+        )}
+      </AnimatePresence>
+      {/* Autoplay blocked: a still of each clip in its place (tap anywhere to play) */}
+      <AnimatePresence>
+        {autoplayBlocked && currentVideo && (
+          <motion.img
+            key={currentVideo.src}
+            src={heroPoster(currentVideo.src)}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.5 }}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: currentVideo.objectPosition }}
           />
         )}
       </AnimatePresence>
