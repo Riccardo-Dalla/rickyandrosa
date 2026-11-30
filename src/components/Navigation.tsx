@@ -1,3 +1,4 @@
+// 30Nov2026 - Used Claude Code to add FAQ to the menu
 // 22Oct2026 - Used Composer via Cursor to soften homepage minimal-nav logo hierarchy
 // 22Oct2026 - Used Composer via Cursor to fix mobile burger X gap at center cross
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav item
@@ -19,6 +20,7 @@ function useNavItems() {
     { label: t.nav.hotels, href: "/hotels" },
     { label: t.nav.bolognaGuide, href: "/bologna-guide" },
     { label: t.nav.ourStory, href: "/our-story" },
+    { label: t.nav.faq, href: "/faq" },
     { label: t.nav.rsvp, href: "/rsvp" },
   ];
 }

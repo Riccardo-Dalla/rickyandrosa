@@ -1,3 +1,5 @@
+// 30Nov2026 - Used Claude Code to restyle the events as invitation cards (cream stock, hairline gold frame, script names)
+// 30Nov2026 - Used Claude Code to drop the venue maps and scale the cards up on desktop
 // 30Nov2026 - Used Claude Code to add a one-line description under each event name
 // 29Nov2026 - Used Claude Code to add flip-to-outfit-ideas on the dress code
 // 29Nov2026 - Used Claude Code to rebuild Events from the website deck: welcome party + ceremony with drawings, venue maps, directions and calendar links
@@ -6,7 +8,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { FadeIn } from "@/components/AnimatedSection";
-import { VenueMap } from "@/components/events/VenueMap";
 import { AddToCalendar } from "@/components/events/AddToCalendar";
 import { PinterestBoard } from "@/components/events/PinterestBoard";
 import { useI18n } from "@/lib/i18n/context";
@@ -14,7 +15,6 @@ import { pinyonScript } from "@/lib/fonts";
 import { WEDDING_EVENTS, venueMapsUrl } from "@/lib/events";
 
 const eyebrow = "font-sans text-[10px] font-medium uppercase tracking-[0.35em]";
-const pillButton = `${eyebrow} inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-semibold tracking-[0.22em] transition-colors`;
 
 function ExternalArrow({ className = "h-3 w-3" }: { className?: string }) {
   return (
@@ -24,12 +24,21 @@ function ExternalArrow({ className = "h-3 w-3" }: { className?: string }) {
   );
 }
 
-function PinIcon() {
+/** Cream card stock with a soft paper shadow. */
+const paper = "rounded-[3px] bg-[#FBF8F3] shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_24px_48px_-22px_rgba(0,0,0,0.65)]";
+/** Double hairline gold frame, inset from the card edge like letterpress stationery. */
+const frame = "border border-rr-gold/70 shadow-[inset_0_0_0_3px_#FBF8F3,inset_0_0_0_4px_rgba(197,164,126,0.45)]";
+
+/** Small gold divider: hairline, diamond, hairline. */
+function Ornament() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" strokeLinejoin="round" />
-      <circle cx="12" cy="10" r="2.25" />
-    </svg>
+    <div aria-hidden="true" className="my-4 flex items-center justify-center gap-3 text-rr-gold lg:my-5">
+      <span className="h-px w-10 bg-current opacity-70" />
+      <svg viewBox="0 0 10 10" className="h-2 w-2" fill="currentColor">
+        <path d="M5 0 10 5 5 10 0 5Z" />
+      </svg>
+      <span className="h-px w-10 bg-current opacity-70" />
+    </div>
   );
 }
 
@@ -61,101 +70,106 @@ export default function Events() {
           </motion.h1>
         </header>
 
-        <div className="mx-auto grid max-w-[1100px] gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2 lg:gap-10 xl:grid-cols-3">
           {WEDDING_EVENTS.map((event, i) => {
             const copy = e.list[event.id];
             const ideas = e.inspo[event.id];
             const flipped = !!flippedIds[event.id];
             const mapsUrl = venueMapsUrl(event);
             return (
-              <FadeIn key={event.id} delay={i * 0.1} className="h-full [perspective:1800px]">
+              <FadeIn
+                key={event.id}
+                delay={i * 0.1}
+                // Tablet (2 columns): a lone last card sits centred under the others
+                className="h-full [perspective:2000px] md:max-xl:last:odd:col-span-2 md:max-xl:last:odd:w-[calc(50%-10px)] lg:max-xl:last:odd:w-[calc(50%-20px)] md:max-xl:last:odd:justify-self-center"
+              >
                 {/* Flip card: both faces share one grid cell so the card keeps the taller face's height */}
                 <div
-                  className={`grid h-full transition-transform duration-700 ease-out [transform-style:preserve-3d] ${
+                  className={`grid h-full transition-transform duration-700 ease-out [transform-style:preserve-3d] lg:min-h-[min(640px,calc(100dvh-270px))] ${
                     flipped ? "[transform:rotateY(180deg)]" : ""
                   }`}
                 >
+                {/* Front: an invitation card. Cream stock, a double hairline gold frame, green ink. */}
                 <article
                   inert={flipped}
                   aria-hidden={flipped}
-                  className="flex h-full flex-col overflow-hidden rounded-2xl border border-rr-gold/30 bg-rr-green [backface-visibility:hidden] [grid-area:1/1]"
+                  className={`${paper} h-full p-2.5 transition-transform duration-500 ease-out [backface-visibility:hidden] [grid-area:1/1] hover:-translate-y-1 sm:p-3`}
                 >
-                  {/* Drawing */}
-                  <div className="flex h-40 items-end justify-center px-8 pt-8">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- small line drawing from the deck */}
-                    <img src={event.illustration} alt="" className="max-h-full w-auto max-w-full object-contain opacity-90" />
-                  </div>
+                  <div className={`${frame} @container flex h-full flex-col items-center px-6 py-10 text-center lg:px-10 lg:py-12`}>
+                    {/* Line drawing from the deck, in green ink via a mask */}
+                    <div
+                      aria-hidden="true"
+                      className="h-24 w-full max-w-[220px] bg-rr-green/80 lg:h-32 lg:max-w-[300px]"
+                      style={{
+                        WebkitMaskImage: `url(${event.illustration})`,
+                        maskImage: `url(${event.illustration})`,
+                        WebkitMaskSize: "contain",
+                        maskSize: "contain",
+                        WebkitMaskRepeat: "no-repeat",
+                        maskRepeat: "no-repeat",
+                        WebkitMaskPosition: "center bottom",
+                        maskPosition: "center bottom",
+                      }}
+                    />
 
-                  {/* Details */}
-                  <div className="px-6 pb-4 pt-6 text-center">
-                    <h2 className="font-sans text-lg font-semibold uppercase tracking-[0.18em] text-rr-gold">{copy?.name}</h2>
-                    {copy?.description && (
-                      <p className="mx-auto mt-2 max-w-sm text-balance font-serif text-[15px] italic leading-relaxed text-rr-cream/75">
-                        {copy.description}
-                      </p>
-                    )}
-                    <p className="mt-3 font-sans text-sm font-semibold text-rr-cream">{copy?.when}</p>
+                    {/* Sized to the card so even the longest name stays on one line */}
+                    <h2
+                      className={`${pinyonScript.className} mt-7 whitespace-nowrap text-[min(3.25rem,10.5cqi)] leading-[1.15] text-rr-green lg:mt-9`}
+                    >
+                      {copy?.name}
+                    </h2>
+                    <Ornament />
+
+                    <p className="font-sans text-[11px] font-medium uppercase tracking-[0.3em] text-rr-green lg:text-xs">
+                      {copy?.when}
+                    </p>
                     {mapsUrl ? (
                       <a
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1.5 font-serif text-[15px] text-rr-cream/85 underline decoration-rr-gold/50 underline-offset-4 transition-colors hover:text-rr-gold hover:decoration-rr-gold"
+                        className="mt-2 inline-flex items-center gap-1 font-serif text-[17px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green lg:text-lg"
                       >
-                        <PinIcon />
                         {copy?.venue}
                         <ExternalArrow className="h-3 w-3 text-rr-gold" />
                       </a>
                     ) : (
-                      <p className="mt-1 inline-flex items-center gap-1.5 font-serif text-[15px] text-rr-cream/85">
-                        <PinIcon />
-                        {copy?.venue}
+                      <p className="mt-2 font-serif text-[17px] text-rr-green lg:text-lg">{copy?.venue}</p>
+                    )}
+
+                    {copy?.description && (
+                      <p className="mx-auto mt-5 max-w-xs text-balance font-serif text-[15px] italic leading-relaxed text-rr-green/75 lg:max-w-sm lg:text-[17px]">
+                        {copy.description}
                       </p>
                     )}
-                    {copy?.dressCode && (
-                      <div className="mt-2">
-                        <button
-                          type="button"
-                          onClick={() => toggle(event.id)}
-                          aria-label={`${copy.dressCode}: ${e.dressCodeIdeas}`}
-                          className="group inline-flex items-center gap-1.5 font-serif text-sm italic text-rr-cream/75 transition-colors hover:text-rr-gold"
-                        >
-                          <span className="underline decoration-rr-gold/50 underline-offset-4 group-hover:decoration-rr-gold">
-                            {copy.dressCode}
-                          </span>
-                          <span aria-hidden="true" className="not-italic text-[15px] leading-none text-rr-gold">
-                            ↻
-                          </span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
 
-                  {/* Map + actions, or coming soon */}
-                  <div className="px-4 pb-4">
-                    {event.venue && mapsUrl && (
-                      <>
-                    <div className="h-48 overflow-hidden rounded-xl ring-1 ring-rr-cream/10">
-                          <VenueMap
-                            lat={event.venue.lat}
-                            lng={event.venue.lng}
-                            zoom={event.venue.zoom}
-                            label={event.venue.name}
-                            unavailableText={e.mapUnavailable}
-                          />
-                    </div>
-                    <div className="mt-4 flex flex-wrap justify-center gap-2">
-                          <AddToCalendar
-                            event={event}
-                            title={copy?.calendarTitle ?? ""}
-                            label={e.addToCalendar}
-                            googleLabel={e.googleCalendar}
-                            icsLabel={e.appleOutlook}
-                            className={`${pillButton} border border-rr-gold/50 text-rr-gold hover:border-rr-gold hover:bg-rr-gold/10`}
-                          />
-                    </div>
-                      </>
+                    {copy?.dressCode && (
+                      <button
+                        type="button"
+                        onClick={() => toggle(event.id)}
+                        aria-label={`${copy.dressCode}: ${e.dressCodeIdeas}`}
+                        className="group mt-4 inline-flex items-center gap-1.5 font-serif text-[15px] italic text-rr-green/85 transition-colors hover:text-rr-green lg:text-base"
+                      >
+                        <span className="underline decoration-rr-gold/60 underline-offset-[5px] group-hover:decoration-rr-green">
+                          {copy.dressCode}
+                        </span>
+                        <span aria-hidden="true" className="not-italic text-[15px] leading-none text-rr-gold">
+                          ↻
+                        </span>
+                      </button>
                     )}
+
+                    {/* Pinned to the bottom so all cards end on the same line */}
+                    <div className="mt-auto pt-7 lg:pt-9">
+                      <AddToCalendar
+                        event={event}
+                        title={copy?.calendarTitle ?? ""}
+                        label={e.addToCalendar}
+                        googleLabel={e.googleCalendar}
+                        icsLabel={e.appleOutlook}
+                        className="inline-flex items-center gap-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-rr-green underline decoration-rr-gold underline-offset-[7px] transition-colors hover:text-rr-gold aria-expanded:text-rr-gold"
+                      />
+                    </div>
                   </div>
                 </article>
 
@@ -164,12 +178,12 @@ export default function Events() {
                   inert={!flipped}
                   aria-hidden={!flipped}
                   onClick={() => toggle(event.id)}
-                  className="flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-rr-gold/40 bg-rr-cream p-6 text-left [backface-visibility:hidden] [grid-area:1/1] [transform:rotateY(180deg)] sm:p-7"
+                  className={`${paper} flex h-full cursor-pointer flex-col overflow-hidden p-6 text-left [backface-visibility:hidden] [grid-area:1/1] [transform:rotateY(180deg)] sm:p-7`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className={`${eyebrow} text-warm-gray`}>{copy?.name}</p>
-                      <h3 className={`${pinyonScript.className} mt-1 text-5xl leading-tight text-rr-green`}>{ideas?.title}</h3>
+                      <h3 className={`${pinyonScript.className} mt-1 text-5xl leading-[1.05] text-rr-green`}>{ideas?.title}</h3>
                     </div>
                     <button
                       type="button"
@@ -177,7 +191,7 @@ export default function Events() {
                         ev.stopPropagation();
                         toggle(event.id);
                       }}
-                      className={`${pillButton} shrink-0 border border-rr-green/30 text-rr-green hover:bg-rr-green hover:text-rr-cream`}
+                      className="shrink-0 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-rr-green underline decoration-rr-gold underline-offset-[7px] transition-colors hover:text-rr-gold"
                     >
                       ↺ {e.back}
                     </button>

@@ -1,8 +1,9 @@
+// 30Nov2026 - Used Claude Code to add the post-wedding adventure in Sardinia
 // 29Nov2026 - Used Claude Code to add wedding-weekend event data (venues, calendar times)
 
 export interface WeddingEvent {
   /** Stable key; also used to look up translated copy in t.events.list */
-  id: "welcome" | "ceremony";
+  id: "welcome" | "ceremony" | "sardinia";
   /** Line drawing from the website deck */
   illustration: string;
   /** Venue on Google Maps (omit while the venue is TBD) */
@@ -51,6 +52,13 @@ export const WEDDING_EVENTS: WeddingEvent[] = [
     // Sat 19 June 2027, 16:00 – Sun 02:00 Bologna (matches the save-the-date calendar entry)
     calendar: { kind: "timed", startUtc: "20270619T140000Z", endUtc: "20270620T000000Z" },
     calendarLocation: "Villa Benni, Via Saragozza 210, Bologna",
+  },
+  {
+    id: "sardinia",
+    illustration: "/events/sardinia-sea.png",
+    // Mon 21 – Thu 24 June 2027; place and hotel to be announced
+    calendar: { kind: "allDay", startDate: "20270621", endDateExclusive: "20270625" },
+    calendarLocation: "Sardinia, Italy",
   },
 ];
 

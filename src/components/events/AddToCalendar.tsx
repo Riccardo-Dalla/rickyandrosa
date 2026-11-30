@@ -1,3 +1,4 @@
+// 30Nov2026 - Used Claude Code to restyle as a quiet text link with a small cream menu (arrow flips while open)
 // 30Nov2026 - Used Claude Code to restyle the menu like the Save the Date one: button-width gold pills with icons
 // 29Nov2026 - Used Claude Code to add a per-event Add to calendar menu (Google + .ics)
 "use client";
@@ -19,6 +20,7 @@ export function AddToCalendar({
   label: string;
   googleLabel: string;
   icsLabel: string;
+  /** Trigger classes (use aria-expanded: for the open state). */
   className: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -49,21 +51,29 @@ export function AddToCalendar({
     setOpen(false);
   };
 
-  // Same pill as the trigger, on an opaque green so it reads over the map.
+  // A small cream card above the link, with hairline dividers between the options.
   const item =
-    "flex w-full items-center justify-center gap-2 rounded-full border border-rr-gold/40 bg-rr-green px-4 py-2.5 font-sans text-[10px] font-semibold uppercase tracking-[0.22em] whitespace-nowrap text-rr-gold shadow-lg transition-colors hover:border-rr-gold hover:bg-[#2a4a3c]";
+    "flex w-full items-center justify-center gap-2 px-4 py-3 font-sans text-[10px] font-semibold uppercase tracking-[0.22em] whitespace-nowrap text-rr-green transition-colors hover:bg-rr-gold/15";
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative inline-block">
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((o) => !o)}
-        className={`${className} w-full justify-center`}
+        className={className}
       >
         {label}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3 w-3" aria-hidden="true">
+        {/* Menu opens upwards: arrow points up while closed, down to close it */}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          className={`h-3 w-3 transition-transform duration-200 ${open ? "" : "rotate-180"}`}
+          aria-hidden="true"
+        >
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -75,7 +85,7 @@ export function AddToCalendar({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 8, scale: 0.95 }}
           transition={{ duration: 0.2 }}
-          className="absolute inset-x-0 bottom-full z-20 mb-2 flex flex-col gap-2"
+          className="absolute bottom-full left-1/2 z-20 mb-3 -ml-28 flex w-56 flex-col divide-y divide-rr-gold/30 rounded-[3px] border border-rr-gold/60 bg-[#FBF8F3] shadow-xl"
         >
           <a
             role="menuitem"

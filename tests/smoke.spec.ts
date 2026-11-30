@@ -39,7 +39,7 @@ test("Navigation is visible on homepage", async ({ page }) => {
   await expect(nav).toBeVisible({ timeout: 10000 });
 });
 
-const publicRoutes = ["/events", "/hotels", "/bologna-guide", "/our-story", "/rsvp", "/singles"];
+const publicRoutes = ["/events", "/hotels", "/bologna-guide", "/faq", "/our-story", "/rsvp", "/singles"];
 
 for (const route of publicRoutes) {
   test(`${route} loads without errors`, async ({ page }) => {

@@ -1,5 +1,7 @@
 import type { Translations } from "./en";
 
+// 30Nov2026 - Used Claude Code to add the FAQ page copy
+
 // 28Nov2026 - Used Claude Code to rewrite the Bologna guide copy (restaurants, gelato, sights, foods)
 
 // 22Oct2026 - Used Composer via Cursor to add homepage dateShort/city copy keys
@@ -13,6 +15,7 @@ const it: Translations = {
     bolognaGuide: "Guida a Bologna",
     ourStory: "La Nostra Storia",
     reverseRegistry: "Registry",
+    faq: "FAQ",
     rsvp: "RSVP",
     toggleMenu: "Apri menu",
   },
@@ -134,7 +137,7 @@ const it: Translations = {
   },
 
   events: {
-    eyebrow: "18–19 giugno 2027",
+    eyebrow: "18–24 giugno 2027",
     title: "Gli Eventi",
     addToCalendar: "Aggiungi al calendario",
     googleCalendar: "Google Calendar",
@@ -174,6 +177,14 @@ const it: Translations = {
         venue: "Villa Benni, Bologna",
         dressCode: "Dress code: black tie facoltativo",
         calendarTitle: "Matrimonio di Rosa & Riccardo 💍",
+      },
+      sardinia: {
+        name: "Avventura Post-Matrimonio",
+        description: "Qualche giorno al mare in Sardegna per chi vuole continuare la festa. Dettagli in arrivo.",
+        when: "Lunedì 21 – giovedì 24 giugno",
+        venue: "Sardegna",
+        dressCode: "",
+        calendarTitle: "Rosa & Riccardo: Sardegna",
       },
     } as Record<string, { name: string; description: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
   },
@@ -446,6 +457,64 @@ const it: Translations = {
       back: "Indietro",
       maxSize: "Max 10 MB",
     },
+  },
+
+  faq: {
+    eyebrow: "Da Sapere",
+    title: "Domande & Risposte",
+    items: [
+      {
+        q: "Entro quando devo confermare la presenza?",
+        a: ["Comunicheremo presto la scadenza. Potete già rispondere ora, e modificare la risposta più avanti se i programmi cambiano."],
+        link: { label: "RSVP", href: "/rsvp" },
+      },
+      {
+        q: "Qual è il dress code?",
+        a: [
+          "Festa di Benvenuto (venerdì): cocktail.",
+          "Festa di Nozze (sabato): black tie facoltativo. Parte della serata sarà all'aperto sul prato della villa: meglio tacchi larghi o zeppe.",
+        ],
+        link: { label: "Idee per l'outfit nella pagina Eventi", href: "/events" },
+      },
+      {
+        q: "Posso portare i bambini o un accompagnatore?",
+        a: ["Vi daremo presto i dettagli. Nel frattempo, chiedeteci pure direttamente."],
+      },
+      {
+        q: "Come arrivo a Bologna?",
+        a: [
+          "In aereo: l'aeroporto Guglielmo Marconi (BLQ) è il più vicino. Il Marconi Express arriva alla stazione di Bologna Centrale in circa 7 minuti, e in taxi il centro è a circa 20 minuti.",
+          "In treno: Bologna è un nodo dell'alta velocità. È a circa 35 minuti da Firenze, 1 ora da Milano, 1 ora e mezza da Venezia e 2 ore da Roma, quindi si può volare anche su queste città.",
+        ],
+      },
+      {
+        q: "Ci sarà un trasporto per il matrimonio?",
+        a: ["Stiamo organizzando delle navette tra il centro e Villa Benni. Punti di partenza e orari in arrivo."],
+      },
+      {
+        q: "Quali sono i dettagli per la Sardegna?",
+        a: ["Da lunedì 21 a giovedì 24 giugno passeremo qualche giorno al mare in Sardegna con chi vorrà unirsi. Luogo e hotel in arrivo."],
+      },
+      {
+        q: "A che ora dobbiamo arrivare alla cerimonia?",
+        a: ["La festa inizia alle 16. Vi chiediamo di arrivare 15–30 minuti prima. Se prendete la navetta, vi comunicheremo gli orari di partenza per arrivare con calma."],
+      },
+      {
+        q: "Ci saranno opzioni vegetariane o per altre esigenze alimentari?",
+        a: ["Sì. Indicate eventuali esigenze alimentari o allergie nel vostro RSVP e ci penseremo noi."],
+      },
+      {
+        q: "Che tempo farà?",
+        a: ["A giugno Bologna è calda e di solito soleggiata, con pomeriggi spesso intorno ai 28–32°C e serate piacevoli. Meglio tessuti traspiranti, occhiali da sole e uno strato leggero per la sera."],
+      },
+      {
+        q: "Posso arrivare in auto al luogo del matrimonio?",
+        a: [
+          "Villa Benni è in Via Saragozza 210, appena fuori dal centro storico, ai piedi dei colli. Vi confermeremo presto i dettagli sul parcheggio.",
+          "Se noleggiate un'auto, attenzione: il centro storico di Bologna è una zona a traffico limitato (ZTL) controllata da telecamere, e le auto a noleggio che vi entrano vengono multate. Chiedete al vostro hotel se può registrare la targa.",
+        ],
+      },
+    ],
   },
 };
 

@@ -2,6 +2,11 @@
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav i18n key
 // 22Oct2026 - Used Composer via Cursor to rename Reverse Registry labels to Registry
 // 28Nov2026 - Used Claude Code to rewrite the Bologna guide copy (restaurants, gelato, sights, foods)
+// 30Nov2026 - Used Claude Code to add the FAQ page copy
+
+/** One FAQ entry: answer paragraphs, plus an optional link under them. */
+export type FaqItem = { q: string; a: string[]; link?: { label: string; href: string } };
+
 const en = {
   nav: {
     home: "Home",
@@ -10,6 +15,7 @@ const en = {
     bolognaGuide: "Bologna Guide",
     ourStory: "Our Story",
     reverseRegistry: "Registry",
+    faq: "FAQ",
     rsvp: "RSVP",
     toggleMenu: "Toggle menu",
   },
@@ -131,7 +137,7 @@ const en = {
   },
 
   events: {
-    eyebrow: "June 18–19, 2027",
+    eyebrow: "June 18–24, 2027",
     title: "Event Details",
     addToCalendar: "Add to calendar",
     googleCalendar: "Google Calendar",
@@ -171,6 +177,14 @@ const en = {
         venue: "Villa Benni, Bologna",
         dressCode: "Dress code: black tie optional",
         calendarTitle: "Rosa & Riccardo's Wedding 💍",
+      },
+      sardinia: {
+        name: "Post-Wedding Adventure",
+        description: "A few days by the sea in Sardinia for anyone who wants to keep the party going. Details coming soon.",
+        when: "Monday–Thursday, June 21–24",
+        venue: "Sardinia",
+        dressCode: "",
+        calendarTitle: "Rosa & Riccardo: Sardinia",
       },
     } as Record<string, { name: string; description: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
   },
@@ -443,6 +457,64 @@ const en = {
       back: "Back",
       maxSize: "Max 10 MB",
     },
+  },
+
+  faq: {
+    eyebrow: "Good to Know",
+    title: "Questions & Answers",
+    items: [
+      {
+        q: "When do I need to RSVP by?",
+        a: ["We'll share the RSVP deadline soon. You can already RSVP now, and change your answers later if plans move."],
+        link: { label: "RSVP", href: "/rsvp" },
+      },
+      {
+        q: "What is the dress code?",
+        a: [
+          "Welcome Party (Friday): cocktail attire.",
+          "Wedding Celebration (Saturday): black tie optional. Part of the evening is outdoors on the villa lawn, so block heels or wedges are your friend.",
+        ],
+        link: { label: "Outfit ideas on the Events page", href: "/events" },
+      },
+      {
+        q: "Can I bring my kids or a plus-one?",
+        a: ["We'll confirm the details soon. In the meantime, feel free to ask us directly."],
+      },
+      {
+        q: "How do I get to Bologna?",
+        a: [
+          "By plane: Bologna's Guglielmo Marconi Airport (BLQ) is the closest. The Marconi Express shuttle train reaches Bologna Centrale station in about 7 minutes, and a taxi to the center takes about 20.",
+          "By train: Bologna is a high-speed rail hub. It's about 35 minutes from Florence, 1 hour from Milan, 1.5 hours from Venice and 2 hours from Rome, so flying into any of those cities works too.",
+        ],
+      },
+      {
+        q: "Will transportation be provided to the wedding?",
+        a: ["We're planning shuttles between the city center and Villa Benni. Pickup points and times are coming soon."],
+      },
+      {
+        q: "What are the details for Sardinia?",
+        a: ["From Monday, June 21 to Thursday, June 24, we'll spend a few days by the sea in Sardinia with anyone who wants to join. The place and hotel details are coming soon."],
+      },
+      {
+        q: "What time should we arrive at the ceremony?",
+        a: ["The celebration starts at 4 PM. Please plan to arrive 15–30 minutes early. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
+      },
+      {
+        q: "Will there be vegetarian or other dietary options?",
+        a: ["Yes. Let us know about any dietary needs or allergies in your RSVP and we'll make sure you're looked after."],
+      },
+      {
+        q: "What will the weather be like?",
+        a: ["Bologna in June is warm and usually sunny, with afternoons often around 28–32°C (82–90°F) and pleasant evenings. Breathable fabrics, sunglasses and a light layer for later are a good idea."],
+      },
+      {
+        q: "Can I drive to the wedding venue?",
+        a: [
+          "Villa Benni is at Via Saragozza 210, just outside the historic center at the foot of the hills. We'll confirm parking details soon.",
+          "If you rent a car, note that Bologna's historic center is a limited traffic zone (ZTL) watched by cameras, and rental cars that enter it get fined. Check whether your hotel can register your plate.",
+        ],
+      },
+    ] as FaqItem[],
   },
 };
 
