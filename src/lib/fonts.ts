@@ -1,4 +1,5 @@
 // 29Nov2026 - Used Claude Code to stop preloading fonts that most pages never use
+// 30Nov2026 - Used Claude Code to self-host Playfair Display (Google font fetch broke a deploy)
 // 22Oct2026 - Used Composer via Cursor to tighten Great Vibes fallback metrics for hero CLS
 // 22Oct2026 - Used Composer via Cursor to load Quasar Velour Script for homepage hero names
 // 22Oct2026 - Used Composer via Cursor to load Xyric Nocturne for homepage hero title
@@ -14,11 +15,11 @@ import {
   Great_Vibes,
   Forum,
   Pinyon_Script,
-  Playfair_Display,
   Italianno,
   Allura,
   Parisienne,
 } from "next/font/google";
+import localFont from "next/font/local";
 
 /** Hero pairing: Pinyon Script (title) + Forum (wedding line / RSVP). Change HERO_TITLE_FONT to switch title. Valid: "playfairDisplay" | "parisienne" | "italianno" | "allura" | "greatVibes" | "pinyon" */
 const HERO_TITLE_FONT = "pinyon" as const;
@@ -92,12 +93,17 @@ export const allura = Allura({
   preload: false,
 });
 
-/** Playfair Display — hero title candidate + elsewhere (ampersand, pages). */
-export const playfairDisplay = Playfair_Display({
+/**
+ * Playfair Display — hero title candidate + elsewhere (ampersand, pages).
+ * Self-hosted (SIL Open Font License): Google sometimes answers the build-time font fetch with
+ * "/l/font?kit=…&skey=…" URLs that next/font/google can't parse, which failed a production deploy.
+ */
+export const playfairDisplay = localFont({
   variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "../fonts/playfair/PlayfairDisplay-Variable.woff2", weight: "400 700", style: "normal" },
+    { path: "../fonts/playfair/PlayfairDisplay-Italic-Variable.woff2", weight: "400 700", style: "italic" },
+  ],
   display: "block",
   // Not used on every page: load on demand instead of preloading everywhere
   preload: false,

@@ -127,7 +127,7 @@ const en = {
   },
 
   rsvpPage: {
-    fallback: "Form not loading? Open it here",
+    fallback: "Trouble with the form? Open it here",
   },
 
   events: {

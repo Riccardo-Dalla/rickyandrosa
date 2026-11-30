@@ -98,10 +98,10 @@ export function Navigation() {
 
           {/* Right — Language toggle + mobile burger */}
           <div className="flex items-center gap-3">
-            {/* Mobile burger — absolute bars so open state shares one center (no flex-gap hole) */}
+            {/* Mobile burger (rightmost via order-last) — absolute bars so open state shares one center (no flex-gap hole) */}
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="relative z-50 flex h-10 w-10 items-center justify-center lg:hidden"
+              className="relative z-50 order-last flex h-10 w-10 items-center justify-center lg:hidden"
               aria-label={t.nav.toggleMenu}
             >
               <span

@@ -130,7 +130,7 @@ const it: Translations = {
   },
 
   rsvpPage: {
-    fallback: "La pagina non si carica? Aprila qui",
+    fallback: "Problemi con la pagina? Aprila qui",
   },
 
   events: {

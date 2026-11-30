@@ -145,14 +145,14 @@ export function RsvpEmbed() {
             </div>
           )}
           {/* Always-available way out if the embed is blocked (blank "refused to connect" frame).
-              Phones: a clear bar on top. Desktop: a small pill in the corner. */}
+              Phones: a quiet line under the menu. Desktop: a small pill in the corner. */}
           <a
             href={RSVPIFY_DIRECT_URL}
             target="_blank"
             rel="noopener noreferrer"
             className={
               isTouch
-                ? "flex shrink-0 items-center justify-center gap-2 bg-rr-gold px-4 py-2.5 font-sans text-[12px] font-semibold text-rr-green"
+                ? "flex shrink-0 items-center justify-center gap-1.5 px-4 py-1.5 font-sans text-[11px] text-rr-cream/60 underline decoration-rr-cream/30 underline-offset-2"
                 : "absolute bottom-4 left-4 rounded-full bg-rr-green/90 px-4 py-2 font-sans text-[11px] text-rr-cream/80 shadow-lg ring-1 ring-rr-cream/15 backdrop-blur transition-colors hover:text-rr-gold"
             }
           >
