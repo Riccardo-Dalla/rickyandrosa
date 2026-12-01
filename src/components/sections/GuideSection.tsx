@@ -3,7 +3,7 @@
 // 29Nov2026 - Used Claude Code to make the Bologna guide a single screen: title top left, combined filterable list, one-day card, full-height map
 // 28Nov2026 - Used Claude Code to rebuild the Bologna guide: design-system styling, map beside the title, three category columns, foods to try
 // 30Nov2026 - Used Claude Code to make the guide a home section; Bologna in One Day moves to its own page
-// 01Dec2026 - Used Claude Code to put the map beside the list on phones too, with the filters in one row across the top of the card
+// 01Dec2026 - Used Claude Code to put the map beside the list on phones too, with the filters on one line across the top of the card
 // 30Nov2026 - Used Claude Code to show one category at a time (no All), and food photos in the pop-up
 "use client";
 
@@ -120,9 +120,9 @@ export function GuideSection() {
         {/* One card: on phones the map is a tall rectangle on the left with the list beside it; on desktop the list is on the left
             and a wider map on the right. One map instance. */}
         <div className="grid grid-cols-2 overflow-hidden rounded-2xl bg-rr-cream lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        {/* Filters: one row across the top of the card, over both the map and the list */}
-        <div className="col-span-full px-3 pt-3 sm:px-5 sm:pt-5 lg:px-6 lg:pt-6">
-          <div className="flex flex-wrap gap-1.5" role="tablist">
+        {/* Filters: one row across the top of the card on phones; on desktop above the list only (the map runs the full height) */}
+        <div className="col-span-full px-3 pt-3 sm:px-5 sm:pt-5 lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:px-6 lg:pt-6">
+          <div className="flex justify-between gap-[0.8vw] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-start sm:gap-1.5" role="tablist">
             {filters.map((f) => {
               const on = filter === f.key;
               return (
@@ -135,7 +135,7 @@ export function GuideSection() {
                     setFilter(f.key);
                     setSelectedId(null);
                   }}
-                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-sans text-[9px] font-medium uppercase tracking-[0.12em] transition-colors sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-[0.18em] ${
+                  className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-[1.9vw] py-1 font-sans text-[clamp(7px,2.15vw,10px)] font-medium uppercase tracking-[0.05em] transition-colors sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-[0.18em] ${
                     on
                       ? "border-rr-green bg-rr-green text-rr-cream"
                       : "border-divider bg-white text-warm-gray hover:border-rr-green/40 hover:text-rr-green"
@@ -143,7 +143,7 @@ export function GuideSection() {
                 >
                   {f.color && (
                     <span
-                      className="h-2 w-2 rounded-full"
+                      className="h-2 w-2 shrink-0 rounded-full max-sm:hidden"
                       style={{
                         backgroundColor: f.color,
                         boxShadow: "0 0 0 1px rgba(31,58,46,0.2)",
@@ -157,7 +157,7 @@ export function GuideSection() {
           </div>
         </div>
 
-        <div className="mt-3 min-h-[340px] lg:order-last lg:mt-0 lg:min-h-0">
+        <div className="mt-3 min-h-[340px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:min-h-0">
           <GuideMap
             visibleIds={visibleIds}
             activeId={hoverId ?? selectedId}
@@ -169,7 +169,7 @@ export function GuideSection() {
         </div>
 
         {/* Fixed desktop height so the map beside it doesn't jump between categories */}
-        <section className="min-w-0 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 max-lg:min-h-[340px] lg:min-h-[400px] lg:px-6 lg:pb-6">
+        <section className="min-w-0 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 max-lg:min-h-[340px] lg:col-start-1 lg:row-start-2 lg:min-h-[400px] lg:px-6 lg:pb-6">
           {filter === "foods" ? (
             <div className="mt-4 flex flex-wrap gap-2">
               {g.foods.map((food, i) => (
