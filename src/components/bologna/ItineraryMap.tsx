@@ -33,7 +33,8 @@ export function ItineraryMap({ label, unavailableText }: { label: string; unavai
           disableDefaultUI: true,
           zoomControl: true,
           clickableIcons: false,
-          gestureHandling: window.matchMedia("(pointer: coarse)").matches ? "cooperative" : "greedy",
+          // One finger pans the map on phones too (scroll the page with a finger outside the map)
+          gestureHandling: "greedy",
           backgroundColor: "#f7f4f1",
         });
 

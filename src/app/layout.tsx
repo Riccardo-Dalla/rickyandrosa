@@ -1,3 +1,4 @@
+// 01Dec2026 - Used Claude Code to stop route changes sliding up from mid-page (data-scroll-behavior)
 // 28Nov2026 - Used Claude Code to preconnect to RSVPify, mount the persistent RSVP embed, and remove the site footer
 // 22Oct2026 - Used Composer via Cursor to wire Quasar Velour CSS variable on root layout
 // 22Oct2026 - Used Composer via Cursor to wire Xyric Nocturne CSS variable on root layout
@@ -80,7 +81,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         <meta name="robots" content="noindex, nofollow" />
         <meta name="theme-color" content="#1A1614" />

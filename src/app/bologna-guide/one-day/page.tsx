@@ -29,7 +29,7 @@ export default function OneDayInBologna() {
     <div className="min-h-[100dvh] bg-rr-green">
       <div className="mx-auto max-w-[1600px] px-5 pb-16 pt-24 sm:px-8 lg:px-10 lg:pt-28">
         <header className="mb-6 lg:mb-8">
-          <p className={`${eyebrow} text-rr-blush`}>
+          <p className={`${eyebrow} mb-3 text-rr-blush lg:mb-4`}>
             {g.eyebrow} {g.bologna}
           </p>
           <h1 className={`${pinyonScript.className} text-[3.5rem] leading-[1.05] text-rr-gold sm:text-[4.5rem]`}>{d.title}</h1>

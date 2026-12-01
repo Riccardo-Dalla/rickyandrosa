@@ -3,6 +3,7 @@
 // 29Nov2026 - Used Claude Code to make the Bologna guide a single screen: title top left, combined filterable list, one-day card, full-height map
 // 28Nov2026 - Used Claude Code to rebuild the Bologna guide: design-system styling, map beside the title, three category columns, foods to try
 // 30Nov2026 - Used Claude Code to make the guide a home section; Bologna in One Day moves to its own page
+// 01Dec2026 - Used Claude Code to put the map beside the list on phones too, with the filters in one row across the top of the card
 // 30Nov2026 - Used Claude Code to show one category at a time (no All), and food photos in the pop-up
 "use client";
 
@@ -116,21 +117,11 @@ export function GuideSection() {
           </button>
         </p>
 
-        {/* One card: list on the left, map on the right (map on top on phones). One map instance. */}
-        <div className="grid overflow-hidden rounded-2xl bg-rr-cream lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="h-[36vh] min-h-[260px] lg:order-last lg:h-auto lg:min-h-0">
-          <GuideMap
-            visibleIds={visibleIds}
-            activeId={hoverId ?? selectedId}
-            focus={focus}
-            onSelect={selectFromMap}
-            label={g.mapLabel}
-            unavailableText={g.mapUnavailable}
-          />
-        </div>
-
-        {/* Fixed desktop height so the map beside it doesn't jump between categories */}
-        <section className="p-4 sm:p-5 lg:min-h-[440px] lg:p-6">
+        {/* One card: on phones the map is a tall rectangle on the left with the list beside it; on desktop the list is on the left
+            and a wider map on the right. One map instance. */}
+        <div className="grid grid-cols-2 overflow-hidden rounded-2xl bg-rr-cream lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        {/* Filters: one row across the top of the card, over both the map and the list */}
+        <div className="col-span-full px-3 pt-3 sm:px-5 sm:pt-5 lg:px-6 lg:pt-6">
           <div className="flex flex-wrap gap-1.5" role="tablist">
             {filters.map((f) => {
               const on = filter === f.key;
@@ -144,7 +135,7 @@ export function GuideSection() {
                     setFilter(f.key);
                     setSelectedId(null);
                   }}
-                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.18em] transition-colors ${
+                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-sans text-[9px] font-medium uppercase tracking-[0.12em] transition-colors sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-[0.18em] ${
                     on
                       ? "border-rr-green bg-rr-green text-rr-cream"
                       : "border-divider bg-white text-warm-gray hover:border-rr-green/40 hover:text-rr-green"
@@ -164,7 +155,21 @@ export function GuideSection() {
               );
             })}
           </div>
+        </div>
 
+        <div className="mt-3 min-h-[340px] lg:order-last lg:mt-0 lg:min-h-0">
+          <GuideMap
+            visibleIds={visibleIds}
+            activeId={hoverId ?? selectedId}
+            focus={focus}
+            onSelect={selectFromMap}
+            label={g.mapLabel}
+            unavailableText={g.mapUnavailable}
+          />
+        </div>
+
+        {/* Fixed desktop height so the map beside it doesn't jump between categories */}
+        <section className="min-w-0 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 max-lg:min-h-[340px] lg:min-h-[400px] lg:px-6 lg:pb-6">
           {filter === "foods" ? (
             <div className="mt-4 flex flex-wrap gap-2">
               {g.foods.map((food, i) => (
@@ -179,7 +184,7 @@ export function GuideSection() {
               ))}
             </div>
           ) : (
-            <ul className="mt-3 grid gap-x-4 sm:grid-cols-2">
+            <ul className="mt-3 grid gap-x-4 md:grid-cols-2">
               {listed.map((place) => {
                 const on = selectedId === place.id;
                 return (
@@ -189,19 +194,19 @@ export function GuideSection() {
                       onClick={() => openPlace(place.id)}
                       onMouseEnter={() => setHoverId(place.id)}
                       onMouseLeave={() => setHoverId(null)}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors [@media(max-height:820px)]:lg:py-1 ${
+                      className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors sm:gap-2.5 sm:px-2 [@media(max-height:820px)]:lg:py-1 ${
                         on ? "bg-rr-gold/20" : "hover:bg-rr-gold/10"
                       }`}
                     >
                       <CategoryBadge
                         category={place.category}
-                        className="h-6 w-6"
+                        className="h-6 w-6 shrink-0"
                       />
                       <span className="min-w-0">
-                        <span className="block truncate font-sans text-[13px] font-medium text-rr-green">
+                        <span className="block font-sans text-[13px] font-medium leading-snug text-rr-green lg:truncate">
                           {placeName(place.id, place.name)}
                         </span>
-                        <span className="block truncate font-sans text-[9px] font-light uppercase tracking-[0.18em] text-warm-gray">
+                        <span className="block font-sans text-[9px] font-light uppercase tracking-[0.14em] text-warm-gray lg:truncate lg:tracking-[0.18em]">
                           {g.places[place.id]?.area}
                         </span>
                       </span>
@@ -323,7 +328,13 @@ export function GuideSection() {
         >
           {g.bologna}
         </h3>
-        <div className="mt-3 space-y-3">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small local photo */}
+        <img
+          src="/bologna/portici.jpg"
+          alt={locale === "it" ? "I portici di Bologna" : "The porticoes of Bologna"}
+          className="mt-4 aspect-[3/2] w-full rounded-xl object-cover"
+        />
+        <div className="mt-4 space-y-3">
           {g.history.map((para) => (
             <p
               key={para.slice(0, 24)}

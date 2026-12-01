@@ -18,6 +18,9 @@ export interface Hotel {
   priceRange?: string;
   /** Hotel block / where the couple is staying */
   featured?: boolean;
+  /** Position for the hotels map */
+  lat: number;
+  lng: number;
 }
 
 export const HOTELS: Hotel[] = [
@@ -27,7 +30,10 @@ export const HOTELS: Hotel[] = [
     placeId: "ChIJVZn9S8DUf0cRAVRS-MCooac",
     bookingUrl: "https://www.hoteltouring.it/",
     photoIndex: 3,
+    photoUrl: "/hotels/touring.jpg",
     featured: true,
+    lat: 44.48896,
+    lng: 11.34268,
   },
   {
     id: "brun",
@@ -36,7 +42,8 @@ export const HOTELS: Hotel[] = [
     bookingUrl: "https://www.hotelbrun.com/",
     photoIndex: 4,
     photoUrl: "/hotels/brun.jpg",
-    photoPosition: "50% 0%",
+    lat: 44.49287,
+    lng: 11.34065,
   },
   {
     id: "cavour",
@@ -44,6 +51,8 @@ export const HOTELS: Hotel[] = [
     placeId: "ChIJSf61JJbUf0cRqBTI_nmiLKc",
     bookingUrl: "http://www.cavour-hotel.com/",
     photoIndex: 6,
+    lat: 44.49715,
+    lng: 11.34369,
   },
 ];
 

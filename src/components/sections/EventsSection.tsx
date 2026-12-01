@@ -49,6 +49,8 @@ export function EventsSection() {
   const { t } = useI18n();
   const e = t.events;
   const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
+  /** The card whose calendar menu is open is lifted above the cards after it, so the menu is never covered. */
+  const [menuCardId, setMenuCardId] = useState<string | null>(null);
   const toggle = (id: string) => setFlippedIds((f) => ({ ...f, [id]: !f[id] }));
 
   // A flipped card turns back when the guest taps anywhere outside it (taps on it flip it back too).
@@ -82,7 +84,7 @@ export function EventsSection() {
                 key={event.id}
                 delay={i * 0.1}
                 // Tablet (2 columns): a lone last card sits centred under the others
-                className="h-full [perspective:2000px] md:max-xl:last:odd:col-span-2 md:max-xl:last:odd:w-[calc(50%-10px)] lg:max-xl:last:odd:w-[calc(50%-20px)] md:max-xl:last:odd:justify-self-center"
+                className={`h-full [perspective:2000px] ${menuCardId === event.id ? "relative z-30" : ""} md:max-xl:last:odd:col-span-2 md:max-xl:last:odd:w-[calc(50%-10px)] lg:max-xl:last:odd:w-[calc(50%-20px)] md:max-xl:last:odd:justify-self-center`}
               >
                 {/* Flip card: sized by the front; the outfit side covers it and scrolls if it's longer */}
                 <div
@@ -174,6 +176,7 @@ export function EventsSection() {
                         label={e.addToCalendar}
                         googleLabel={e.googleCalendar}
                         icsLabel={e.appleOutlook}
+                        onOpenChange={(open) => setMenuCardId((cur) => (open ? event.id : cur === event.id ? null : cur))}
                         className="inline-flex items-center gap-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-rr-green underline decoration-rr-gold underline-offset-[7px] transition-colors hover:text-rr-gold aria-expanded:text-rr-gold"
                       />
                     </div>

@@ -95,7 +95,8 @@ export function GuideMap({ visibleIds, activeId, focus, onSelect, label, unavail
           zoomControl: true,
           clickableIcons: false,
           // Desktop: scroll / two-finger trackpad zooms without Ctrl. Touch: keep one-finger page scrolling.
-          gestureHandling: window.matchMedia("(pointer: coarse)").matches ? "cooperative" : "greedy",
+          // One finger pans the map on phones too (scroll the page with a finger outside the map)
+          gestureHandling: "greedy",
           backgroundColor: "#f7f4f1",
         });
         mapRef.current = map;

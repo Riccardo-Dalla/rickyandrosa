@@ -1,4 +1,4 @@
-// 30Nov2026 - Used Claude Code to restyle as a quiet text link with a small cream menu (arrow flips while open)
+// 30Nov2026 - Used Claude Code to restyle as a quiet text link with a small cream menu (opens downwards; arrow flips while open)
 // 30Nov2026 - Used Claude Code to restyle the menu like the Save the Date one: button-width gold pills with icons
 // 29Nov2026 - Used Claude Code to add a per-event Add to calendar menu (Google + .ics)
 "use client";
@@ -14,6 +14,7 @@ export function AddToCalendar({
   googleLabel,
   icsLabel,
   className,
+  onOpenChange,
 }: {
   event: WeddingEvent;
   title: string;
@@ -22,9 +23,15 @@ export function AddToCalendar({
   icsLabel: string;
   /** Trigger classes (use aria-expanded: for the open state). */
   className: string;
+  /** Lets the parent lift this card above its neighbours while the menu is open. */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,13 +72,13 @@ export function AddToCalendar({
         className={className}
       >
         {label}
-        {/* Menu opens upwards: arrow points up while closed, down to close it */}
+        {/* Menu opens downwards: arrow points down while closed, up to close it */}
         <svg
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth={2}
-          className={`h-3 w-3 transition-transform duration-200 ${open ? "" : "rotate-180"}`}
+          className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         >
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -81,11 +88,11 @@ export function AddToCalendar({
       {open && (
         <motion.div
           role="menu"
-          initial={{ opacity: 0, y: 8, scale: 0.95 }}
+          initial={{ opacity: 0, y: -8, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 8, scale: 0.95 }}
+          exit={{ opacity: 0, y: -8, scale: 0.95 }}
           transition={{ duration: 0.2 }}
-          className="absolute bottom-full left-1/2 z-20 mb-3 -ml-28 flex w-56 flex-col divide-y divide-rr-gold/30 rounded-[3px] border border-rr-gold/60 bg-[#FBF8F3] shadow-xl"
+          className="absolute left-1/2 top-full z-20 mt-3 -ml-28 flex w-56 flex-col divide-y divide-rr-gold/30 rounded-[3px] border border-rr-gold/60 bg-[#FBF8F3] shadow-xl"
         >
           <a
             role="menuitem"

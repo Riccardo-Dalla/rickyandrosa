@@ -1,3 +1,4 @@
+// 01Dec2026 - Used Claude Code to fade the bottom of the hero into the green section below, growing as you scroll (none at the top)
 // 30Nov2026 - Used Claude Code to fit the hero into the single-page home: dots in the top bar, left/right swipe, scroll-down arrow, pause off-screen
 // 30Nov2026 - Used Claude Code to show a still of each hero clip when the browser blocks autoplay (e.g. iPhone Low Power Mode)
 // 29Nov2026 - Used Claude Code to add hero clip dots, swipe up/down and mouse-wheel between clips, and the IMG_2659 clip
@@ -45,7 +46,7 @@
 
 import { useState, useEffect, useRef, useCallback, type SyntheticEvent } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { useI18n } from "@/lib/i18n/context";
 import { heroTitleFont, forum } from "@/lib/fonts";
 
@@ -464,6 +465,12 @@ export function HomeHero() {
     return () => io.disconnect();
   }, [pause, resume]);
 
+  // The fade into the green below grows with scrolling: none at the top, full after about a third of a screen of scrolling.
+  const { scrollY } = useScroll();
+  const fadeIn = useTransform(scrollY, (y) =>
+    typeof window === "undefined" ? 0 : Math.min(1, Math.max(0, y / (window.innerHeight * 0.3))),
+  );
+
   const scrollToSections = () =>
     document.getElementById("events")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -568,10 +575,10 @@ export function HomeHero() {
       {/* Overall video-plane fade (~20%) — delete this node + .hero-video-fade in globals.css to revert */}
       <div aria-hidden="true" className="hero-video-fade" />
 
-      {/* Top gradient only — darkens nav; title drop-shadow carries readability over bright video */}
+      {/* Light neutral shade at the very top so the logo and dots read over bright video (no green band) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[2] bg-[linear-gradient(to_bottom,rgba(6,24,18,0.82)_0%,rgba(6,24,18,0.45)_9%,rgba(6,24,18,0)_18%,rgba(6,24,18,0)_100%)] max-md:bg-[linear-gradient(to_bottom,rgba(6,24,18,0.8)_0%,rgba(6,24,18,0.4)_10%,rgba(6,24,18,0)_18%,rgba(6,24,18,0)_100%)]"
+        className="absolute inset-0 z-[2] bg-[linear-gradient(to_bottom,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.1)_8%,rgba(0,0,0,0)_15%)]"
       />
 
       {/* Title + wedding line + RSVP — centered.
@@ -621,21 +628,28 @@ export function HomeHero() {
         </MotionLink>
       </div>
 
+      {/* Bottom of the hero fades into the green of the section below as you scroll (none at the top) */}
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: fadeIn, scaleY: fadeIn, transformOrigin: "bottom" }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[7svh] max-h-14 bg-[linear-gradient(to_bottom,rgba(31,58,46,0)_0%,rgba(31,58,46,0.12)_22%,rgba(31,58,46,0.4)_50%,rgba(31,58,46,0.78)_78%,#1f3a2e_100%)]"
+      />
+
       {/* Scroll down to the sections */}
       <button
         type="button"
         onClick={scrollToSections}
         onTouchStart={(e) => e.stopPropagation()}
         aria-label={t.home.scrollDown}
-        className="absolute bottom-14 left-1/2 z-10 -translate-x-1/2 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-white/85 transition-colors hover:text-[#E3C78A] sm:bottom-8"
+        className="absolute bottom-1 left-1/2 z-10 -translate-x-1/2 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-white/85 transition-colors hover:text-[#E3C78A] sm:bottom-8"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.4} className="h-8 w-8 motion-safe:animate-[hero-scroll-hint_2.4s_ease-in-out_infinite]" aria-hidden="true">
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
 
-      {/* Place name + sound — bottom right */}
-      <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2.5 pb-[env(safe-area-inset-bottom)] sm:bottom-10 sm:right-[4.5rem]">
+      {/* Place name + sound — bottom right (phones: name bottom left, sound bottom right, either side of the arrow) */}
+      <div className="pointer-events-none absolute inset-x-5 bottom-3 z-10 flex items-center justify-between gap-2.5 pb-[env(safe-area-inset-bottom)] *:pointer-events-auto sm:inset-x-auto sm:bottom-10 sm:right-[4.5rem] sm:justify-end">
         <AnimatePresence mode="wait">
           {currentVideo && (
             <motion.p
@@ -644,7 +658,7 @@ export function HomeHero() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 1 }}
-              className="font-sans text-[12px] font-medium tracking-[0.14em] text-white"
+              className="max-w-[calc(50%-2.75rem)] font-sans text-[12px] font-medium leading-snug tracking-[0.14em] text-white sm:max-w-none"
             >
               {currentVideo.location}
             </motion.p>

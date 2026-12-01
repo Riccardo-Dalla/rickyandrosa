@@ -200,6 +200,8 @@ const en = {
     book: "Website",
     photoBy: "Photo:",
     openInMaps: "Open in Google Maps",
+    mapLabel: "Map of the hotels, with the recommended area to stay highlighted",
+    centro: "Recommended area",
     list: {
       touring: { area: "Via de' Mattuiani · near San Domenico", note: "The wedding party is staying here. Don't worry if it's full, the other hotels are only a few minutes away!" },
       brun: { area: "Piazza Galilei · steps from Piazza Maggiore" },
