@@ -1,7 +1,7 @@
 // 29Nov2026 - Used Claude Code to add the Hotels page layout in the R&R design system
 // 29Nov2026 - Used Claude Code to condense Hotels into one screen with no title
 // 30Nov2026 - Used Claude Code to make Hotels a section of the single-page home
-// 30Nov2026 - Used Claude Code to make the hotel tiles compact rows on phones (square photo left, details right) and drop the map arrow
+// 30Nov2026 - Used Claude Code to make the hotel tiles compact rows on phones (square photo left, details right), drop the map arrow and the photo credits
 "use client";
 
 import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
@@ -33,8 +33,6 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
           {HOTELS.map((hotel, i) => {
             const copy = h.list[hotel.id];
             const photo = photos[hotel.id];
-            // Photo credits hidden at the couple's request (Google's terms ask for them on listing photos).
-            const showCredit = false;
             return (
               <FadeIn key={hotel.id} delay={i * 0.1} className="h-full">
                 <article
@@ -57,16 +55,6 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
                       <div className="flex h-full items-center justify-center">
                         <span className={`${pinyonScript.className} text-2xl text-rr-green/30 md:text-5xl`}>{hotel.name}</span>
                       </div>
-                    )}
-                    {showCredit && (
-                      <a
-                        href={photo.authorUri}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="absolute bottom-2 right-3 hidden font-sans text-[10px] text-white/85 drop-shadow md:block"
-                      >
-                        {h.photoBy} {photo.author} · Google
-                      </a>
                     )}
                   </div>
 
@@ -91,18 +79,7 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
                       <p className="mt-1 line-clamp-3 font-serif text-[13px] leading-snug text-warm-gray md:line-clamp-none md:text-sm md:leading-relaxed">{copy.note}</p>
                     )}
 
-                    {/* Phones: the photo credit sits under the text (too small to read on the square photo) */}
-                    {showCredit && (
-                      <a
-                        href={photo.authorUri}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 truncate font-sans text-[9px] text-warm-gray md:hidden"
-                      >
-                        {h.photoBy} {photo.author} · Google
-                      </a>
-                    )}
-
+                    
                     <div className="mt-auto pt-3 md:pt-4">
                       <a
                         href={hotel.bookingUrl}
