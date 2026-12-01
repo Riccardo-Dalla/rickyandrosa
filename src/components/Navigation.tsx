@@ -1,3 +1,4 @@
+// 01Dec2026 - Used Claude Code to render the bar transparent until the page has loaded (the server HTML was green)
 // 30Nov2026 - Used Claude Code to drop the menu for the single-page home: logo, language toggle, and a Back button on inner pages
 // 22Oct2026 - Used Composer via Cursor to soften homepage minimal-nav logo hierarchy
 "use client";
@@ -18,6 +19,9 @@ const BACK_TARGET: Record<string, string | null> = {
 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
+  // The server can't know the page path when it prerenders, so the first render must not depend on it:
+  // transparent until mounted, then solid green on inner pages or once scrolled.
+  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
@@ -26,6 +30,7 @@ export function Navigation() {
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
     handleScroll();
+    setMounted(true);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -42,7 +47,7 @@ export function Navigation() {
   return (
     <header
       className={`fixed left-0 right-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled || !isHome ? "bg-rr-green/90 backdrop-blur-md" : "bg-transparent"
+        scrolled || (mounted && !isHome) ? "bg-rr-green/90 backdrop-blur-md" : "bg-transparent"
       }`}
     >
       <nav
