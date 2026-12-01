@@ -116,3 +116,14 @@ export function itineraryGoogleMapsUrl(): string {
   });
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
+
+// 30Nov2026 - Used Claude Code to add real photos (Wikimedia Commons, credited) for the foods to try
+/** Photo for each entry of t.bolognaGuide.foods, in the same order. Files in /public/bologna/foods; Commons photos carry their credit. */
+export const FOOD_PHOTOS: { src: string; credit?: string; href?: string }[] = [
+  { src: "/bologna/foods/tortellini-in-brodo.jpg", credit: "Nick.mon · CC0", href: "https://commons.wikimedia.org/wiki/File:Tortellini_in_brodo_Bologna.jpg" },
+  { src: "/bologna/foods/tagliatelle-al-ragu.jpg" },
+  { src: "/bologna/foods/lasagne-verdi.jpg" },
+  { src: "/bologna/foods/mortadella.jpg" },
+  { src: "/bologna/foods/parmigiano-reggiano.jpg" },
+  { src: "/bologna/foods/crescentine-tigelle.jpg", credit: "Nerodiseppia · CC BY-SA 3.0", href: "https://commons.wikimedia.org/wiki/File:Tigelle_of_Modena.JPG" },
+];

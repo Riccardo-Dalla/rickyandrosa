@@ -1,3 +1,4 @@
+// 30Nov2026 - Used Claude Code to redirect the old section pages to the single-page home
 // 28Nov2026 - Used Claude Code to unhide Events, Bologna Guide, Our Story, and Singles
 import type { NextConfig } from "next";
 
@@ -31,8 +32,15 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    if (showAllPages) return [];
-    return hiddenPageRedirects;
+    // The old standalone pages are now sections of the single-page home (calendar entries link to /events).
+    const sectionRedirects = [
+      { source: "/events", destination: "/#events", permanent: false },
+      { source: "/hotels", destination: "/#hotels", permanent: false },
+      { source: "/bologna-guide", destination: "/#bologna-guide", permanent: false },
+      { source: "/faq", destination: "/#faq", permanent: false },
+    ];
+    if (showAllPages) return sectionRedirects;
+    return [...sectionRedirects, ...hiddenPageRedirects];
   },
 };
 

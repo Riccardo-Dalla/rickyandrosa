@@ -1,14 +1,14 @@
 // 30Nov2026 - Used Claude Code to add the FAQ page with expandable questions
+// 30Nov2026 - Used Claude Code to turn the FAQ page into a section of the single-page home
 "use client";
 
 import { useId, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useI18n } from "@/lib/i18n/context";
-import { pinyonScript } from "@/lib/fonts";
+import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
 import type { FaqItem } from "@/lib/i18n/en";
 
-const eyebrow = "font-sans text-[10px] font-medium uppercase tracking-[0.35em]";
 
 function Question({ item, open, onToggle }: { item: FaqItem; open: boolean; onToggle: () => void }) {
   const id = useId();
@@ -74,44 +74,26 @@ function Question({ item, open, onToggle }: { item: FaqItem; open: boolean; onTo
   );
 }
 
-export default function Faq() {
+export function FaqSection() {
   const { t } = useI18n();
   const f = t.faq;
   const [open, setOpen] = useState<Record<number, boolean>>({});
 
   return (
-    <div className="min-h-[100dvh] bg-rr-green">
-      <div className="mx-auto max-w-[1600px] px-5 pb-16 pt-20 sm:px-8 lg:px-10 lg:pt-[88px]">
-        <header className="mb-6 lg:mb-10">
-          <motion.p
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.6 }}
-            className={`${eyebrow} text-rr-blush`}
-          >
-            {f.eyebrow}
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-            className={`${pinyonScript.className} text-[3.5rem] leading-[1.05] text-rr-gold sm:text-[5rem]`}
-          >
-            {f.title}
-          </motion.h1>
-        </header>
+    <HomeSection id="faq" waveFrom="cream" flipWave>
+        <SectionHeader eyebrow={f.eyebrow} title={f.title} className="text-center" />
 
         <motion.ul
           initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.7 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.7 }}
           className="mx-auto max-w-3xl border-t border-rr-gold/25"
         >
           {f.items.map((item, i) => (
             <Question key={item.q} item={item} open={!!open[i]} onToggle={() => setOpen((o) => ({ ...o, [i]: !o[i] }))} />
           ))}
         </motion.ul>
-      </div>
-    </div>
+    </HomeSection>
   );
 }

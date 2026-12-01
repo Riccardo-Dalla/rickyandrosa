@@ -280,3 +280,17 @@ body {
 .cta-outline-pill {
   @apply rounded-full border border-white/20 font-sans font-semibold text-white/70 backdrop-blur-sm transition-all duration-300 hover:border-gold/50 hover:text-gold;
 }
+/* 30Nov2026 - Used Claude Code to add the hero scroll-down hint */
+/* Hero scroll-down arrow: a slow nudge downwards */
+@keyframes hero-scroll-hint {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}

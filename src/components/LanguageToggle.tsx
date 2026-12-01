@@ -1,3 +1,4 @@
+// 30Nov2026 - Used Claude Code to stop the knob flying across the screen on page changes
 "use client";
 
 import { motion } from "framer-motion";
@@ -15,11 +16,12 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
       aria-checked={isIT}
       aria-label={isIT ? "Switch to English" : "Passa all'Italiano"}
     >
+      {/* Slides only when the language changes (a layout animation also fired on page changes) */}
       <motion.div
-        layout
+        initial={false}
+        animate={{ x: isIT ? 24 : 0 }}
         transition={{ type: "spring", stiffness: 500, damping: 35 }}
-        className="absolute flex h-6 w-6 items-center justify-center rounded-full bg-gold shadow-sm"
-        style={{ left: isIT ? "calc(100% - 1.625rem)" : "0.125rem" }}
+        className="absolute left-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-gold shadow-sm"
       />
       <span
         className={`relative z-10 w-6 text-center font-sans text-[9px] font-light tracking-wider transition-colors duration-200 ${

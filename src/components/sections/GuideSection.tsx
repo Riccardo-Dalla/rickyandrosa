@@ -2,27 +2,28 @@
 // 29Nov2026 - Used Claude Code to move Bologna in One Day below the map as Morning/Lunch/Afternoon/Dinner with notes shown
 // 29Nov2026 - Used Claude Code to make the Bologna guide a single screen: title top left, combined filterable list, one-day card, full-height map
 // 28Nov2026 - Used Claude Code to rebuild the Bologna guide: design-system styling, map beside the title, three category columns, foods to try
+// 30Nov2026 - Used Claude Code to make the guide a home section; Bologna in One Day moves to its own page
+// 30Nov2026 - Used Claude Code to show one category at a time (no All), and food photos in the pop-up
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { GuideMap } from "@/components/bologna/GuideMap";
 import { GuideModal } from "@/components/bologna/GuideModal";
-import { CategoryBadge, CategoryIcon } from "@/components/bologna/GuideIcons";
+import { CategoryBadge } from "@/components/bologna/GuideIcons";
 import { useI18n } from "@/lib/i18n/context";
+import Link from "next/link";
 import { pinyonScript } from "@/lib/fonts";
+import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
 import {
   CATEGORY_STYLE,
+  FOOD_PHOTOS,
   GUIDE_CATEGORIES,
   GUIDE_PLACES,
   googleMapsUrl,
-  ITINERARY_SECTIONS,
-  itineraryGoogleMapsUrl,
-  itineraryStops,
-  placeById,
   type GuideCategory,
 } from "@/lib/bolognaGuide";
 
-type Filter = "all" | GuideCategory | "foods";
+type Filter = GuideCategory | "foods";
 
 type Popup =
   | { kind: "place"; id: string }
@@ -52,35 +53,21 @@ function ExternalArrow({ className = "h-3 w-3" }: { className?: string }) {
 const eyebrow = "font-sans text-[10px] font-medium uppercase tracking-[0.35em]";
 const mapsButton = `${eyebrow} mt-6 inline-flex items-center gap-2 rounded-full bg-rr-green px-5 py-3 font-semibold text-rr-cream transition-colors hover:bg-rr-gold hover:text-rr-green`;
 
-export default function BolognaGuide() {
+export function GuideSection() {
   const { t, locale } = useI18n();
   const g = t.bolognaGuide;
   const d = g.oneDay;
   const closeLabel = locale === "it" ? "Chiudi" : "Close";
 
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>(GUIDE_CATEGORIES[0]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [popup, setPopup] = useState<Popup>(null);
   const closePopup = useCallback(() => setPopup(null), []);
 
-  // Keep the list panel (and so the map beside it) at the fully open "All" height when filtering:
-  // measure it while "All" is showing, apply that as a min-height for the other filters.
-  const listRef = useRef<HTMLElement>(null);
-  const [allListHeight, setAllListHeight] = useState<number | null>(null);
-  useEffect(() => {
-    const el = listRef.current;
-    if (!el || filter !== "all") return;
-    const ro = new ResizeObserver(() => setAllListHeight(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [filter]);
-
-  const listed =
-    filter === "all" || filter === "foods"
-      ? GUIDE_PLACES
-      : GUIDE_PLACES.filter((p) => p.category === filter);
+  // One category at a time ("Foods to try" keeps every pin on the map).
+  const listed = filter === "foods" ? GUIDE_PLACES : GUIDE_PLACES.filter((p) => p.category === filter);
   const visibleIds = listed.map((p) => p.id);
 
   // Row tapped: highlight, pan the map to it, open the details.
@@ -97,21 +84,16 @@ export default function BolognaGuide() {
     setPopup({ kind: "place", id });
   }, []);
 
-  const stops = itineraryStops();
-  const walkNumber = (id: string) => {
-    const i = stops.findIndex((p) => p.id === id);
-    return i >= 0 ? i + 1 : null;
-  };
   const popupPlace =
     popup?.kind === "place"
       ? GUIDE_PLACES.find((p) => p.id === popup.id)
       : undefined;
   const popupFood = popup?.kind === "food" ? g.foods[popup.index] : undefined;
+  const popupFoodPhoto = popup?.kind === "food" ? FOOD_PHOTOS[popup.index] : undefined;
   const placeName = (id: string, fallback: string) =>
     g.places[id]?.name ?? fallback;
 
   const filters: { key: Filter; label: string; color?: string }[] = [
-    { key: "all", label: g.filterAll },
     ...GUIDE_CATEGORIES.map((c) => ({
       key: c as Filter,
       label: g.categories[c],
@@ -121,26 +103,18 @@ export default function BolognaGuide() {
   ];
 
   return (
-    <div className="bg-rr-green">
-      <div className="mx-auto max-w-[1600px] px-5 pb-6 pt-20 sm:px-8 lg:px-10 lg:pb-8 lg:pt-[88px]">
-        <header className="mb-5">
-          <p className={`${eyebrow} text-rr-blush`}>{g.eyebrow}</p>
-          <h1
-            className={`${pinyonScript.className} text-[4rem] leading-[1.05] text-rr-gold sm:text-[5rem] [@media(max-height:820px)]:lg:text-[3.25rem]`}
+    <HomeSection id="bologna-guide" waveFrom="cream" flipWave>
+        <SectionHeader eyebrow={g.eyebrow} title={g.bologna} className="!mb-3" />
+        <p className="mb-6 font-serif text-[15px] text-rr-cream/75">
+          {g.subtitle}{" "}
+          <button
+            type="button"
+            onClick={() => setPopup({ kind: "about" })}
+            className="whitespace-nowrap font-sans text-[10px] font-medium uppercase tracking-[0.3em] text-rr-gold underline-offset-4 hover:underline"
           >
-            {g.bologna}
-          </h1>
-          <p className="mt-3 font-serif text-[15px] text-rr-cream/75">
-            {g.subtitle}{" "}
-            <button
-              type="button"
-              onClick={() => setPopup({ kind: "about" })}
-              className="whitespace-nowrap font-sans text-[10px] font-medium uppercase tracking-[0.3em] text-rr-gold underline-offset-4 hover:underline"
-            >
-              {locale === "it" ? "La storia →" : "Read more →"}
-            </button>
-          </p>
-        </header>
+            {locale === "it" ? "La storia →" : "Read more →"}
+          </button>
+        </p>
 
         {/* One card: list on the left, map on the right (map on top on phones). One map instance. */}
         <div className="grid overflow-hidden rounded-2xl bg-rr-cream lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -155,15 +129,8 @@ export default function BolognaGuide() {
           />
         </div>
 
-        <section
-          ref={listRef}
-          style={
-            filter !== "all" && allListHeight
-              ? { minHeight: allListHeight }
-              : undefined
-          }
-          className="p-4 sm:p-5 lg:p-6"
-        >
+        {/* Fixed desktop height so the map beside it doesn't jump between categories */}
+        <section className="p-4 sm:p-5 lg:min-h-[440px] lg:p-6">
           <div className="flex flex-wrap gap-1.5" role="tablist">
             {filters.map((f) => {
               const on = filter === f.key;
@@ -246,79 +213,21 @@ export default function BolognaGuide() {
           )}
         </section>
         </div>
-      </div>
 
-      {/* ─── Bologna in One Day: sections with notes visible ─── */}
-      <section className="px-5 pb-12 pt-6 sm:px-8 lg:px-10 lg:pb-14 lg:pt-10">
-        <div className="mx-auto max-w-[1600px] rounded-2xl border border-rr-gold/40 p-5 sm:p-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2
-                className={`${pinyonScript.className} text-5xl leading-none text-rr-gold`}
-              >
-                {d.title}
-              </h2>
-              <p className="mt-3 font-serif text-base text-rr-cream/80">
-                {d.intro}
-              </p>
-            </div>
-            <a
-              href={itineraryGoogleMapsUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${eyebrow} inline-flex items-center gap-2 rounded-full bg-rr-gold px-5 py-3 font-semibold tracking-[0.25em] text-rr-green transition-colors hover:bg-rr-cream`}
-            >
-              {d.walk}
-              <ExternalArrow />
-            </a>
+        {/* Bologna in One Day: its own page (with a way back here) */}
+        <Link
+          href="/bologna-guide/one-day"
+          className="group mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rr-gold/40 p-5 transition-colors hover:border-rr-gold hover:bg-rr-gold/5 sm:p-7"
+        >
+          <div>
+            <p className={`${pinyonScript.className} text-5xl leading-none text-rr-gold`}>{d.title}</p>
+            <p className="mt-3 font-serif text-base text-rr-cream/80">{d.intro}</p>
           </div>
-
-          <div className="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {ITINERARY_SECTIONS.map((sec) => (
-              <div key={sec.key}>
-                <p
-                  className={`${eyebrow} border-b border-rr-cream/15 pb-2 text-rr-blush`}
-                >
-                  {d.sections[sec.key]}
-                </p>
-                <ol className="mt-3 space-y-3">
-                  {sec.stopIds.map((id) => {
-                    const place = placeById(id);
-                    const n = walkNumber(id);
-                    return (
-                      <li key={id} className="flex gap-3">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rr-gold font-sans text-[11px] font-semibold text-rr-green">
-                          {n ?? (
-                            <CategoryIcon
-                              category="restaurants"
-                              color="#1F3A2E"
-                              className="h-3.5 w-3.5"
-                            />
-                          )}
-                        </span>
-                        <div className="min-w-0">
-                          <a
-                            href={googleMapsUrl(place)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-rr-cream underline-offset-4 hover:text-rr-gold hover:underline"
-                          >
-                            {placeName(id, place.name)}
-                            <ExternalArrow className="h-3 w-3 text-rr-gold" />
-                          </a>
-                          <p className="mt-0.5 font-serif text-sm leading-relaxed text-rr-cream/65">
-                            {d.stops[id]?.note}
-                          </p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+          <span className={`${eyebrow} inline-flex items-center gap-2 font-semibold tracking-[0.25em] text-rr-gold`}>
+            {locale === "it" ? "Scopri l'itinerario" : "See the day"}
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+          </span>
+        </Link>
 
       {/* ─── Pop-ups ─── */}
       <GuideModal
@@ -377,6 +286,23 @@ export default function BolognaGuide() {
             >
               {popupFood.name}
             </h3>
+            {popupFoodPhoto && (
+              <figure className="mt-4">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small local photo */}
+                <img
+                  src={popupFoodPhoto.src}
+                  alt={popupFood.name}
+                  className="aspect-[3/2] w-full rounded-xl object-cover"
+                />
+                {popupFoodPhoto.credit && (
+                  <figcaption className="mt-1.5 text-right font-sans text-[9px] text-warm-gray">
+                    <a href={popupFoodPhoto.href} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                      {popupFoodPhoto.credit} · Wikimedia Commons
+                    </a>
+                  </figcaption>
+                )}
+              </figure>
+            )}
             <p className="mt-3 font-serif text-[15px] leading-relaxed text-charcoal/85">
               {popupFood.description}
             </p>
@@ -408,6 +334,6 @@ export default function BolognaGuide() {
           ))}
         </div>
       </GuideModal>
-    </div>
+    </HomeSection>
   );
 }

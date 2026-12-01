@@ -1,175 +1,72 @@
-// 30Nov2026 - Used Claude Code to add FAQ to the menu
+// 30Nov2026 - Used Claude Code to drop the menu for the single-page home: logo, language toggle, and a Back button on inner pages
 // 22Oct2026 - Used Composer via Cursor to soften homepage minimal-nav logo hierarchy
-// 22Oct2026 - Used Composer via Cursor to fix mobile burger X gap at center cross
-// 22Oct2026 - Used Composer via Cursor to remove gallery nav item
-// 28Nov2026 - Used Claude Code to always show the menu, drop Reverse Registry, point RSVP to /rsvp, keep the bar transparent until scrolled, and add Hotels
 "use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { usePathname, useRouter } from "next/navigation";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/lib/i18n/context";
+import { rememberReturnSection } from "@/lib/returnHome";
 
-function useNavItems() {
-  const { t } = useI18n();
-  return [
-    { label: t.nav.home, href: "/" },
-    { label: t.nav.events, href: "/events" },
-    { label: t.nav.hotels, href: "/hotels" },
-    { label: t.nav.bolognaGuide, href: "/bologna-guide" },
-    { label: t.nav.ourStory, href: "/our-story" },
-    { label: t.nav.faq, href: "/faq" },
-    { label: t.nav.rsvp, href: "/rsvp" },
-  ];
-}
+/** Inner pages: which home section Back lands on (null = top). */
+const BACK_TARGET: Record<string, string | null> = {
+  "/our-story": "our-story",
+  "/bologna-guide/one-day": "bologna-guide",
+  "/rsvp": null,
+};
 
 export function Navigation() {
-  const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const isSaveTheDate = pathname === "/save-the-date";
-  const { t } = useI18n();
-  const NAV_ITEMS = useNavItems();
+  const router = useRouter();
+  const isHome = pathname === "/";
+  const { locale } = useI18n();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
+  if (pathname === "/save-the-date" || pathname?.startsWith("/singles")) return null;
 
-  if (isSaveTheDate || pathname?.startsWith("/singles")) return null;
-
-  // Transparent over every page's dark top section; solid once scrolled onto ivory content
-  const showSolid = scrolled;
+  const hasBack = !isHome && pathname in BACK_TARGET;
+  // Straight back to the section the guest came from, without a long scroll from the top.
+  const goBack = () => {
+    rememberReturnSection(BACK_TARGET[pathname] ?? null);
+    router.push("/", { scroll: false });
+  };
 
   return (
-    <>
-      <motion.header
-        initial={false}
-        animate={{ y: 0 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          showSolid
-            ? "bg-ivory/95 backdrop-blur-md shadow-sm"
-            : "bg-transparent"
-        }`}
+    <header
+      className={`fixed left-0 right-0 top-0 z-50 transition-colors duration-500 ${
+        scrolled || !isHome ? "bg-rr-green/90 backdrop-blur-md" : "bg-transparent"
+      }`}
+    >
+      <nav
+        className="flex items-center justify-between px-4 py-4 sm:px-6"
+        style={{ paddingTop: "max(1rem, env(safe-area-inset-top, 0px))" }}
       >
-        <nav className="flex items-center justify-between px-4 py-4 sm:px-6" style={{ paddingTop: "max(1rem, env(safe-area-inset-top, 0px))" }}>
-          {/* Left — R&R logo */}
+        <div className="flex items-center gap-4">
           <Link href="/" className="block shrink-0" aria-label="R&R Home">
+            {/* eslint-disable-next-line @next/next/no-img-element -- R2-hosted logo */}
             <img src="https://media.rickyandrosa.com/rr-logo-gold.png" alt="R&R" className="h-10 w-auto" />
           </Link>
-
-          {/* Center — Desktop nav */}
-          <ul className="hidden items-center gap-8 lg:flex">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                {"external" in item && item.external ? (
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`text-xs font-sans font-medium uppercase tracking-[0.2em] transition-colors hover:text-gold ${
-                      showSolid ? "text-charcoal" : "text-white/90"
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link
-                    href={item.href}
-                    className={`text-xs font-sans font-medium uppercase tracking-[0.2em] transition-colors hover:text-gold ${
-                      pathname === item.href
-                        ? "text-gold"
-                        : showSolid
-                        ? "text-charcoal"
-                        : "text-white/90"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          {/* Right — Language toggle + mobile burger */}
-          <div className="flex items-center gap-3">
-            {/* Mobile burger (rightmost via order-last) — absolute bars so open state shares one center (no flex-gap hole) */}
+          {hasBack && (
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="relative z-50 order-last flex h-10 w-10 items-center justify-center lg:hidden"
-              aria-label={t.nav.toggleMenu}
+              type="button"
+              onClick={goBack}
+              className="inline-flex items-center gap-1.5 rounded-full border border-rr-gold/50 px-4 py-2 font-sans text-[10px] font-semibold uppercase tracking-[0.25em] text-rr-gold transition-colors hover:bg-rr-gold hover:text-rr-green"
             >
-              <span
-                className={`absolute block h-[1.5px] w-6 transition-all duration-300 ${
-                  isOpen
-                    ? "rotate-45 bg-charcoal"
-                    : `-translate-y-[3.5px] ${showSolid ? "bg-charcoal" : "bg-white"}`
-                }`}
-              />
-              <span
-                className={`absolute block h-[1.5px] w-6 transition-all duration-300 ${
-                  isOpen
-                    ? "-rotate-45 bg-charcoal"
-                    : `translate-y-[3.5px] ${showSolid ? "bg-charcoal" : "bg-white"}`
-                }`}
-              />
+              ← {locale === "it" ? "Indietro" : "Back"}
             </button>
+          )}
+        </div>
 
-            <LanguageToggle className={`relative z-50 ${showSolid || isOpen ? "text-charcoal" : "text-white/90"}`} />
-          </div>
-        </nav>
-      </motion.header>
-
-      {/* Mobile menu overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-ivory/98 backdrop-blur-lg lg:hidden"
-          >
-            <div className="flex h-full flex-col items-center justify-center gap-8">
-              {NAV_ITEMS.map((item, i) => (
-                <motion.div
-                  key={item.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08, duration: 0.4 }}
-                >
-                  {"external" in item && item.external ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-sans text-3xl font-light tracking-wide text-charcoal transition-colors hover:text-gold"
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      className={`font-sans text-3xl font-light tracking-wide transition-colors hover:text-gold ${
-                        pathname === item.href ? "text-gold" : "text-charcoal"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+        <LanguageToggle className="relative z-50 text-white/90" />
+      </nav>
+    </header>
   );
 }

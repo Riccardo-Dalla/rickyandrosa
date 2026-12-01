@@ -3,15 +3,18 @@
 // 30Nov2026 - Used Claude Code to add a one-line description under each event name
 // 29Nov2026 - Used Claude Code to add flip-to-outfit-ideas on the dress code
 // 29Nov2026 - Used Claude Code to rebuild Events from the website deck: welcome party + ceremony with drawings, venue maps, directions and calendar links
+// 30Nov2026 - Used Claude Code to turn the Events page into a section of the single-page home
+// 30Nov2026 - Used Claude Code to tighten the event cards' spacing
+// 30Nov2026 - Used Claude Code to flip a card by tapping anywhere on it, and flip it back by tapping anywhere else
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { FadeIn } from "@/components/AnimatedSection";
 import { AddToCalendar } from "@/components/events/AddToCalendar";
 import { PinterestBoard } from "@/components/events/PinterestBoard";
 import { useI18n } from "@/lib/i18n/context";
 import { pinyonScript } from "@/lib/fonts";
+import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
 import { WEDDING_EVENTS, venueMapsUrl } from "@/lib/events";
 
 const eyebrow = "font-sans text-[10px] font-medium uppercase tracking-[0.35em]";
@@ -32,7 +35,7 @@ const frame = "border border-rr-gold/70 shadow-[inset_0_0_0_3px_#FBF8F3,inset_0_
 /** Small gold divider: hairline, diamond, hairline. */
 function Ornament() {
   return (
-    <div aria-hidden="true" className="my-4 flex items-center justify-center gap-3 text-rr-gold lg:my-5">
+    <div aria-hidden="true" className="my-2.5 flex items-center justify-center gap-3 text-rr-gold lg:my-3">
       <span className="h-px w-10 bg-current opacity-70" />
       <svg viewBox="0 0 10 10" className="h-2 w-2" fill="currentColor">
         <path d="M5 0 10 5 5 10 0 5Z" />
@@ -42,35 +45,33 @@ function Ornament() {
   );
 }
 
-export default function Events() {
+export function EventsSection() {
   const { t } = useI18n();
   const e = t.events;
   const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
   const toggle = (id: string) => setFlippedIds((f) => ({ ...f, [id]: !f[id] }));
 
-  return (
-    <div className="min-h-[100dvh] bg-rr-green">
-      <div className="mx-auto max-w-[1600px] px-5 pb-8 pt-20 sm:px-8 lg:px-10 lg:pt-[88px]">
-        <header className="mb-8">
-          <motion.p
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.6 }}
-            className={`${eyebrow} text-rr-blush`}
-          >
-            {e.eyebrow}
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-            className={`${pinyonScript.className} text-[4rem] leading-[1.05] text-rr-gold sm:text-[5rem]`}
-          >
-            {e.title}
-          </motion.h1>
-        </header>
+  // A flipped card turns back when the guest taps anywhere outside it (taps on it flip it back too).
+  const anyFlipped = Object.values(flippedIds).some(Boolean);
+  useEffect(() => {
+    if (!anyFlipped) return;
+    const onDown = (ev: PointerEvent) => {
+      const card = ev.target instanceof Element ? ev.target.closest<HTMLElement>("[data-flipcard]") : null;
+      setFlippedIds((f) => {
+        const next: Record<string, boolean> = {};
+        for (const [id, on] of Object.entries(f)) if (on && card?.dataset.flipcard === id) next[id] = true;
+        return next;
+      });
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [anyFlipped]);
 
-        <div className="grid gap-5 md:grid-cols-2 lg:gap-10 xl:grid-cols-3">
+  return (
+    <HomeSection id="events">
+        <SectionHeader eyebrow={e.eyebrow} title={e.title} />
+
+        <div className="grid gap-4 md:grid-cols-2 lg:gap-8 xl:grid-cols-3">
           {WEDDING_EVENTS.map((event, i) => {
             const copy = e.list[event.id];
             const ideas = e.inspo[event.id];
@@ -83,9 +84,10 @@ export default function Events() {
                 // Tablet (2 columns): a lone last card sits centred under the others
                 className="h-full [perspective:2000px] md:max-xl:last:odd:col-span-2 md:max-xl:last:odd:w-[calc(50%-10px)] lg:max-xl:last:odd:w-[calc(50%-20px)] md:max-xl:last:odd:justify-self-center"
               >
-                {/* Flip card: both faces share one grid cell so the card keeps the taller face's height */}
+                {/* Flip card: sized by the front; the outfit side covers it and scrolls if it's longer */}
                 <div
-                  className={`grid h-full transition-transform duration-700 ease-out [transform-style:preserve-3d] lg:min-h-[min(640px,calc(100dvh-270px))] ${
+                  data-flipcard={event.id}
+                  className={`relative grid h-full transition-transform duration-700 ease-out [transform-style:preserve-3d] ${
                     flipped ? "[transform:rotateY(180deg)]" : ""
                   }`}
                 >
@@ -93,13 +95,18 @@ export default function Events() {
                 <article
                   inert={flipped}
                   aria-hidden={flipped}
-                  className={`${paper} h-full p-2.5 transition-transform duration-500 ease-out [backface-visibility:hidden] [grid-area:1/1] hover:-translate-y-1 sm:p-3`}
+                  // Tap anywhere on the card (except its links and buttons) to see the outfit ideas
+                  onClick={(ev) => {
+                    if (!ideas || (ev.target instanceof Element && ev.target.closest("a, button"))) return;
+                    toggle(event.id);
+                  }}
+                  className={`${paper} h-full p-2.5 ${ideas ? "cursor-pointer" : ""} transition-transform duration-500 ease-out [backface-visibility:hidden] [grid-area:1/1] hover:-translate-y-1 sm:p-3`}
                 >
-                  <div className={`${frame} @container flex h-full flex-col items-center px-6 py-10 text-center lg:px-10 lg:py-12`}>
+                  <div className={`${frame} @container flex h-full flex-col items-center px-5 py-6 text-center lg:px-8 lg:py-8`}>
                     {/* Line drawing from the deck, in green ink via a mask */}
                     <div
                       aria-hidden="true"
-                      className="h-24 w-full max-w-[220px] bg-rr-green/80 lg:h-32 lg:max-w-[300px]"
+                      className="h-16 w-full max-w-[180px] bg-rr-green/80 lg:h-24 lg:max-w-[240px]"
                       style={{
                         WebkitMaskImage: `url(${event.illustration})`,
                         maskImage: `url(${event.illustration})`,
@@ -114,7 +121,7 @@ export default function Events() {
 
                     {/* Sized to the card so even the longest name stays on one line */}
                     <h2
-                      className={`${pinyonScript.className} mt-7 whitespace-nowrap text-[min(3.25rem,10.5cqi)] leading-[1.15] text-rr-green lg:mt-9`}
+                      className={`${pinyonScript.className} mt-4 whitespace-nowrap text-[min(3rem,10.5cqi)] leading-[1.1] text-rr-green lg:mt-5`}
                     >
                       {copy?.name}
                     </h2>
@@ -128,17 +135,17 @@ export default function Events() {
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center gap-1 font-serif text-[17px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green lg:text-lg"
+                        className="mt-1 inline-flex items-center gap-1 font-serif text-[17px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green"
                       >
                         {copy?.venue}
                         <ExternalArrow className="h-3 w-3 text-rr-gold" />
                       </a>
                     ) : (
-                      <p className="mt-2 font-serif text-[17px] text-rr-green lg:text-lg">{copy?.venue}</p>
+                      <p className="mt-1 font-serif text-[17px] text-rr-green">{copy?.venue}</p>
                     )}
 
                     {copy?.description && (
-                      <p className="mx-auto mt-5 max-w-xs text-balance font-serif text-[15px] italic leading-relaxed text-rr-green/75 lg:max-w-sm lg:text-[17px]">
+                      <p className="mx-auto mt-3 max-w-xs text-balance font-serif text-[15px] italic leading-snug text-rr-green/75 lg:max-w-sm lg:text-base">
                         {copy.description}
                       </p>
                     )}
@@ -148,7 +155,7 @@ export default function Events() {
                         type="button"
                         onClick={() => toggle(event.id)}
                         aria-label={`${copy.dressCode}: ${e.dressCodeIdeas}`}
-                        className="group mt-4 inline-flex items-center gap-1.5 font-serif text-[15px] italic text-rr-green/85 transition-colors hover:text-rr-green lg:text-base"
+                        className="group mt-2.5 inline-flex items-center gap-1.5 font-serif text-[15px] italic text-rr-green/85 transition-colors hover:text-rr-green lg:text-base"
                       >
                         <span className="underline decoration-rr-gold/60 underline-offset-[5px] group-hover:decoration-rr-green">
                           {copy.dressCode}
@@ -160,7 +167,7 @@ export default function Events() {
                     )}
 
                     {/* Pinned to the bottom so all cards end on the same line */}
-                    <div className="mt-auto pt-7 lg:pt-9">
+                    <div className="mt-auto pt-5 lg:pt-6">
                       <AddToCalendar
                         event={event}
                         title={copy?.calendarTitle ?? ""}
@@ -178,12 +185,12 @@ export default function Events() {
                   inert={!flipped}
                   aria-hidden={!flipped}
                   onClick={() => toggle(event.id)}
-                  className={`${paper} flex h-full cursor-pointer flex-col overflow-hidden p-6 text-left [backface-visibility:hidden] [grid-area:1/1] [transform:rotateY(180deg)] sm:p-7`}
+                  className={`${paper} absolute inset-0 flex cursor-pointer flex-col overflow-y-auto overscroll-contain p-5 text-left [backface-visibility:hidden] [transform:rotateY(180deg)] sm:p-6`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className={`${eyebrow} text-warm-gray`}>{copy?.name}</p>
-                      <h3 className={`${pinyonScript.className} mt-1 text-5xl leading-[1.05] text-rr-green`}>{ideas?.title}</h3>
+                      <h3 className={`${pinyonScript.className} mt-1 text-[2.5rem] leading-none text-rr-green sm:text-5xl`}>{ideas?.title}</h3>
                     </div>
                     <button
                       type="button"
@@ -196,17 +203,17 @@ export default function Events() {
                       ↺ {e.back}
                     </button>
                   </div>
-                  <dl className="mt-5 space-y-4">
+                  <dl className="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
                     <div>
                       <dt className={`${eyebrow} text-rr-gold`}>{e.forHer}</dt>
-                      <dd className="mt-1 font-serif text-[15px] leading-relaxed text-charcoal/85">{ideas?.her}</dd>
+                      <dd className="mt-0.5 font-serif text-[15px] leading-snug text-charcoal/85">{ideas?.her}</dd>
                     </div>
                     <div>
                       <dt className={`${eyebrow} text-rr-gold`}>{e.forHim}</dt>
-                      <dd className="mt-1 font-serif text-[15px] leading-relaxed text-charcoal/85">{ideas?.him}</dd>
+                      <dd className="mt-0.5 font-serif text-[15px] leading-snug text-charcoal/85">{ideas?.him}</dd>
                     </div>
                   </dl>
-                  <p className="mt-5 rounded-xl bg-rr-green/5 px-4 py-3 font-serif text-sm italic leading-relaxed text-charcoal/75">
+                  <p className="mt-3 rounded-xl bg-rr-green/5 px-3.5 py-2.5 font-serif text-[13px] italic leading-snug text-charcoal/75 sm:mt-4 sm:text-sm">
                     {ideas?.tip}
                   </p>
                   {event.inspoPhotos && event.inspoPhotos.length > 0 && (
@@ -241,7 +248,6 @@ export default function Events() {
             );
           })}
         </div>
-      </div>
-    </div>
+    </HomeSection>
   );
 }

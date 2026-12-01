@@ -32,6 +32,8 @@ const it: Translations = {
     city: "Bologna",
     detailsToCome: "Dettagli in arrivo",
     muteMusic: "Disattiva audio",
+    scrollDown: "Scorri giù",
+    rsvpReminder: "Non dimenticate di rispondere",
     unmuteMusic: "Attiva audio",
   },
 
@@ -83,6 +85,7 @@ const it: Translations = {
     riccardoRosa: "Riccardo & Rosa",
     ourStory: "La Nostra Storia",
     subtitle: "I momenti che ci hanno portato fin qui",
+    cta: "Leggi la nostra storia",
     milestones: [
       {
         year: "2018",
@@ -230,11 +233,10 @@ const it: Translations = {
     foods: [
       { name: "Tortellini in brodo", description: "Piccola pasta ripiena in un ricco brodo di cappone. Il piatto di Natale, servito tutto l'anno." },
       { name: "Tagliatelle al ragù", description: "La vera \"bolognese\": ragù cotto a lungo su pasta fresca all'uovo. Mai con gli spaghetti." },
-      { name: "Lasagne verdi", description: "Sfoglia agli spinaci a strati con ragù e besciamella, gratinata fino ai bordi croccanti." },
+      { name: "Lasagne", description: "Sfoglia fresca a strati con ragù e besciamella, gratinata fino ai bordi croccanti. A Bologna la sfoglia è spesso verde, agli spinaci." },
       { name: "Mortadella", description: "L'orgoglio della città. Tagliata sottilissima, o a cubetti con un calice di Pignoletto." },
       { name: "Parmigiano Reggiano", description: "Il re dei formaggi, prodotto a pochi chilometri. Da provare stagionato 24 o 36 mesi, con una goccia di aceto balsamico." },
       { name: "Crescentine e tigelle", description: "Pasta fritta e piccoli pani tondi, fatti per salumi, formaggi e squacquerone." },
-      { name: "Zuppa inglese", description: "Dolce al cucchiaio con crema, cioccolato e pan di Spagna bagnato all'alchermes." },
     ],
     places: {
       orsa: { area: "Zona universitaria", description: "Osteria vivace in zona universitaria, con tavoli condivisi. Da provare le tagliatelle al ragù." },

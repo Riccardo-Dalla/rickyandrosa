@@ -32,6 +32,8 @@ const en = {
     city: "Bologna",
     detailsToCome: "Details to come",
     muteMusic: "Mute music",
+    scrollDown: "Scroll down",
+    rsvpReminder: "Don't forget to",
     unmuteMusic: "Unmute music",
   },
 
@@ -83,6 +85,7 @@ const en = {
     riccardoRosa: "Riccardo & Rosa",
     ourStory: "Our Story",
     subtitle: "The moments that brought us here",
+    cta: "Read our story",
     milestones: [
       {
         year: "2018",
@@ -230,11 +233,10 @@ const en = {
     foods: [
       { name: "Tortellini in brodo", description: "Tiny filled pasta in a rich capon broth. Bologna's Christmas dish, served all year." },
       { name: "Tagliatelle al ragù", description: "The real \"bolognese\": slow-cooked meat sauce on fresh egg pasta. Never with spaghetti." },
-      { name: "Lasagne verdi", description: "Spinach pasta layered with ragù and béchamel, baked until the edges crisp." },
+      { name: "Lasagne", description: "Fresh pasta layered with ragù and béchamel, baked until the edges crisp. In Bologna the sheets are often green, made with spinach." },
       { name: "Mortadella", description: "The city's pride. Order it sliced paper-thin, or in cubes with a glass of Pignoletto." },
       { name: "Parmigiano Reggiano", description: "The king of cheeses, from just up the road. Try it aged 24 or 36 months, with a drop of balsamic vinegar." },
       { name: "Crescentine & tigelle", description: "Fried dough and small flatbreads, made for salumi, cheese and squacquerone." },
-      { name: "Zuppa inglese", description: "A spoon dessert of custard, chocolate and liqueur-soaked sponge." },
     ],
     places: {
       orsa: { area: "University quarter", description: "A lively student-quarter osteria with shared tables. Go for the tagliatelle al ragù." },
