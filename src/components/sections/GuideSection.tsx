@@ -3,7 +3,7 @@
 // 29Nov2026 - Used Claude Code to make the Bologna guide a single screen: title top left, combined filterable list, one-day card, full-height map
 // 28Nov2026 - Used Claude Code to rebuild the Bologna guide: design-system styling, map beside the title, three category columns, foods to try
 // 30Nov2026 - Used Claude Code to make the guide a home section; Bologna in One Day moves to its own page
-// 01Dec2026 - Used Claude Code to put the map beside the list on phones too, with the filters on one line across the top of the card
+// 01Dec2026 - Used Claude Code to put the list left and the map right on phones too, as on desktop, with the filters on one line across the top of the card
 // 30Nov2026 - Used Claude Code to show one category at a time (no All), and food photos in the pop-up
 "use client";
 
@@ -117,8 +117,7 @@ export function GuideSection() {
           </button>
         </p>
 
-        {/* One card: on phones the map is a tall rectangle on the left with the list beside it; on desktop the list is on the left
-            and a wider map on the right. One map instance. */}
+        {/* One card: list on the left and the map (a tall rectangle on phones, wider on desktop) on the right. One map instance. */}
         <div className="grid grid-cols-2 overflow-hidden rounded-2xl bg-rr-cream lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         {/* Filters: one row across the top of the card on phones; on desktop above the list only (the map runs the full height) */}
         <div className="col-span-full px-3 pt-3 sm:px-5 sm:pt-5 lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:px-6 lg:pt-6">
@@ -157,7 +156,7 @@ export function GuideSection() {
           </div>
         </div>
 
-        <div className="mt-3 min-h-[340px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:min-h-0">
+        <div className="order-last mt-3 min-h-[340px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:min-h-0">
           <GuideMap
             visibleIds={visibleIds}
             activeId={hoverId ?? selectedId}
