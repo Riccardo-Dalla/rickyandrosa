@@ -6,7 +6,6 @@
 // 30Nov2026 - Used Claude Code to drop the map arrow and the photo credits
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
 import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
 import { FadeIn } from "@/components/AnimatedSection";
 import { HotelsMap } from "@/components/hotels/HotelsMap";
@@ -26,76 +25,20 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
   const { t } = useI18n();
   const h = t.hotels;
 
-  // The map is a square as tall as the whole text block beside it (label, title and subtext), so its top and
-  // bottom line up with the text. The text column gets narrower as the map grows, so find the smallest square
-  // the text fits beside. Falls back to the closest fit on very narrow screens.
-  const gridRef = useRef<HTMLDivElement>(null);
-  const leftRef = useRef<HTMLDivElement>(null);
-  const [mapSize, setMapSize] = useState(140);
-  const intro = h.intro;
-  useLayoutEffect(() => {
-    const grid = gridRef.current;
-    const left = leftRef.current;
-    if (!grid || !left) return;
-    const solve = () => {
-      const width = grid.clientWidth;
-      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-      const min = 96;
-      const max = Math.max(min, Math.min(300, width - gap - 130));
-      let best = min;
-      let bestDiff = Infinity;
-      for (let size = min; size <= max; size += 2) {
-        grid.style.gridTemplateColumns = `minmax(0,1fr) ${size}px`;
-        const diff = left.offsetHeight - size;
-        if (diff <= 0) {
-          best = size;
-          bestDiff = 0;
-          break;
-        }
-        if (diff < bestDiff) {
-          best = size;
-          bestDiff = diff;
-        }
-      }
-      grid.style.gridTemplateColumns = `minmax(0,1fr) ${best}px`;
-      setMapSize(best);
-    };
-    solve();
-    const ro = new ResizeObserver(solve);
-    ro.observe(grid);
-    void document.fonts?.ready.then(solve);
-      return () => ro.disconnect();
-  }, [intro]);
-
   return (
     <HomeSection id="hotels" tone="cream" waveFrom="green">
-        {/* Text on the left, a square map top right as tall as the text (label, title and subtext) */}
-        <div
-          ref={gridRef}
-          className="mb-8 grid items-start gap-x-4 md:gap-x-10 lg:mb-10"
-          style={{ gridTemplateColumns: `minmax(0,1fr) ${mapSize}px` }}
-        >
-          <div ref={leftRef}>
-            <SectionHeader eyebrow={h.eyebrow} title={h.title} className="!mb-2 md:!mb-3" tone="cream" />
-            <FadeIn>
-              <p className="font-serif text-[13px] leading-[1.4] text-rr-green/85 sm:text-base md:max-w-md md:text-lg md:leading-relaxed">
-                {h.intro}
-              </p>
-            </FadeIn>
-          </div>
-          <FadeIn className="justify-self-end">
-            <HotelsMap
-              label={h.mapLabel}
-              centroLabel={h.centro}
-              size={mapSize}
-              className=""
-            />
+        <div className="mb-8 lg:mb-10">
+          <SectionHeader eyebrow={h.eyebrow} title={h.title} className="!mb-2 md:!mb-3" tone="cream" />
+          <FadeIn>
+            <p className="font-serif text-[13px] leading-[1.4] text-rr-green/85 sm:text-base md:max-w-md md:text-lg md:leading-relaxed">
+              {h.intro}
+            </p>
           </FadeIn>
         </div>
 
         {/* Phones: cards side by side in a swipeable row, each snapping to the centre (the first starts centred).
-            Vertical padding keeps the featured card's gold ring from being clipped. Tablet up: three columns. */}
-        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[11vw] pb-12 pt-1.5 -mb-8 [scrollbar-width:none] sm:-mx-8 sm:px-[20vw] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:py-0 md:mb-0 lg:gap-10 [&::-webkit-scrollbar]:hidden">
+            Tablet up: four columns, the last being the 'Pick your own' map card. */}
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[11vw] pb-12 pt-1.5 -mb-8 [scrollbar-width:none] sm:-mx-8 sm:px-[20vw] md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 md:py-0 md:mb-0 lg:gap-6 [&::-webkit-scrollbar]:hidden">
           {HOTELS.map((hotel, i) => {
             const copy = h.list[hotel.id];
             const photo = photos[hotel.id];
@@ -163,6 +106,19 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
               </FadeIn>
             );
           })}
+
+          {/* Pick your own: the recommended area, as a card of its own */}
+          <FadeIn delay={HOTELS.length * 0.1} className="h-auto w-[78vw] shrink-0 snap-center sm:w-[60vw] md:h-full md:w-auto">
+            <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-24px_rgba(31,58,46,0.45)] ring-1 ring-rr-green/10">
+              <div className="relative aspect-[16/10] overflow-hidden bg-rr-green/10">
+                <HotelsMap label={h.mapLabel} centroLabel={h.centro} />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
+                <h2 className="font-sans text-sm font-semibold uppercase tracking-[0.15em] text-rr-green md:text-base">{h.pickTitle}</h2>
+                <p className="mt-2 font-serif text-sm leading-snug text-warm-gray md:leading-relaxed">{h.pickNote}</p>
+              </div>
+            </article>
+          </FadeIn>
         </div>
     </HomeSection>
   );

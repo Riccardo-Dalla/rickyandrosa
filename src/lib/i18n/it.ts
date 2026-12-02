@@ -202,6 +202,8 @@ const it: Translations = {
     openInMaps: "Apri in Google Maps",
     mapLabel: "Mappa degli hotel, con la zona consigliata evidenziata",
     centro: "Zona consigliata",
+    pickTitle: "Scegli tu",
+    pickNote: "Consigliamo di alloggiare nel centro storico (Centro Storico)",
     list: {
       touring: { area: "Via de' Mattuiani · vicino a San Domenico", note: "Gli sposi e il loro seguito alloggiano qui. Se è al completo, nessun problema: gli altri hotel sono a pochi minuti!" },
       brun: { area: "Piazza Galilei · a due passi da Piazza Maggiore" },
