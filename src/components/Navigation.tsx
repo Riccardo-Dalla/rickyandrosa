@@ -1,3 +1,4 @@
+// 02Dec2026 - Used Claude Code to hide the language pill on the RSVP page
 // 01Dec2026 - Used Claude Code to render the bar transparent until the page has loaded (the server HTML was green)
 // 30Nov2026 - Used Claude Code to drop the menu for the single-page home: logo, language toggle, and a Back button on inner pages
 // 22Oct2026 - Used Composer via Cursor to soften homepage minimal-nav logo hierarchy
@@ -70,7 +71,7 @@ export function Navigation() {
           )}
         </div>
 
-        <LanguageToggle className="relative z-50 text-white/90" />
+        {pathname !== "/rsvp" && <LanguageToggle className="relative z-50 text-white/90" />}
       </nav>
     </header>
   );

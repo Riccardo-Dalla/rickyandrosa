@@ -498,6 +498,10 @@ const it: Translations = {
         a: ["Stiamo organizzando delle navette tra il centro e Villa Benni. Punti di partenza e orari in arrivo."],
       },
       {
+        q: "Come ci si muove a Bologna?",
+        a: ["Il centro si gira benissimo a piedi. Per i tragitti più lunghi, autobus e tram sono semplici da usare e si possono pagare con la carta contactless. Se vi serve un taxi, vi consigliamo di scaricare l'app BTaxi per chiamarlo (attenzione: Uber non è disponibile)."],
+      },
+      {
         q: "Avete una lista nozze?",
         a: ["Non ne abbiamo una. La vostra presenza è il regalo più grande. Se potete, pensate anche di unirvi a noi per l'avventura in Sardegna!"],
       },

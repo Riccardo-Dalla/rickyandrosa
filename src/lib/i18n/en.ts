@@ -498,6 +498,10 @@ const en = {
         a: ["We're planning shuttles between the city center and Villa Benni. Pickup points and times are coming soon."],
       },
       {
+        q: "How do we get around Bologna?",
+        a: ["The center is very walkable. For longer trips, buses and trams are easy to use, and you can pay with a contactless card. If you need a taxi, we suggest downloading the BTaxi app to call one (please note Uber is not available)."],
+      },
+      {
         q: "Do you have a registry?",
         a: ["We don't have one. Your presence is the greatest gift of all. If you can, please also consider coming along for the adventure in Sardinia!"],
       },
