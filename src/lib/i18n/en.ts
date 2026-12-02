@@ -260,7 +260,7 @@ const en = {
       "santo-stefano": { area: "Piazza Santo Stefano", description: "The \"Seven Churches\": a maze of chapels and cloisters on one of the city's prettiest squares." },
       "giardini-margherita": { area: "Viale Gozzadini", description: "Bologna's favorite park: shady lawns, a small lake and summer kiosks. Perfect for a lazy afternoon." },
       "san-luca": { area: "Colle della Guardia", description: "The hilltop sanctuary watching over the city, reached by the world's longest portico. Worth the climb for the view." },
-      portici: { area: "Throughout the city", description: "Over 60 km of arcaded walkways, a UNESCO World Heritage Site. Follow it from the center all the way up to San Luca." },
+      portici: { area: "Throughout the city", description: "Over 60 km of arcaded walkways, a UNESCO World Heritage Site. Follow them from the center all the way up to San Luca, or admire them throughout the Centro Storico." },
     } as Record<string, { name?: string; area: string; description: string }>,
     openInMaps: "Open in Google Maps",
     saveList: "Save the whole list to Google Maps",
@@ -496,6 +496,10 @@ const en = {
       {
         q: "Will transportation be provided to the wedding?",
         a: ["We're planning shuttles between the city center and Villa Benni. Pickup points and times are coming soon."],
+      },
+      {
+        q: "Do you have a registry?",
+        a: ["We don't have one. Your presence is the greatest gift of all. If you can, please also consider coming along for the adventure in Sardinia!"],
       },
       {
         q: "What are the details for Sardinia?",

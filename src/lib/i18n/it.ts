@@ -260,7 +260,7 @@ const it: Translations = {
       "santo-stefano": { area: "Piazza Santo Stefano", description: "Le \"Sette Chiese\": un intreccio di cappelle e chiostri su una delle piazze più belle della città." },
       "giardini-margherita": { area: "Viale Gozzadini", description: "Il parco preferito dai bolognesi: prati all'ombra, un laghetto e chioschi d'estate. Perfetto per un pomeriggio di relax." },
       "san-luca": { area: "Colle della Guardia", description: "Il santuario sul colle che veglia sulla città, raggiungibile con il portico più lungo del mondo. La vista vale la salita." },
-      portici: { name: "Portici (UNESCO)", area: "In tutta la città", description: "Oltre 60 km di portici, Patrimonio UNESCO. Seguitelo dal centro fino a San Luca." },
+      portici: { name: "Portici (UNESCO)", area: "In tutta la città", description: "Oltre 60 km di portici, Patrimonio UNESCO. Seguiteli dal centro fino a San Luca, oppure ammirateli in tutto il Centro Storico." },
     } as Record<string, { name?: string; area: string; description: string }>,
     openInMaps: "Apri in Google Maps",
     saveList: "Salva tutta la lista su Google Maps",
@@ -496,6 +496,10 @@ const it: Translations = {
       {
         q: "Ci sarà un trasporto per il matrimonio?",
         a: ["Stiamo organizzando delle navette tra il centro e Villa Benni. Punti di partenza e orari in arrivo."],
+      },
+      {
+        q: "Avete una lista nozze?",
+        a: ["Non ne abbiamo una. La vostra presenza è il regalo più grande. Se potete, pensate anche di unirvi a noi per l'avventura in Sardegna!"],
       },
       {
         q: "Quali sono i dettagli per la Sardegna?",

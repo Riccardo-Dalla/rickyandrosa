@@ -91,11 +91,7 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
                         href={hotel.bookingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 font-sans text-[10px] font-semibold uppercase tracking-[0.25em] transition-colors md:px-6 md:py-3 md:text-[11px] ${
-                          hotel.featured
-                            ? "bg-rr-green text-rr-cream hover:bg-rr-gold hover:text-rr-green"
-                            : "bg-rr-gold text-rr-green hover:bg-rr-green hover:text-rr-cream"
-                        }`}
+                        className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 font-sans text-[10px] font-semibold uppercase tracking-[0.25em] transition-colors md:px-6 md:py-3 md:text-[11px] bg-rr-gold text-rr-green hover:bg-rr-green hover:text-rr-cream`}
                       >
                         {h.book}
                         <ExternalArrow />

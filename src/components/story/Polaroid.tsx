@@ -33,7 +33,7 @@ export function Polaroid({ moment, locale, className = "" }: { moment: StoryMome
       <div className="relative aspect-square overflow-hidden bg-[#2a2a28]">
         {/* eslint-disable-next-line @next/next/no-img-element -- local photo */}
         <img
-          src={moment.photo}
+          src={moment.photo.replace("/story/", "/story/sm/")}
           alt={caption}
           decoding="async"
           draggable={false}

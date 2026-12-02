@@ -111,14 +111,14 @@ function Card({ i, p, exit, moment, locale }: { i: number; p: MotionValue<number
         <p className="mt-2 font-serif text-[0.88rem] leading-snug text-[#f3ece0]/90 sm:text-lg lg:mt-3 lg:text-[1.25rem] lg:leading-[1.35] lg:text-rr-green/90">{moment.text[locale]}</p>
       </motion.div>
       {/* Polaroid: sits on the place itself, just above its pin (the globe writes the pin's screen position into --x-/--y- variables) */}
-      <motion.div
-        className="absolute"
-        style={{ left: `var(--x-${moment.place}, -999px)`, top: `var(--y-${moment.place}, -999px)`, opacity: photoOpacity, translateX: "-50%", translateY: "calc(-100% - 22px)" }}
+      <div
+        className="absolute left-0 top-0 will-change-transform"
+        style={{ transform: `translate(calc(var(--x-${moment.place}, -999px) - 50%), calc(var(--y-${moment.place}, -999px) - 100% - 22px))` }}
       >
-        <motion.div className="w-[min(40vw,170px)] sm:w-[min(32vw,230px)] lg:w-[min(22vw,330px)]" style={{ y: drop, rotate: tilt }}>
+        <motion.div className="w-[min(40vw,170px)] sm:w-[min(32vw,230px)] lg:w-[min(22vw,330px)]" style={{ y: drop, rotate: tilt, opacity: photoOpacity }}>
           <Polaroid moment={moment} locale={locale} className="w-full" />
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -156,8 +156,8 @@ export function StoryGlobe() {
   const canvasEl = useRef<HTMLCanvasElement>(null);
   const [plain, setPlain] = useState(false);
   const { scrollYProgress: rawProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
-  // Eased, so the camera glides after the finger instead of tracking every flick
-  const scrollYProgress = useSpring(rawProgress, { stiffness: 55, damping: 20, restDelta: 0.00005 });
+  // One smoothing layer, kept light: the camera follows the finger a beat behind. (The snap glide bypasses it, see below.)
+  const scrollYProgress = useSpring(rawProgress, { stiffness: 100, damping: 26, restDelta: 0.00005 });
   // After the last moment there is a hold: it plays out in full, then the curved edge rises over the globe
   const q2 = useTransform(scrollYProgress, (v) => v * (N + HOLD));
   const q = useTransform(q2, (v) => Math.min(N + 0.3, v)); // 0 = globe, 1 = first moment, N = last (a little past it so its polaroid is fully in)
@@ -169,6 +169,8 @@ export function StoryGlobe() {
   const introY = useTransform(q, [0, 0.45], [0, -40]);
   const introEl = useRef<HTMLDivElement>(null);
   const stageEl = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(0); // the moment on screen: only it and its neighbours are mounted
+  const nearPlaces = useRef<Set<string>>(new Set([TIMELINE[0].place, TIMELINE[1].place]));
   const latest = useRef(0);
   const apply = useRef<() => void>(() => {});
 
@@ -194,6 +196,16 @@ export function StoryGlobe() {
     });
     const pins = Object.entries(firstIndex).map(([id, first]) => ({ id: id as keyof typeof PLACES, first, ...PLACES[id as keyof typeof PLACES] }));
     const overviewBase: View = { lng: -45, lat: 26, zoom: 1, bearing: 0 };
+    // Sizes are measured when they change (not every frame), so drawing never forces a layout
+    let W = 0;
+    let H = 0;
+    let introBottom = 300;
+    const measure = () => {
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      introBottom = introEl.current ? introEl.current.offsetTop + introEl.current.offsetHeight : 300;
+    };
+    measure();
 
     // Sharper country outlines load a moment after the first picture
     import("world-atlas/countries-50m.json")
@@ -210,8 +222,8 @@ export function StoryGlobe() {
     function render() {
       if (cancelled || !canvas || !ctx) return;
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
+      const w = W;
+      const h = H;
       if (!w || !h) return;
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -247,7 +259,6 @@ export function StoryGlobe() {
       const wide = w >= 1024;
       const left = wide ? lerp(w * 0.36, 0, intro) : 0;
       const right = wide ? lerp(w * 0.66, w, intro) : w;
-      const introBottom = introEl.current ? introEl.current.offsetTop + introEl.current.offsetHeight : 300;
       const top = lerp(70, introBottom + 36, intro);
       const bottom = wide ? h - 30 : lerp(h * 0.6, h - 20, intro);
       const cx = (left + right) / 2;
@@ -325,6 +336,7 @@ export function StoryGlobe() {
       const stage = stageEl.current;
       if (stage) {
         pins.forEach((pin) => {
+          if (!nearPlaces.current.has(pin.id)) return;
           const xy = geoDistance([pin.lng, pin.lat], [view.lng, view.lat]) > Math.PI / 2 - 0.03 ? null : projection([pin.lng, pin.lat]);
           stage.style.setProperty(`--x-${pin.id}`, xy ? `${xy[0]}px` : "-999px");
           stage.style.setProperty(`--y-${pin.id}`, xy ? `${xy[1]}px` : "-999px");
@@ -385,7 +397,10 @@ export function StoryGlobe() {
     };
     requestAnimationFrame(tick);
     render();
-    const ro = new ResizeObserver(() => apply.current());
+    const ro = new ResizeObserver(() => {
+      measure();
+      apply.current();
+    });
     ro.observe(canvas);
     if (introEl.current) ro.observe(introEl.current);
     return () => {
@@ -396,27 +411,38 @@ export function StoryGlobe() {
     };
   }, []);
 
-  // Let go anywhere and the page glides on to the next resting place in the direction you were scrolling (the globe, a moment
-  // fully shown, or the finished ending), never leaving the story stuck halfway through a flight
+  // Let go and the page glides on to the next resting place (the globe, a moment fully shown, or the finished ending), in the
+  // direction you were scrolling, so the story never stays stuck halfway through a flight. A small nudge (under about a fifth of
+  // a stop) just settles back where you were, so one mouse-wheel click or a brushed screen doesn't throw you a whole stop.
+  const smooth = useRef(scrollYProgress);
   useEffect(() => {
     const el = track.current;
     if (!el) return;
     const rests = [0, ...TIMELINE.map((_, i) => i + 1.2), N + HOLD];
+    const NUDGE = 0.2; // in stops
     let timer: ReturnType<typeof setTimeout> | undefined;
     let glide = 0;
+    let gliding = false;
     let lastY = window.scrollY;
+    let startY: number | null = null; // where this scroll began
     let dir = 1; // 1 = scrolling down, -1 = up (the last way the page moved)
     const settle = () => {
       const top = el.getBoundingClientRect().top + window.scrollY;
       const range = el.offsetHeight - window.innerHeight;
       const y = window.scrollY - top;
-      if (range <= 0 || y < -2 || y > range + 2) return; // outside the story (the intro of the page or the RSVP section): leave it alone
+      const began = startY === null ? y : startY - top;
+      startY = null;
+      if (range <= 0 || y < -2 || y > range + 2) return; // outside the story (the opening of the page or the RSVP section): leave it alone
       const q2now = (y / range) * (N + HOLD);
+      const q2began = (began / range) * (N + HOLD);
+      const nearest = (v: number) => rests.reduce((best, r) => (Math.abs(r - v) < Math.abs(best - v) ? r : best), rests[0]);
       const slack = 0.05; // already (almost) at a resting place: stay
       const target =
-        dir > 0
-          ? (rests.find((r) => r >= q2now - slack) ?? rests[rests.length - 1])
-          : ([...rests].reverse().find((r) => r <= q2now + slack) ?? rests[0]);
+        Math.abs(q2now - q2began) < NUDGE
+          ? nearest(q2began)
+          : dir > 0
+            ? (rests.find((r) => r >= q2now - slack) ?? rests[rests.length - 1])
+            : ([...rests].reverse().find((r) => r <= q2now + slack) ?? rests[0]);
       const to = top + (target / (N + HOLD)) * range;
       if (Math.abs(to - window.scrollY) < 3) return;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -424,8 +450,10 @@ export function StoryGlobe() {
         window.scrollTo({ top: to, behavior: "instant" });
         return;
       }
-      // A slow, eased glide of our own (the browser's built-in smooth scroll is much quicker)
+      // A slow, eased glide of our own (the browser's built-in smooth scroll is much quicker). The camera's spring is told
+      // exactly where the page is on every frame, so the glide isn't smoothed a second time.
       cancelAnimationFrame(glide);
+      gliding = true;
       const from = window.scrollY;
       const distance = to - from;
       const duration = clamp(1100 + (Math.abs(distance) / window.innerHeight) * 650, 1400, 2800);
@@ -433,15 +461,27 @@ export function StoryGlobe() {
       const step = (now: number) => {
         const k = clamp((now - t0) / duration, 0, 1);
         const eased = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; // ease in and out
-        window.scrollTo({ top: from + distance * eased, behavior: "instant" });
-        if (k < 1) glide = requestAnimationFrame(step);
+        const next = from + distance * eased;
+        window.scrollTo({ top: next, behavior: "instant" });
+        smooth.current.jump(clamp((next - top) / range, 0, 1));
+        if (k < 1) {
+          glide = requestAnimationFrame(step);
+        } else {
+          gliding = false;
+          lastY = window.scrollY;
+        }
       };
       glide = requestAnimationFrame(step);
     };
     // Any touch, wheel or key from the visitor takes over from the glide
-    const stopGlide = () => cancelAnimationFrame(glide);
+    const stopGlide = () => {
+      cancelAnimationFrame(glide);
+      gliding = false;
+    };
     const onScroll = () => {
+      if (gliding) return; // our own glide moving the page
       const dy = window.scrollY - lastY;
+      if (startY === null) startY = lastY;
       if (dy !== 0) dir = dy > 0 ? 1 : -1;
       lastY = window.scrollY;
       clearTimeout(timer);
@@ -465,6 +505,12 @@ export function StoryGlobe() {
     latest.current = v;
     apply.current();
   });
+  useMotionValueEvent(p, "change", (v) => {
+    const i = clamp(Math.round(v), 0, N - 1);
+    if (i === near) return;
+    nearPlaces.current = new Set([i - 1, i, i + 1].filter((k) => k >= 0 && k < N).map((k) => TIMELINE[k].place));
+    setNear(i);
+  });
 
   if (plain) {
     return (
@@ -477,7 +523,7 @@ export function StoryGlobe() {
 
   return (
     <div ref={track} style={{ height: `${(N + HOLD) * 170 + 100}svh` }} className="relative bg-rr-green">
-      <div ref={stageEl} className="sticky top-0 h-svh overflow-hidden">
+      <div ref={stageEl} className="sticky top-0 h-svh overflow-hidden [@supports(height:100dvh)]:h-dvh">
         <canvas ref={canvasEl} className="absolute inset-0 h-full w-full" aria-hidden="true" />
 
         {/* Opening, over the turning globe */}
@@ -501,9 +547,9 @@ export function StoryGlobe() {
           <path d="M0,92 C110,104 250,112 420,72 C820,-30 1180,150 1440,8" fill="none" stroke="#C5A47E" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
         </motion.svg>
         <div className="absolute inset-0 z-20">
-          {TIMELINE.map((moment, i) => (
-            <Card key={moment.photo} i={i} p={p} exit={exit} moment={moment} locale={locale} />
-          ))}
+          {TIMELINE.map((moment, i) =>
+            Math.abs(i - near) <= 1 ? <Card key={moment.photo} i={i} p={p} exit={exit} moment={moment} locale={locale} /> : null,
+          )}
         </div>
       </div>
     </div>

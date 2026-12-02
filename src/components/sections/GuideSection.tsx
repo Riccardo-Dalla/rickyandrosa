@@ -4,6 +4,7 @@
 // 28Nov2026 - Used Claude Code to rebuild the Bologna guide: design-system styling, map beside the title, three category columns, foods to try
 // 30Nov2026 - Used Claude Code to make the guide a home section; Bologna in One Day moves to its own page
 // 01Dec2026 - Used Claude Code to put the list left and the map right on phones too, as on desktop, with the filters on one line across the top of the card
+// 02Dec2026 - Used Claude Code to drop the area line under each entry in the guide list
 // 01Dec2026 - Used Claude Code to shrink the Bologna in One Day card to a small pill with the link as subtext
 // 01Dec2026 - Used Claude Code to put the list back under the map on phones
 // 30Nov2026 - Used Claude Code to show one category at a time (no All), and food photos in the pop-up
@@ -205,9 +206,6 @@ export function GuideSection() {
                       <span className="min-w-0">
                         <span className="block font-sans text-[13px] font-medium leading-snug text-rr-green lg:truncate">
                           {placeName(place.id, place.name)}
-                        </span>
-                        <span className="block font-sans text-[9px] font-light uppercase tracking-[0.14em] text-warm-gray lg:truncate lg:tracking-[0.18em]">
-                          {g.places[place.id]?.area}
                         </span>
                       </span>
                     </button>

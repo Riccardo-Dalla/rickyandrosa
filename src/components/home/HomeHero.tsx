@@ -16,6 +16,7 @@
 // 22Oct2026 - Used Composer via Cursor to tighten hero title→wedding optical gap for Great Vibes line-box
 // 22Oct2026 - Used Composer via Cursor to fix mobile sound toggle swallowed by hero touch preventDefault
 // 22Oct2026 - Used Composer via Cursor to dim hero video with uniform 20% black overlay
+// 02Dec2026 - Used Claude Code to move the clip dots above the scroll arrow and stop the bottom items jumping up when the phone's bottom bar hides (no safe-area padding)
 // 22Oct2026 - Used Composer via Cursor to stop mobile RSVP jump (opacity-only entrance + title min-height)
 // 22Oct2026 - Used Composer via Cursor to use cropped logo ampersand image in homepage hero title
 // 22Oct2026 - Used Composer via Cursor to swap hero names to gold script PNGs on one line
@@ -543,11 +544,11 @@ export function HomeHero() {
         )}
       </AnimatePresence>
 
-      {/* Clip dots, in the top bar between the logo and the language toggle; tap to jump */}
+      {/* Clip dots, just above the scroll arrow at the bottom; tap to jump */}
       {count > 1 && (
         <nav
           aria-label="Hero videos"
-          className="absolute left-1/2 top-[calc(max(1rem,env(safe-area-inset-top,0px))+14px)] z-[60] flex -translate-x-1/2 -translate-y-1/2 flex-row items-center"
+          className="absolute bottom-[3.4rem] left-1/2 z-20 flex -translate-x-1/2 flex-row items-center sm:bottom-[5.4rem]"
         >
           {Array.from({ length: count }, (_, i) => {
             const on = i === position;
@@ -559,7 +560,7 @@ export function HomeHero() {
                 aria-current={on ? "true" : undefined}
                 onClick={() => goTo(i)}
                 onTouchStart={(e) => e.stopPropagation()}
-                className="group flex h-6 w-2 items-center justify-center min-[360px]:w-3 sm:w-4"
+                className="group flex h-9 w-4 items-center justify-center min-[360px]:w-[18px] sm:w-5"
               >
                 <span
                   className={`block h-1 w-1 rounded-full transition-colors duration-500 sm:h-1.5 sm:w-1.5 ${
@@ -575,7 +576,7 @@ export function HomeHero() {
       {/* Overall video-plane fade (~20%) — delete this node + .hero-video-fade in globals.css to revert */}
       <div aria-hidden="true" className="hero-video-fade" />
 
-      {/* Light neutral shade at the very top so the logo and dots read over bright video (no green band) */}
+      {/* Light neutral shade at the very top so the logo reads over bright video (no green band) */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-[2] bg-[linear-gradient(to_bottom,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.1)_8%,rgba(0,0,0,0)_15%)]"
@@ -641,7 +642,7 @@ export function HomeHero() {
         onClick={scrollToSections}
         onTouchStart={(e) => e.stopPropagation()}
         aria-label={t.home.scrollDown}
-        className="absolute bottom-1 left-1/2 z-10 -translate-x-1/2 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-white/85 transition-colors hover:text-[#E3C78A] sm:bottom-8"
+        className="absolute bottom-1 left-1/2 z-10 -translate-x-1/2 p-2 text-white/85 transition-colors hover:text-[#E3C78A] sm:bottom-8"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.4} className="h-8 w-8 motion-safe:animate-[hero-scroll-hint_2.4s_ease-in-out_infinite]" aria-hidden="true">
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -649,7 +650,7 @@ export function HomeHero() {
       </button>
 
       {/* Place name + sound — bottom right (phones: name bottom left, sound bottom right, either side of the arrow) */}
-      <div className="pointer-events-none absolute inset-x-5 bottom-3 z-10 flex items-center justify-between gap-2.5 pb-[env(safe-area-inset-bottom)] *:pointer-events-auto sm:inset-x-auto sm:bottom-10 sm:right-[4.5rem] sm:justify-end">
+      <div className="pointer-events-none absolute inset-x-5 bottom-3 z-10 flex items-center justify-between gap-2.5 *:pointer-events-auto sm:inset-x-auto sm:bottom-10 sm:right-[4.5rem] sm:justify-end">
         <AnimatePresence mode="wait">
           {currentVideo && (
             <motion.p
