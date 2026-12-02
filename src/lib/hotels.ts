@@ -42,6 +42,7 @@ export const HOTELS: Hotel[] = [
     bookingUrl: "https://www.hotelbrun.com/",
     photoIndex: 4,
     photoUrl: "/hotels/brun.jpg",
+    photoPosition: "50% 0%",
     lat: 44.49287,
     lng: 11.34065,
   },

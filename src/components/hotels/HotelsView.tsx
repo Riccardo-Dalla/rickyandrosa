@@ -88,14 +88,14 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
               label={h.mapLabel}
               centroLabel={h.centro}
               size={mapSize}
-              className="rounded-xl ring-1 ring-rr-green/15 shadow-[0_18px_40px_-24px_rgba(31,58,46,0.45)]"
+              className=""
             />
           </FadeIn>
         </div>
 
         {/* Phones: cards side by side in a swipeable row, each snapping to the centre (the first starts centred).
             Vertical padding keeps the featured card's gold ring from being clipped. Tablet up: three columns. */}
-        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[11vw] py-1.5 [scrollbar-width:none] sm:-mx-8 sm:px-[20vw] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:py-0 lg:gap-10 [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[11vw] pb-12 pt-1.5 -mb-8 [scrollbar-width:none] sm:-mx-8 sm:px-[20vw] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:py-0 md:mb-0 lg:gap-10 [&::-webkit-scrollbar]:hidden">
           {HOTELS.map((hotel, i) => {
             const copy = h.list[hotel.id];
             const photo = photos[hotel.id];
@@ -103,7 +103,7 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
               <FadeIn key={hotel.id} delay={i * 0.1} className="h-auto w-[78vw] shrink-0 snap-center sm:w-[60vw] md:h-full md:w-auto">
                 <article
                   className={`flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-24px_rgba(31,58,46,0.45)] md:flex-col ${
-                    hotel.featured ? "ring-2 ring-rr-gold" : "ring-1 ring-rr-green/10"
+                    "ring-1 ring-rr-green/10"
                   }`}
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-rr-green/10">
@@ -130,9 +130,6 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
                         <h2 className="font-sans text-sm font-semibold uppercase tracking-[0.15em] text-rr-green md:text-base">
                           {hotel.name}
                         </h2>
-                        <p className="mt-1 font-sans text-[9px] font-light uppercase tracking-[0.22em] text-warm-gray">
-                          {copy?.area}
-                        </p>
                       </div>
                     </div>
 

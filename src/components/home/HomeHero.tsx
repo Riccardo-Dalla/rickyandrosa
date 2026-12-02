@@ -547,7 +547,7 @@ export function HomeHero() {
       {count > 1 && (
         <nav
           aria-label="Hero videos"
-          className="absolute left-1/2 top-[calc(max(1rem,env(safe-area-inset-top,0px))+20px)] z-[60] flex -translate-x-1/2 -translate-y-1/2 flex-row items-center"
+          className="absolute left-1/2 top-[calc(max(1rem,env(safe-area-inset-top,0px))+14px)] z-[60] flex -translate-x-1/2 -translate-y-1/2 flex-row items-center"
         >
           {Array.from({ length: count }, (_, i) => {
             const on = i === position;

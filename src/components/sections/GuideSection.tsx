@@ -4,6 +4,8 @@
 // 28Nov2026 - Used Claude Code to rebuild the Bologna guide: design-system styling, map beside the title, three category columns, foods to try
 // 30Nov2026 - Used Claude Code to make the guide a home section; Bologna in One Day moves to its own page
 // 01Dec2026 - Used Claude Code to put the list left and the map right on phones too, as on desktop, with the filters on one line across the top of the card
+// 01Dec2026 - Used Claude Code to shrink the Bologna in One Day card to a small pill with the link as subtext
+// 01Dec2026 - Used Claude Code to put the list back under the map on phones
 // 30Nov2026 - Used Claude Code to show one category at a time (no All), and food photos in the pop-up
 "use client";
 
@@ -57,7 +59,6 @@ const mapsButton = `${eyebrow} mt-6 inline-flex items-center gap-2 rounded-full 
 export function GuideSection() {
   const { t, locale } = useI18n();
   const g = t.bolognaGuide;
-  const d = g.oneDay;
   const closeLabel = locale === "it" ? "Chiudi" : "Close";
 
   const [filter, setFilter] = useState<Filter>(GUIDE_CATEGORIES[0]);
@@ -117,8 +118,8 @@ export function GuideSection() {
           </button>
         </p>
 
-        {/* One card: list on the left and the map (a tall rectangle on phones, wider on desktop) on the right. One map instance. */}
-        <div className="grid grid-cols-2 overflow-hidden rounded-2xl bg-rr-cream lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        {/* One card: on phones the filters, then the map, then the list beneath it; from desktop the list is on the left and the map on the right. One map instance. */}
+        <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-rr-cream lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         {/* Filters: one row across the top of the card on phones; on desktop above the list only (the map runs the full height) */}
         <div className="col-span-full px-3 pt-3 sm:px-5 sm:pt-5 lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:px-6 lg:pt-6">
           <div className="flex justify-between gap-[0.8vw] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-start sm:gap-1.5" role="tablist">
@@ -156,7 +157,7 @@ export function GuideSection() {
           </div>
         </div>
 
-        <div className="order-last mt-3 min-h-[340px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:min-h-0">
+        <div className="mt-3 min-h-[320px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:min-h-0">
           <GuideMap
             visibleIds={visibleIds}
             activeId={hoverId ?? selectedId}
@@ -168,7 +169,7 @@ export function GuideSection() {
         </div>
 
         {/* Fixed desktop height so the map beside it doesn't jump between categories */}
-        <section className="min-w-0 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 max-lg:min-h-[340px] lg:col-start-1 lg:row-start-2 lg:min-h-[400px] lg:px-6 lg:pb-6">
+        <section className="min-w-0 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 lg:col-start-1 lg:row-start-2 lg:min-h-[400px] lg:px-6 lg:pb-6">
           {filter === "foods" ? (
             <div className="mt-4 flex flex-wrap gap-2">
               {g.foods.map((food, i) => (
@@ -218,20 +219,19 @@ export function GuideSection() {
         </section>
         </div>
 
-        {/* Bologna in One Day: its own page (with a way back here) */}
-        <Link
-          href="/bologna-guide/one-day"
-          className="group mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rr-gold/40 p-5 transition-colors hover:border-rr-gold hover:bg-rr-gold/5 sm:p-7"
-        >
-          <div>
-            <p className={`${pinyonScript.className} text-5xl leading-none text-rr-gold`}>{d.title}</p>
-            <p className="mt-3 font-serif text-base text-rr-cream/80">{d.intro}</p>
-          </div>
-          <span className={`${eyebrow} inline-flex items-center gap-2 font-semibold tracking-[0.25em] text-rr-gold`}>
-            {locale === "it" ? "Scopri l'itinerario" : "See the day"}
-            <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
-          </span>
-        </Link>
+        {/* Bologna in One Day: its own page (with a way back here). A small pill: the question, with the link as its subtext. */}
+        <div className="mt-6 flex justify-center">
+          <Link
+            href="/bologna-guide/one-day"
+            className="group inline-flex flex-col items-center rounded-full border border-rr-gold/50 px-8 py-3 text-center transition-colors hover:border-rr-gold hover:bg-rr-gold/10"
+          >
+            <span className="font-serif text-lg leading-tight text-rr-cream">{locale === "it" ? "Hai solo un giorno?" : "Only got one day?"}</span>
+            <span className={`${eyebrow} mt-1 inline-flex items-center gap-1.5 text-[9px] tracking-[0.25em] text-rr-gold`}>
+              {locale === "it" ? "Ecco il nostro itinerario consigliato" : "Here’s our recommended itinerary"}
+              <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+            </span>
+          </Link>
+        </div>
 
       {/* ─── Pop-ups ─── */}
       <GuideModal

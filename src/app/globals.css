@@ -294,3 +294,15 @@ body {
     opacity: 1;
   }
 }
+
+/* 01Dec2026 - Used Claude Code to add the Our Story button arrow nudge (sideways) */
+@keyframes story-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(4px);
+  }
+}

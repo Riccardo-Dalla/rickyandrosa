@@ -7,14 +7,15 @@ import { useI18n } from "@/lib/i18n/context";
 import { pinyonScript } from "@/lib/fonts";
 import { HomeSection } from "@/components/sections/SectionHeader";
 
-export function RsvpReminder() {
+/** wave: draw the curved gold edge on top (the home page); the story page draws its own over the globe. title: replaces the lead-in line. */
+export function RsvpReminder({ wave = true, title }: { wave?: boolean; title?: string }) {
   const { t } = useI18n();
   return (
-    <HomeSection id="rsvp-reminder" tone="cream" waveFrom="green">
+    <HomeSection id="rsvp-reminder" tone="cream" waveFrom={wave ? "green" : undefined}>
       <FadeIn className="flex flex-col items-center text-center">
         {/* Script lead-in; the button below completes it */}
         <h2 className={`${pinyonScript.className} text-balance text-[3rem] leading-[1.1] text-rr-green sm:text-[4.25rem]`}>
-          {t.home.rsvpReminder}
+          {title ?? t.home.rsvpReminder}
         </h2>
         <Link
           href="/rsvp"

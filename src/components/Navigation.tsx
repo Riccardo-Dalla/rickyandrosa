@@ -57,7 +57,7 @@ export function Navigation() {
         <div className="flex items-center gap-4">
           <Link href="/" className="block shrink-0" aria-label="R&R Home">
             {/* eslint-disable-next-line @next/next/no-img-element -- R2-hosted logo */}
-            <img src="https://media.rickyandrosa.com/rr-logo-gold.png" alt="R&R" className="h-10 w-auto" />
+            <img src="https://media.rickyandrosa.com/rr-logo-gold.png" alt="R&R" className="h-auto w-[52px]" />
           </Link>
           {hasBack && (
             <button
