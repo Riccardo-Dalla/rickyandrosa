@@ -154,36 +154,36 @@ const it: Translations = {
       welcome: {
         title: "Cocktail",
         her: "Un abito da cocktail o midi, una jumpsuit elegante, o due pezzi raffinati.",
-        him: "Un abito, oppure blazer e pantaloni sartoriali. Cravatta facoltativa.",
-        tip: "A Bologna a giugno fa caldo: tessuti traspiranti come lino e seta sono la scelta migliore.",
+        him: "Un abito, oppure blazer e pantaloni sartoriali. Tessuti traspiranti come il lino consigliati. Cravatta facoltativa.",
+        tip: "",
       },
       ceremony: {
-        title: "Black tie facoltativo",
-        her: "Un abito lungo, oppure un abito midi o da cocktail elegante in un tessuto prezioso.",
-        him: "Uno smoking, oppure un abito scuro ben tagliato con cravatta.",
-        tip: "Parte della serata sarà all'aperto sul prato della villa: meglio tacchi larghi o zeppe, e uno strato leggero per più tardi.",
+        title: "Garden formal",
+        her: "Un abito lungo, oppure un abito midi o da cocktail elegante. Sul prato, tacchi larghi o zeppe sono i vostri alleati, e portate uno strato leggero per più tardi.",
+        him: "Un abito, oppure blazer e pantaloni sartoriali. Tessuti traspiranti come il lino consigliati. Cravatta facoltativa.",
+        tip: "",
       },
     } as Record<string, { title: string; her: string; him: string; tip: string }>,
     list: {
       welcome: {
         name: "Festa di Benvenuto",
-        description: "Una serata nel cuore di Bologna per darvi il benvenuto, tra ottimi cocktail e gelato.",
+        description: "Una serata nel cuore di Bologna per dare il benvenuto a tutti, tra ottimi cocktail e gelato.",
         when: "Venerdì 18 giugno",
         venue: "Palazzo degli Strazzaroli, Bologna",
         dressCode: "Dress code: cocktail",
         calendarTitle: "Rosa & Riccardo: Festa di Benvenuto",
       },
       ceremony: {
-        name: "Festa di Nozze",
-        description: "Una festa in giardino, senza fretta, in una villa storica con tutte le persone a cui vogliamo bene.",
+        name: "Matrimonio",
+        description: "Una festa in una villa storica con tutte le persone a cui vogliamo bene.",
         when: "Sabato 19 giugno · ore 16",
         venue: "Villa Benni, Bologna",
-        dressCode: "Dress code: black tie facoltativo",
+        dressCode: "Dress code: garden formal",
         calendarTitle: "Matrimonio di Rosa & Riccardo 💍",
       },
       sardinia: {
         name: "Avventura Post-Matrimonio",
-        description: "Qualche giorno al mare in Sardegna per chi vuole continuare la festa. Dettagli in arrivo.",
+        description: "Qualche giorno al mare in Sardegna per chi vuole continuare la festa.",
         when: "Lunedì 21 – giovedì 24 giugno",
         venue: "Sardegna",
         dressCode: "",
@@ -247,9 +247,12 @@ const it: Translations = {
       santa: { area: "Via Urbana", description: "Trattoria accogliente a conduzione familiare, amata per la pasta fatta a mano e la cucina bolognese classica." },
       diana: { area: "Via Volturno", description: "Eleganza d'altri tempi dal 1909: tovaglie bianche, il carrello dei bolliti e tortellini in brodo perfetti." },
       pescherie: { area: "Quadrilatero", description: "Le vie dell'antico mercato, piene di salumerie e osterie. Un tagliere di mortadella e un calice all'aperto." },
-      "piccola-baita": { area: "Via Saragozza", description: "Una gastronomia di quartiere amatissima in Via Saragozza, sulla strada per il portico di San Luca. Prendete qualcosa per la passeggiata." },
-      "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktail sotto affreschi rinascimentali in un'antica cappella. Il nostro preferito per l'aperitivo." },
-      "vecchia-stalla": { area: "Via Santo Stefano", description: "Piccola cremeria dai gusti ricchi e cremosi. Perfetta dopo un giro a Santo Stefano." },
+      "piccola-baita": { area: "Via Saragozza", description: "Una gastronomia di quartiere amatissima in Via Saragozza, sulla strada per San Luca. Dite che vi manda Ricky!" },
+      "borgo-delle-erbe": { area: "Via Ugo Bassi", description: "Rifugiatevi dal caldo e fate uno spuntino in questo mercato coperto." },
+      "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Fast food bolognese, con terrazza panoramica al piano di sopra." },
+      "da-me-nella-torre": { area: "Corte de' Galluzzi", description: "Una trattoria nella torre dei Galluzzi." },
+      "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktail sotto affreschi rinascimentali in un'antica cappella." },
+      "vecchia-stalla": { area: "Via Santo Stefano", description: "La preferita di Rosa! Piccola cremeria dai gusti ricchi e cremosi. Perfetta dopo un giro a Santo Stefano." },
       cavour: { area: "Piazza Cavour", description: "Gelato elegante sotto i portici. I gusti crema sono tra i migliori della città." },
       gianni: { area: "Via San Vitale", description: "Un classico bolognese vicino alle Due Torri, famoso per gusti golosi come la Crema Gianni." },
       "piazza-maggiore": { name: "Piazza Maggiore e San Petronio", area: "Centro", description: "Il cuore di Bologna, dominato dall'enorme facciata incompiuta di San Petronio. Entrate a vedere la grande meridiana." },
@@ -471,20 +474,20 @@ const it: Translations = {
     items: [
       {
         q: "Entro quando devo confermare la presenza?",
-        a: ["Comunicheremo presto la scadenza. Potete già rispondere ora, e modificare la risposta più avanti se i programmi cambiano."],
+        a: ["Vi chiediamo di confermare entro il 1° febbraio 2027."],
         link: { label: "RSVP", href: "/rsvp" },
       },
       {
         q: "Qual è il dress code?",
         a: [
           "Festa di Benvenuto (venerdì): cocktail.",
-          "Festa di Nozze (sabato): black tie facoltativo. Parte della serata sarà all'aperto sul prato della villa: meglio tacchi larghi o zeppe.",
+          "Matrimonio (sabato): garden formal.",
         ],
-        link: { label: "Idee per l'outfit nella pagina Eventi", href: "/events" },
+        link: { label: "Toccate le carte degli eventi per idee sull'outfit", href: "/#events" },
       },
       {
         q: "Posso portare i bambini o un accompagnatore?",
-        a: ["Vi daremo presto i dettagli. Nel frattempo, chiedeteci pure direttamente."],
+        a: ["Portate pure i vostri bambini! Organizzeremo qualcosa per intrattenerli. Bambini e accompagnatori vanno inclusi nel vostro RSVP."],
       },
       {
         q: "Come arrivo a Bologna?",
@@ -495,7 +498,7 @@ const it: Translations = {
       },
       {
         q: "Ci sarà un trasporto per il matrimonio?",
-        a: ["Stiamo organizzando delle navette tra il centro e Villa Benni. Punti di partenza e orari in arrivo."],
+        a: ["Stiamo organizzando delle navette tra il centro e Villa Benni. Vi faremo sapere punto di ritrovo e orario!"],
       },
       {
         q: "Come ci si muove a Bologna?",
@@ -507,24 +510,24 @@ const it: Translations = {
       },
       {
         q: "Quali sono i dettagli per la Sardegna?",
-        a: ["Da lunedì 21 a giovedì 24 giugno passeremo qualche giorno al mare in Sardegna con chi vorrà unirsi. Luogo e hotel in arrivo."],
+        a: ["Da lunedì 21 a giovedì 24 giugno passeremo qualche giorno al mare in Sardegna con chi vorrà unirsi. Luogo e hotel in arrivo. Aiutateci a organizzarci inviando il vostro RSVP il prima possibile."],
       },
       {
         q: "A che ora dobbiamo arrivare alla cerimonia?",
-        a: ["La festa inizia alle 16. Vi chiediamo di arrivare 15–30 minuti prima. Se prendete la navetta, vi comunicheremo gli orari di partenza per arrivare con calma."],
+        a: ["La festa inizia alle 17. Vi chiediamo di arrivare 15–30 minuti prima. Se prendete la navetta, vi comunicheremo gli orari di partenza per arrivare con calma."],
       },
       {
         q: "Ci saranno opzioni vegetariane o per altre esigenze alimentari?",
-        a: ["Sì. Indicate eventuali esigenze alimentari o allergie nel vostro RSVP e ci penseremo noi."],
+        a: ["Certo! Indicate le vostre esigenze alimentari nel vostro RSVP."],
       },
       {
         q: "Che tempo farà?",
-        a: ["A giugno Bologna è calda e di solito soleggiata, con pomeriggi spesso intorno ai 28–32°C e serate piacevoli. Meglio tessuti traspiranti, occhiali da sole e uno strato leggero per la sera."],
+        a: ["A giugno Bologna è calda e di solito soleggiata 🤞, con pomeriggi spesso intorno ai 28–32°C e serate piacevoli. Meglio tessuti traspiranti, occhiali da sole e uno strato leggero per la sera."],
       },
       {
         q: "Posso arrivare in auto al luogo del matrimonio?",
         a: [
-          "Villa Benni è in Via Saragozza 210, appena fuori dal centro storico, ai piedi dei colli. Vi confermeremo presto i dettagli sul parcheggio.",
+          "Sì, si può. Villa Benni è in Via Saragozza 210, appena fuori dal centro storico, ai piedi dei colli. Vi confermeremo presto i dettagli sul parcheggio.",
           "Se noleggiate un'auto, attenzione: il centro storico di Bologna è una zona a traffico limitato (ZTL) controllata da telecamere, e le auto a noleggio che vi entrano vengono multate. Chiedete al vostro hotel se può registrare la targa.",
         ],
       },

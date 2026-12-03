@@ -1,14 +1,18 @@
+// 03Dec2026 - Used Claude Code to hide the handwritten caption on the polaroids for now (SHOW_CAPTION)
 // 01Dec2026 - Used Claude Code to add the realistic polaroid (square photo, thick border, paper grain, tape, handwritten caption) for the story map
 "use client";
 
 import { parisienne } from "@/lib/fonts";
 import type { StoryMoment } from "@/lib/ourStoryTimeline";
 
+/** Handwritten caption on the border of each print */
+const SHOW_CAPTION = false;
+
 /** Fine paper fibre, printed very faintly over the white of the print. */
 const PAPER = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")`;
 
 /** An instant print: square picture, thick bottom border for the handwriting, paper texture, a piece of tape. Width comes from className. */
-export function Polaroid({ moment, locale, className = "" }: { moment: StoryMoment; locale: "en" | "it"; className?: string }) {
+export function Polaroid({ moment, locale, className = "" }: { moment: Pick<StoryMoment, "photo" | "focus" | "caption">; locale: "en" | "it"; className?: string }) {
   const caption = moment.caption[locale];
   return (
     <div
@@ -49,10 +53,14 @@ export function Polaroid({ moment, locale, className = "" }: { moment: StoryMome
           }}
         />
       </div>
-      {/* Written on the border with a marker */}
-      <p className={`${parisienne.className} -rotate-1 pt-[6%] text-center text-[13px] leading-tight text-[#2f3a46]/90 sm:text-[17px] lg:text-[24px]`}>
-        {caption}
-      </p>
+      {/* Written on the border with a marker (switched off for now: set SHOW_CAPTION to true to bring the handwriting back) */}
+      {SHOW_CAPTION ? (
+        <p className={`${parisienne.className} -rotate-1 pt-[6%] text-center text-[13px] leading-tight text-[#2f3a46]/90 sm:text-[17px] lg:text-[24px]`}>
+          {caption}
+        </p>
+      ) : (
+        <div className="pt-[14%]" />
+      )}
       <div className="pb-[8%]" />
     </div>
   );

@@ -154,14 +154,14 @@ const en = {
       welcome: {
         title: "Cocktail attire",
         her: "A cocktail or midi dress, a chic jumpsuit, or dressy separates.",
-        him: "A suit, or a blazer with tailored trousers. Tie optional.",
-        tip: "It's June in Bologna: breathable fabrics like linen and silk will keep you comfortable.",
+        him: "A suit, or a blazer with tailored trousers. Breathable fabrics like linen recommended. Tie optional.",
+        tip: "",
       },
       ceremony: {
-        title: "Black tie optional",
-        her: "A floor-length gown, or an elegant midi or cocktail dress in a rich fabric.",
-        him: "A tuxedo, or a dark, well-tailored suit with a tie.",
-        tip: "Part of the evening is outdoors on the villa lawn: block heels or wedges are your friend, and bring a light layer for later.",
+        title: "Garden formal",
+        her: "A floor-length gown, or an elegant midi or cocktail dress. Block heels or wedges are your friend on the lawn, and bring a light layer for later.",
+        him: "A suit, or a blazer with tailored trousers. Breathable fabrics like linen recommended. Tie optional.",
+        tip: "",
       },
     } as Record<string, { title: string; her: string; him: string; tip: string }>,
     list: {
@@ -178,7 +178,7 @@ const en = {
         description: "A relaxed garden party in a historic villa with all our favorite people.",
         when: "Saturday, June 19 · 4 PM",
         venue: "Villa Benni, Bologna",
-        dressCode: "Dress code: black tie optional",
+        dressCode: "Dress code: garden formal",
         calendarTitle: "Rosa & Riccardo's Wedding 💍",
       },
       sardinia: {
@@ -247,9 +247,12 @@ const en = {
       santa: { area: "Via Urbana", description: "A warm, family-run trattoria loved for its handmade pasta and classic Bolognese cooking." },
       diana: { area: "Via Volturno", description: "Old-school elegance since 1909: white tablecloths, the bollito cart and perfect tortellini in brodo." },
       pescherie: { area: "Quadrilatero", description: "The old market lanes, packed with salumerie and wine bars. Grab a board of mortadella and a glass outside." },
-      "piccola-baita": { area: "Via Saragozza", description: "A much-loved neighborhood deli on Via Saragozza, on the way to the San Luca portico. Grab something for the walk." },
-      "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktails under Renaissance frescoes in a former chapel. Our pick for aperitivo." },
-      "vecchia-stalla": { area: "Via Santo Stefano", description: "Small cremeria with rich, creamy flavors. Perfect after a walk around Santo Stefano." },
+      "piccola-baita": { area: "Via Saragozza", description: "A much-loved neighborhood deli on Via Saragozza, on the way to San Luca. Tell them Ricky sent you!" },
+      "borgo-delle-erbe": { area: "Via Ugo Bassi", description: "Get away from the heat and grab a bite in this indoor market." },
+      "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Bologna fast-food, terrace with a view upstairs." },
+      "da-me-nella-torre": { area: "Corte de' Galluzzi", description: "A trattoria in the Galluzzi tower." },
+      "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktails under Renaissance frescoes in a former chapel." },
+      "vecchia-stalla": { area: "Via Santo Stefano", description: "Rosa's favorite! Small cremeria with rich, creamy flavors. Perfect after a walk around Santo Stefano." },
       cavour: { area: "Piazza Cavour", description: "Elegant gelato under the porticoes. Their cream flavors are some of the best in town." },
       gianni: { area: "Via San Vitale", description: "A Bologna classic by the Two Towers, known for indulgent flavors like Crema Gianni." },
       "piazza-maggiore": { area: "City center", description: "The heart of Bologna, framed by the vast, unfinished facade of San Petronio. Step inside to see the giant meridian line." },
@@ -471,20 +474,20 @@ const en = {
     items: [
       {
         q: "When do I need to RSVP by?",
-        a: ["We'll share the RSVP deadline soon. You can already RSVP now, and change your answers later if plans move."],
+        a: ["Please RSVP by February 1st, 2027."],
         link: { label: "RSVP", href: "/rsvp" },
       },
       {
         q: "What is the dress code?",
         a: [
           "Welcome Party (Friday): cocktail attire.",
-          "Wedding Celebration (Saturday): black tie optional. Part of the evening is outdoors on the villa lawn, so block heels or wedges are your friend.",
+          "Wedding Celebration (Saturday): garden formal.",
         ],
-        link: { label: "Outfit ideas on the Events page", href: "/events" },
+        link: { label: "Tap the event cards for outfit ideas", href: "/#events" },
       },
       {
         q: "Can I bring my kids or a plus-one?",
-        a: ["We'll confirm the details soon. In the meantime, feel free to ask us directly."],
+        a: ["Bring your kids! We'll plan some entertainment for them. Your kids and plus-ones should be included in your RSVP."],
       },
       {
         q: "How do I get to Bologna?",
@@ -495,7 +498,7 @@ const en = {
       },
       {
         q: "Will transportation be provided to the wedding?",
-        a: ["We're planning shuttles between the city center and Villa Benni. Pickup points and times are coming soon."],
+        a: ["We're planning shuttles between the city center and Villa Benni. We'll let you know the pickup point and time!"],
       },
       {
         q: "How do we get around Bologna?",
@@ -507,24 +510,24 @@ const en = {
       },
       {
         q: "What are the details for Sardinia?",
-        a: ["From Monday, June 21 to Thursday, June 24, we'll spend a few days by the sea in Sardinia with anyone who wants to join. The place and hotel details are coming soon."],
+        a: ["From Monday, June 21 to Thursday, June 24, we'll spend a few days by the sea in Sardinia with anyone who wants to join. The place and hotel details are coming soon. Please help us plan by submitting your RSVP as soon as you can."],
       },
       {
         q: "What time should we arrive at the ceremony?",
-        a: ["The celebration starts at 4 PM. Please plan to arrive 15–30 minutes early. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
+        a: ["The celebration starts at 5 PM. Please plan to arrive 15–30 minutes early. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
       },
       {
         q: "Will there be vegetarian or other dietary options?",
-        a: ["Yes. Let us know about any dietary needs or allergies in your RSVP and we'll make sure you're looked after."],
+        a: ["Of course! Please share your dietary needs in your RSVP."],
       },
       {
         q: "What will the weather be like?",
-        a: ["Bologna in June is warm and usually sunny, with afternoons often around 28–32°C (82–90°F) and pleasant evenings. Breathable fabrics, sunglasses and a light layer for later are a good idea."],
+        a: ["Bologna in June is warm and usually sunny 🤞, with afternoons often around 28–32°C (82–90°F) and pleasant evenings. Breathable fabrics, sunglasses and a light layer for later are a good idea."],
       },
       {
         q: "Can I drive to the wedding venue?",
         a: [
-          "Villa Benni is at Via Saragozza 210, just outside the historic center at the foot of the hills. We'll confirm parking details soon.",
+          "Yes, you can. Villa Benni is at Via Saragozza 210, just outside the historic center at the foot of the hills. We'll confirm parking details soon.",
           "If you rent a car, note that Bologna's historic center is a limited traffic zone (ZTL) watched by cameras, and rental cars that enter it get fined. Check whether your hotel can register your plate.",
         ],
       },

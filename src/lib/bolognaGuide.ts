@@ -1,5 +1,6 @@
 // 28Nov2026 - Used Claude Code to add Bologna guide places with Google place IDs for the map
 // 29Nov2026 - Used Claude Code to add the "Bologna in One Day" walking itinerary
+// 03Dec2026 - Used Claude Code to add a photo (Wikimedia Commons) for each sightseeing pop-up
 
 export type GuideCategory = "restaurants" | "gelato" | "sights";
 
@@ -45,6 +46,9 @@ export const GUIDE_PLACES: GuidePlace[] = [
   { id: "diana", category: "restaurants", name: "Ristorante Diana", placeId: "ChIJGcm7NZbUf0cROMiHUj4FLdg", lat: 44.4977511, lng: 11.3432085 },
   { id: "pescherie", category: "restaurants", name: "Pescherie Vecchie", placeId: "ChIJ3YvtN77Uf0cRh99VkHQOEoU", lat: 44.493648, lng: 11.3445294 },
   { id: "piccola-baita", category: "restaurants", name: "La Piccola Baita", placeId: "ChIJwxP98PLUf0cR7WxOUkwk2Hg", lat: 44.4905548, lng: 11.3280432 },
+  { id: "borgo-delle-erbe", category: "restaurants", name: "Borgo delle Erbe", placeId: "ChIJGdnGYdfVf0cRDb7zJSo6lBA", lat: 44.4958391, lng: 11.3380691 },
+  { id: "bottega-portici", category: "restaurants", name: "Bottega Portici", placeId: "ChIJzzy9iL7Uf0cR2wW-kMkMRuQ", lat: 44.4946536, lng: 11.34673 },
+  { id: "da-me-nella-torre", category: "restaurants", name: "Trattoria da Me nella Torre", placeId: "ChIJuSPGQubVf0cRjJ4Dfb7dks0", lat: 44.491904, lng: 11.3421744 },
   { id: "le-stanze", category: "restaurants", name: "Le Stanze", placeId: "ChIJp55DHb3Uf0cRfYR0GW_xgS4", lat: 44.4980542, lng: 11.3477994 },
   // Gelato
   { id: "vecchia-stalla", category: "gelato", name: "Cremeria La Vecchia Stalla", placeId: "ChIJuz-K3r7Uf0cRVZ_i2IdD8bU", lat: 44.4930181, lng: 11.3474453 },
@@ -73,11 +77,13 @@ export const ITINERARY_STOP_IDS = [
   "vecchia-stalla",
   "portici",
   "san-luca",
+  "le-stanze",
+  "diana",
 ] as const;
 
 export type ItinerarySectionKey = "morning" | "lunch" | "afternoon" | "aperitivo" | "dinner";
 
-/** The day split into sections for display. Aperitivo and dinner aren't in the walking link (taxi, bus or trenino down from San Luca). */
+/** The day split into sections for display. Aperitivo and dinner are the last two numbered stops (taxi, bus or trenino down from San Luca). */
 export const ITINERARY_SECTIONS: { key: ItinerarySectionKey; stopIds: string[] }[] = [
   { key: "morning", stopIds: ["piazza-maggiore", "nettuno", "archiginnasio"] },
   { key: "lunch", stopIds: ["pescherie"] },
@@ -95,8 +101,8 @@ export function itineraryStops(): GuidePlace[] {
 }
 
 /**
- * One Google Maps link with every stop, in walking mode. Google allows up to 9 stops
- * per link (origin, destination and 7 waypoints).
+ * One Google Maps link with every stop, in walking mode (origin, destination and up to 9
+ * waypoints on desktop).
  */
 export function itineraryGoogleMapsUrl(): string {
   const stops = itineraryStops();
@@ -127,3 +133,16 @@ export const FOOD_PHOTOS: { src: string; credit?: string; href?: string }[] = [
   { src: "/bologna/foods/parmigiano-reggiano.jpg" },
   { src: "/bologna/foods/crescentine-tigelle.jpg", credit: "Nerodiseppia · CC BY-SA 3.0", href: "https://commons.wikimedia.org/wiki/File:Tigelle_of_Modena.JPG" },
 ];
+
+/** Photos for the sightseeing pop-ups, by place id (Wikimedia Commons; credit shown under the photo). */
+export const SIGHT_PHOTOS: Record<string, { src: string; credit?: string; href?: string }> = {
+  "piazza-maggiore": { src: "/bologna/sights/piazza-maggiore.jpg", credit: "Vanni Lazzari · CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:San_Petronio_-_Piazza_Maggiore_-_Bologna.jpg" },
+  nettuno: { src: "/bologna/sights/nettuno.jpg", credit: "BelPatty86 · CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Fontana_del_Nettuno_Bologna_(Bo).jpg" },
+  salaborsa: { src: "/bologna/sights/salaborsa.jpg", credit: "Marcamps · CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Bologna_-_Biblioteca_Salaborsa_-_2026-04-12_15-43-24_001.jpg" },
+  archiginnasio: { src: "/bologna/sights/archiginnasio.jpg", credit: "Anita.malina · CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Archiginnasio_di_Bologna.jpg" },
+  "due-torri": { src: "/bologna/sights/due-torri.jpg", credit: "Vanni Lazzari · CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Due_Torri_di_Bologna_Asinelli_e_Garisenda.jpg" },
+  "santo-stefano": { src: "/bologna/sights/santo-stefano.jpg", credit: "Twice25 & Rinina25 · CC BY 2.5", href: "https://commons.wikimedia.org/wiki/File:Bologna-Chiesa_di_Santo_Stefano-DSCF7185.JPG" },
+  "giardini-margherita": { src: "/bologna/sights/giardini-margherita.jpg", credit: "EvelinaRibarova · CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Italia,_Bologna_(BO)_Giardini_Margherita_(7).jpg" },
+  "san-luca": { src: "/bologna/sights/san-luca.jpg", credit: "Syrio · CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Bologna,_santuario_della_Madonna_di_San_Luca_01.jpg" },
+  portici: { src: "/bologna/portici.jpg" },
+};

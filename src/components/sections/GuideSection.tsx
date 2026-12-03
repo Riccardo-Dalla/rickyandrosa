@@ -1,9 +1,12 @@
+// 03Dec2026 - Used Claude Code to send restaurants and gelato straight to Google Maps (no pop-up); summary only under restaurants and Vecchia Stalla
 // 29Nov2026 - Used Claude Code to link one-day stops straight to Google Maps with merged notes
 // 29Nov2026 - Used Claude Code to move Bologna in One Day below the map as Morning/Lunch/Afternoon/Dinner with notes shown
 // 29Nov2026 - Used Claude Code to make the Bologna guide a single screen: title top left, combined filterable list, one-day card, full-height map
 // 28Nov2026 - Used Claude Code to rebuild the Bologna guide: design-system styling, map beside the title, three category columns, foods to try
 // 30Nov2026 - Used Claude Code to make the guide a home section; Bologna in One Day moves to its own page
 // 01Dec2026 - Used Claude Code to put the list left and the map right on phones too, as on desktop, with the filters on one line across the top of the card
+// 03Dec2026 - Used Claude Code to show a short summary under each restaurant in the list
+// 03Dec2026 - Used Claude Code to show a photo in each sightseeing pop-up
 // 02Dec2026 - Used Claude Code to drop the area line under each entry in the guide list
 // 01Dec2026 - Used Claude Code to shrink the Bologna in One Day card to a small pill with the link as subtext
 // 01Dec2026 - Used Claude Code to put the list back under the map on phones
@@ -23,6 +26,7 @@ import {
   FOOD_PHOTOS,
   GUIDE_CATEGORIES,
   GUIDE_PLACES,
+  SIGHT_PHOTOS,
   googleMapsUrl,
   type GuideCategory,
 } from "@/lib/bolognaGuide";
@@ -73,19 +77,29 @@ export function GuideSection() {
   const listed = filter === "foods" ? GUIDE_PLACES : GUIDE_PLACES.filter((p) => p.category === filter);
   const visibleIds = listed.map((p) => p.id);
 
+  // Restaurants and gelato go straight to Google Maps; sights open their pop-up.
+  const openDetails = useCallback((id: string) => {
+    const place = GUIDE_PLACES.find((p) => p.id === id);
+    if (place && place.category !== "sights") {
+      window.open(googleMapsUrl(place), "_blank", "noopener,noreferrer");
+    } else {
+      setPopup({ kind: "place", id });
+    }
+  }, []);
+
   // Row tapped: highlight, pan the map to it, open the details.
   const openPlace = useCallback((id: string) => {
     setSelectedId(id);
     setFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }));
-    setPopup({ kind: "place", id });
-  }, []);
+    openDetails(id);
+  }, [openDetails]);
 
   // Pin tapped: highlight its row and open the details.
   const selectFromMap = useCallback((id: string) => {
     setSelectedId(id);
     setHoverId(null);
-    setPopup({ kind: "place", id });
-  }, []);
+    openDetails(id);
+  }, [openDetails]);
 
   const popupPlace =
     popup?.kind === "place"
@@ -207,6 +221,11 @@ export function GuideSection() {
                         <span className="block font-sans text-[13px] font-medium leading-snug text-rr-green lg:truncate">
                           {placeName(place.id, place.name)}
                         </span>
+                        {place.category === "restaurants" && (
+                          <span className="mt-0.5 line-clamp-2 block font-serif text-[12px] leading-snug text-warm-gray">
+                            {g.places[place.id]?.description}
+                          </span>
+                        )}
                       </span>
                     </button>
                   </li>
@@ -257,6 +276,23 @@ export function GuideSection() {
                 </h3>
               </div>
             </div>
+            {SIGHT_PHOTOS[popupPlace.id] && (
+              <figure className="mt-4">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small local photo */}
+                <img
+                  src={SIGHT_PHOTOS[popupPlace.id].src}
+                  alt={placeName(popupPlace.id, popupPlace.name)}
+                  className="aspect-[3/2] w-full rounded-xl object-cover"
+                />
+                {SIGHT_PHOTOS[popupPlace.id].credit && (
+                  <figcaption className="mt-1.5 text-right font-sans text-[9px] text-warm-gray">
+                    <a href={SIGHT_PHOTOS[popupPlace.id].href} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                      {SIGHT_PHOTOS[popupPlace.id].credit} · Wikimedia Commons
+                    </a>
+                  </figcaption>
+                )}
+              </figure>
+            )}
             <p className="mt-4 font-serif text-[15px] leading-relaxed text-charcoal/85">
               {g.places[popupPlace.id]?.description}
             </p>

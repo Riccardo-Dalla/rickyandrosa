@@ -1,3 +1,4 @@
+// 03Dec2026 - Used Claude Code to number Le Stanze and Diana as the last stops on the one-day map
 // 30Nov2026 - Used Claude Code to add the Bologna in One Day map: numbered stops and the stored walking route (OpenStreetMap)
 "use client";
 

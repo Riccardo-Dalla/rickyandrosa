@@ -1,3 +1,4 @@
+// 03Dec2026 - Used Claude Code to let a story moment zoom out to a whole region with its polaroids in the middle of the screen
 // 01Dec2026 - Used Claude Code to draw the Our Story globe on a plain canvas (country outlines from a bundled file): no WebGL, no map tiles, no network
 // 01Dec2026 - Used Claude Code to build the Our Story globe: scrolling flies a turning globe from place to place and drops each photo in as a polaroid
 "use client";
@@ -31,6 +32,8 @@ function buildStops(): View[] {
   const seen: Record<string, number> = {};
   return TIMELINE.map((m) => {
     const place = PLACES[m.place];
+    // A zoomed-out region view doesn't count as a visit, so the next close-up of the place gets the same angle it always did
+    if (m.fit) return { lng: m.fit.lng, lat: m.fit.lat, zoom: 4, bearing: 0 }; // zoom is set to fit the screen when it's measured
     const n = (seen[m.place] = (seen[m.place] ?? -1) + 1);
     return { lng: place.lng, lat: place.lat, zoom: place.zoom + (n ? ZOOM_NUDGE[n % 6] : 0), bearing: n ? BEARINGS[n % 6] : 0 };
   });
@@ -91,6 +94,9 @@ function greatCircle(a: View, b: View, steps: number): [number, number][] {
 
 /* ─── The page ─── */
 
+const pairWidth = "w-[min(38vw,165px)] sm:w-[min(29vw,210px)] lg:w-[min(17vw,270px)]";
+const trioWidth = "w-[min(29vw,125px)] sm:w-[min(22vw,170px)] lg:w-[min(13vw,215px)]";
+
 function Card({ i, p, exit, moment, locale }: { i: number; p: MotionValue<number>; exit: MotionValue<number>; moment: StoryMoment; locale: "en" | "it" }) {
   // The words arrive with the camera; the polaroid lands a beat after the camera has settled.
   const textBase = useTransform(p, [i - 0.4, i - 0.12, i + 0.3, i + 0.55], [0, 1, 1, 0]);
@@ -112,21 +118,38 @@ function Card({ i, p, exit, moment, locale }: { i: number; p: MotionValue<number
       </motion.div>
       {/* Polaroid: sits on the place itself, just above its pin (the globe writes the pin's screen position into --x-/--y- variables) */}
       <div
-        className="absolute left-0 top-0 will-change-transform"
-        style={{ transform: `translate(calc(var(--x-${moment.place}, -999px) - 50%), calc(var(--y-${moment.place}, -999px) - 100% - 22px))` }}
+        className={moment.fit ? `absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 ${(moment.also?.length ?? 0) > 3 ? "lg:left-[31%] lg:top-[38%]" : "lg:left-[62%] lg:top-[42%]"}` : "absolute left-0 top-0 will-change-transform"}
+        style={moment.fit ? undefined : { transform: `translate(calc(var(--x-${moment.place}, -999px) - 50%), calc(var(--y-${moment.place}, -999px) - 100% - 22px))` }}
       >
-        <motion.div className="w-[min(40vw,170px)] sm:w-[min(32vw,230px)] lg:w-[min(22vw,330px)]" style={{ y: drop, rotate: tilt, opacity: photoOpacity }}>
-          <Polaroid moment={moment} locale={locale} className="w-full" />
+        <motion.div
+          className={(moment.also?.length ?? 0) > 3 ? "grid w-[92vw] grid-cols-4 items-end gap-[2.5vw] lg:w-[46vw] lg:gap-[1.2vw]" : "flex items-end justify-center gap-[2vw] lg:gap-4"}
+          style={{ y: drop, rotate: tilt, opacity: photoOpacity }}
+        >
+          {/* Extra prints on the same place sit side by side with the main one, narrower so they all stay on screen */}
+          {(() => {
+            const extras = (moment.also ?? []).map((extra, k) => ({ m: extra as Pick<StoryMoment, "photo" | "focus" | "caption">, k }));
+            // A big set starts with the moment's own photo; a pair or trio ends with it, in front
+            return extras.length > 3 ? [{ m: moment, k: -1 }, ...extras] : [...extras, { m: moment, k: -1 }];
+          })().map(({ m, k }) => {
+            const many = (moment.also?.length ?? 0) > 3;
+            const size = many ? "w-full" : moment.also?.length ? (moment.also.length > 1 ? trioWidth : pairWidth) : "w-[min(40vw,170px)] sm:w-[min(32vw,230px)] lg:w-[min(22vw,330px)]";
+            const tiltClass = !moment.also?.length ? "" : k === -1 ? "rotate-2" : k % 2 ? "rotate-1" : "-rotate-3";
+            return (
+              <div key={m.photo} className={`${tiltClass} ${size}`}>
+                <Polaroid moment={m} locale={locale} className="w-full" />
+              </div>
+            );
+          })}
         </motion.div>
       </div>
     </div>
   );
 }
 
-type Country = { shape: GeoPermissibleObjects; lng: number; lat: number; radius: number };
+type Country = { name: string; shape: GeoPermissibleObjects; lng: number; lat: number; radius: number };
 /** One shape per country with its centre and angular size, so the globe only draws the ones in view. */
 function toCountries(topo: Topology): Country[] {
-  const fc = feature(topo, topo.objects.countries as GeometryCollection) as unknown as { features: { geometry: { type: string; coordinates: unknown } }[] };
+  const fc = feature(topo, topo.objects.countries as GeometryCollection) as unknown as { features: { properties?: { name?: string }; geometry: { type: string; coordinates: unknown } }[] };
   return fc.features
     .filter((f) => f.geometry)
     .map((f) => {
@@ -141,7 +164,7 @@ function toCountries(topo: Topology): Country[] {
         }
       };
       walk(f.geometry.coordinates);
-      return { shape, lng, lat, radius };
+      return { name: f.properties?.name ?? "", shape, lng, lat, radius };
     });
 }
 const SPHERE: GeoPermissibleObjects = { type: "Sphere" };
@@ -204,6 +227,14 @@ export function StoryGlobe() {
       W = canvas.clientWidth;
       H = canvas.clientHeight;
       introBottom = introEl.current ? introEl.current.offsetTop + introEl.current.offsetHeight : 300;
+      // Moments that show a whole region: zoom so its width fills about 80% of the screen
+      TIMELINE.forEach((m, k) => {
+        if (!m.fit || !W || !H) return;
+        const wideNow = W >= 1024;
+        const base = (Math.min(wideNow ? W * 0.3 : W, wideNow ? H - 100 : H * 0.6 - 70) / 2) * 0.92;
+        const target = (0.8 * W) / (2 * Math.sin((m.fit.spanDeg * rad) / 2));
+        stops[k].zoom = clamp(1 + Math.log2(target / base) / 0.4, 2, 9);
+      });
     };
     measure();
 
@@ -309,6 +340,18 @@ export function StoryGlobe() {
       }
       ctx.fill();
       ctx.stroke();
+
+      // Countries a moment lights up (Italy and Finland for the summer trips)
+      const hl = current >= 0 ? TIMELINE[current]?.highlight : undefined;
+      if (hl?.length) {
+        ctx.fillStyle = "#DDBE8F";
+        ctx.strokeStyle = "rgba(120,90,50,0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const c of countries) if (hl.includes(c.name)) path(c.shape);
+        ctx.fill();
+        ctx.stroke();
+      }
 
       // The line between cities only shows while the camera is travelling: it draws from the last place towards the next, then fades on arrival
       if (leg && distanceKm(leg.from, leg.to) > 25) {

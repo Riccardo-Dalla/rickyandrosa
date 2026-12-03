@@ -216,9 +216,11 @@ export function EventsSection() {
                       <dd className="mt-0.5 font-serif text-[15px] leading-snug text-charcoal/85">{ideas?.him}</dd>
                     </div>
                   </dl>
-                  <p className="mt-3 rounded-xl bg-rr-green/5 px-3.5 py-2.5 font-serif text-[13px] italic leading-snug text-charcoal/75 sm:mt-4 sm:text-sm">
-                    {ideas?.tip}
-                  </p>
+                  {ideas?.tip && (
+                    <p className="mt-3 rounded-xl bg-rr-green/5 px-3.5 py-2.5 font-serif text-[13px] italic leading-snug text-charcoal/75 sm:mt-4 sm:text-sm">
+                      {ideas.tip}
+                    </p>
+                  )}
                   {event.inspoPhotos && event.inspoPhotos.length > 0 && (
                     <div className={`mt-5 grid gap-2 ${event.inspoPhotos.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
                       {event.inspoPhotos.map((photo) => (

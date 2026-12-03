@@ -1,3 +1,4 @@
+// 03Dec2026 - Used Claude Code to fold the first-date moment into the first slide's text and show its polaroid beside the LA one
 // 01Dec2026 - Used Claude Code to add the Our Story timeline: one list that feeds both the story page and the home film strip
 // English text is copied word for word from the notes (WhatsApp screenshots) and the relationship timeline deck; Italian is a translation of it.
 export type Localised = { en: string; it: string };
@@ -15,6 +16,12 @@ export type StoryMoment = {
   date: Localised;
   caption: Localised;
   text: Localised;
+  /** Pull the camera back to show a whole region (centre and width in degrees of arc) and put the polaroids in the middle of the screen instead of on the pin. */
+  fit?: { lng: number; lat: number; spanDeg: number };
+  /** Countries to light up on the map (names as in the world atlas). */
+  highlight?: string[];
+  /** More polaroids on the same place, shown beside this one (photo, size, focus and caption as above). */
+  also?: Pick<StoryMoment, "photo" | "width" | "height" | "focus" | "caption">[];
 };
 
 /** Places on the story globe. label is the name shown on the map;  zoom is how close the camera comes (about 5 = a region, 10 = a city, 14 = a park). */
@@ -36,69 +43,74 @@ export type PlaceId = keyof typeof PLACES;
 export const TIMELINE: StoryMoment[] = [
   {
     photo: "/story/01-san-francisco.jpg", width: 1100, height: 834, place: "san-francisco", focus: "70% 40%",
-    date: { en: "Sept 2021", it: "Set 2021" },
-    caption: { en: "San Francisco, September 2021", it: "San Francisco, settembre 2021" },
+    date: { en: "Fall 2021", it: "Autunno 2021" },
+    caption: { en: "Fall 2021", it: "Autunno 2021" },
     text: {
-      en: "We met in San Francisco during Riccardo’s internship",
-      it: "Ci siamo conosciuti a San Francisco durante lo stage di Riccardo",
-    },
-  },
-  {
-    photo: "/story/02-first-date.jpg", width: 1400, height: 1050, place: "san-francisco", focus: "50% 35%",
-    date: { en: "September 2021", it: "Settembre 2021" },
-    caption: { en: "September 2021", it: "Settembre 2021" },
-    text: {
-      en: "We randomly match on Tinder. Ricky’s profile famously says “not looking for anything serious”. Rosa cancels the first date at the last minute. Eventually our first date is a 60-person house party. The rest is history 😂",
-      it: "Facciamo match per caso su Tinder. Il profilo di Ricky dice, com’è noto, “non cerco niente di serio”. Rosa annulla il primo appuntamento all’ultimo minuto. Alla fine il nostro primo appuntamento è una festa in casa con 60 persone. Il resto è storia 😂",
+      en: "We met in San Francisco during Ricky’s internship. We randomly match on Tinder. Ricky’s profile famously says “not looking for anything serious”. Rosa cancels the first date at the last minute. Eventually our first date is a 60-person house party. The rest is history 😂",
+      it: "Ci siamo conosciuti a San Francisco durante lo stage di Ricky. Facciamo match per caso su Tinder. Il profilo di Ricky dice, com’è noto, “non cerco niente di serio”. Rosa annulla il primo appuntamento all’ultimo minuto. Alla fine il nostro primo appuntamento è una festa in casa con 60 persone. Il resto è storia 😂",
     },
   },
   {
     photo: "/story/03-los-angeles.jpg", width: 1050, height: 1400, place: "los-angeles", focus: "50% 35%",
+    also: [{ photo: "/story/02-first-date.jpg", width: 1400, height: 1050, focus: "50% 35%", caption: { en: "October 2021", it: "Ottobre 2021" } }],
     date: { en: "October 2021", it: "Ottobre 2021" },
-    caption: { en: "LA, October 2021", it: "LA, ottobre 2021" },
+    caption: { en: "October 2021", it: "Ottobre 2021" },
     text: {
       en: "Our first trip: 2 weeks after meeting, we went on our first trip to LA to visit Becca!😍 we accidentally order 4 giant beers when trying to take advantage of a happy hour",
       it: "Il nostro primo viaggio: 2 settimane dopo esserci conosciuti, siamo andati a LA a trovare Becca!😍 ordiniamo per sbaglio 4 birre giganti cercando di approfittare dell’happy hour",
     },
   },
   {
-    photo: "/story/sept-july.jpg", width: 1400, height: 1050, place: "san-diego", focus: "50% 45%",
-    date: { en: "Sept-July", it: "Set-Lug" },
-    caption: { en: "Sept-July", it: "Set-Lug" },
+    photo: "/story/2022-c-coast.jpg", width: 1400, height: 1052, place: "boston", focus: "55% 40%",
+    fit: { lng: -96, lat: 38, spanDeg: 56 },
+    also: [
+      { photo: "/story/2022-a-times-square.jpg", width: 1400, height: 1052, focus: "35% 70%", caption: { en: "Beginning of 2022", it: "Inizio 2022" } },
+      { photo: "/story/2022-b-beacon-hill.jpg", width: 1400, height: 1052, focus: "50% 40%", caption: { en: "Beginning of 2022", it: "Inizio 2022" } },
+    ],
+    date: { en: "Beginning of 2022", it: "Inizio 2022" },
+    caption: { en: "Beginning of 2022", it: "Inizio 2022" },
     text: {
-      en: "Lots of trips coast to coast to see each other. Our first longer trip to Texas, LA and San Diego to visit friends",
-      it: "Tantissimi viaggi da costa a costa per vederci. Il nostro primo viaggio più lungo in Texas, a LA e a San Diego a trovare amici",
+      en: "Ricky moves back to Boston. Lots of trips coast to coast to see each other",
+      it: "Ricky torna a Boston. Tantissimi viaggi da costa a costa per vederci",
     },
   },
   {
-    photo: "/story/05-austin.jpg", width: 1100, height: 811, place: "austin", focus: "50% 50%",
+    photo: "/story/2022-e-cali.jpg", width: 1400, height: 1050, place: "austin", focus: "50% 40%",
+    fit: { lng: -100, lat: 36, spanDeg: 56 },
+    also: [
+      { photo: "/story/05-austin.jpg", width: 1100, height: 811, focus: "50% 50%", caption: { en: "May 2022", it: "Mag 2022" } },
+      { photo: "/story/2022-d-kayak.jpg", width: 1400, height: 1052, focus: "60% 40%", caption: { en: "May 2022", it: "Mag 2022" } },
+    ],
     date: { en: "May 2022", it: "Mag 2022" },
     caption: { en: "May 2022", it: "Mag 2022" },
     text: {
-      en: "We go on a vacation to Austin, LA and San Diego to celebrate our birthdays",
-      it: "Andiamo in vacanza ad Austin, LA e San Diego per festeggiare i nostri compleanni",
-    },
-  },
-  {
-    photo: "/story/04-graduation.jpg", width: 1100, height: 735, place: "boston", focus: "32% 40%",
-    date: { en: "Jun 2022", it: "Giu 2022" },
-    caption: { en: "Jun 2022", it: "Giu 2022" },
-    text: {
-      en: "Rosa in Boston for Riccardo’s graduation",
-      it: "Rosa a Boston per la laurea di Riccardo",
+      en: "We go on our first joint birthday trip to Texas and Cali",
+      it: "Facciamo il nostro primo viaggio di compleanno insieme in Texas e in California",
     },
   },
   {
     photo: "/story/06-boston.jpg", width: 1400, height: 1050, place: "boston", focus: "55% 40%",
-    date: { en: "July 2022", it: "Luglio 2022" },
-    caption: { en: "July 2022", it: "Luglio 2022" },
+    also: [{ photo: "/story/04-graduation.jpg", width: 1100, height: 735, focus: "32% 40%", caption: { en: "Summer 2022", it: "Estate 2022" } }],
+    date: { en: "Summer 2022", it: "Estate 2022" },
+    caption: { en: "Summer 2022", it: "Estate 2022" },
     text: {
-      en: "Rosa moves to Boston for the summer as a “beta test”, decides to stay.",
-      it: "Rosa si trasferisce a Boston per l’estate come “beta test”, decide di restare.",
+      en: "Rosa comes to Boston for Ricky’s master’s graduation. She moves in as a “trial run”. Decides to stay 🥰",
+      it: "Rosa viene a Boston per la laurea magistrale di Ricky. Si trasferisce da lui come “prova”. Decide di restare 🥰",
     },
   },
   {
     photo: "/story/bologna-2023.jpg", width: 1127, height: 1400, place: "bologna", focus: "50% 35%",
+    fit: { lng: 16, lat: 52, spanDeg: 46 },
+    highlight: ["Italy", "Finland"],
+    also: [
+      { photo: "/story/2023-g-helsinki.jpg", width: 1054, height: 1400, focus: "50% 40%", caption: { en: "", it: "" } },
+      { photo: "/story/2023-h-amalfi.jpg", width: 1400, height: 1054, focus: "50% 55%", caption: { en: "", it: "" } },
+      { photo: "/story/2024-a-jetski.jpg", width: 1050, height: 1400, focus: "40% 40%", caption: { en: "", it: "" } },
+      { photo: "/story/2024-b-jetski.jpg", width: 1050, height: 1400, focus: "40% 50%", caption: { en: "", it: "" } },
+      { photo: "/story/2024-c-venice.jpg", width: 1050, height: 1400, focus: "50% 50%", caption: { en: "", it: "" } },
+      { photo: "/story/2025-a-boat.jpg", width: 1050, height: 1400, focus: "60% 55%", caption: { en: "", it: "" } },
+      { photo: "/story/2023-f-dolomites.jpg", width: 933, height: 1400, focus: "50% 60%", caption: { en: "", it: "" } },
+    ],
     date: { en: "May 2023", it: "Maggio 2023" },
     caption: { en: "May 2023", it: "Maggio 2023" },
     text: {
@@ -182,6 +194,7 @@ export const TIMELINE: StoryMoment[] = [
 
 /** Photos for the film strip that aren't story moments (every TIMELINE photo is added automatically). */
 const EXTRA_FILM_PHOTOS = [
+  "/story/sept-july.jpg",
   "/story/rosa-riccardo.jpg",
   "/story/extra-gazebo.jpg",
   "/story/extra-boston-kiss.jpg",
@@ -195,7 +208,7 @@ const EXTRA_FILM_PHOTOS = [
 ];
 
 /** Every photo on the story page, in order: this is what the home film strip shows. */
-export const FILM_PHOTOS: string[] = [...EXTRA_FILM_PHOTOS, ...TIMELINE.map((m) => m.photo)];
+export const FILM_PHOTOS: string[] = [...EXTRA_FILM_PHOTOS, ...TIMELINE.flatMap((m) => [m.photo, ...(m.also ?? []).map((a) => a.photo)])];
 
 export const STORY_COPY = {
   intro: {
