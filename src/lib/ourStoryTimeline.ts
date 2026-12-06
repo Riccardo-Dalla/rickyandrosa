@@ -1,3 +1,4 @@
+// 06Dec2026 - Used Claude Code to pin both Bologna and Helsinki on the Europe step and put the engagement in Boston
 // 03Dec2026 - Used Claude Code to fold the first-date moment into the first slide's text and show its polaroid beside the LA one
 // 01Dec2026 - Used Claude Code to add the Our Story timeline: one list that feeds both the story page and the home film strip
 // English text is copied word for word from the notes (WhatsApp screenshots) and the relationship timeline deck; Italian is a translation of it.
@@ -18,6 +19,8 @@ export type StoryMoment = {
   text: Localised;
   /** Pull the camera back to show a whole region (centre and width in degrees of arc) and put the polaroids in the middle of the screen instead of on the pin. */
   fit?: { lng: number; lat: number; spanDeg: number };
+  /** Other places to pin (and name) on the map while this moment is showing, besides its main place. */
+  morePlaces?: PlaceId[];
   /** Countries to light up on the map (names as in the world atlas). */
   highlight?: string[];
   /** More polaroids on the same place, shown beside this one (photo, size, focus and caption as above). */
@@ -31,7 +34,7 @@ export const PLACES = {
   "san-diego": { label: "San Diego", lat: 32.7157, lng: -117.1611, zoom: 10.8 },
   austin: { label: "Austin", lat: 30.2672, lng: -97.7431, zoom: 10.8 },
   boston: { label: "Boston", lat: 42.3601, lng: -71.0589, zoom: 11.6 },
-  "boston-common": { label: "Boston Common", lat: 42.355, lng: -71.0656, zoom: 14.6 },
+  helsinki: { label: "Helsinki", lat: 60.1699, lng: 24.9384, zoom: 10.8 },
   bologna: { label: "Bologna", lat: 44.4949, lng: 11.3426, zoom: 10.8 },
   zion: { label: "Zion National Park", lat: 37.2982, lng: -113.0263, zoom: 9.6 },
   "new-hampshire": { label: "New Hampshire", lat: 43.9, lng: -71.5, zoom: 8.4 },
@@ -102,6 +105,7 @@ export const TIMELINE: StoryMoment[] = [
     photo: "/story/bologna-2023.jpg", width: 1127, height: 1400, place: "bologna", focus: "50% 35%",
     fit: { lng: 16, lat: 52, spanDeg: 46 },
     highlight: ["Italy", "Finland"],
+    morePlaces: ["helsinki"],
     also: [
       { photo: "/story/2023-g-helsinki.jpg", width: 1054, height: 1400, focus: "50% 40%", caption: { en: "", it: "" } },
       { photo: "/story/2023-h-amalfi.jpg", width: 1400, height: 1054, focus: "50% 55%", caption: { en: "", it: "" } },
@@ -173,7 +177,7 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/engagement.jpg", width: 935, height: 1400, place: "boston-common", focus: "50% 60%",
+    photo: "/story/engagement.jpg", width: 935, height: 1400, place: "boston", focus: "50% 60%",
     date: { en: "October 2025", it: "Ottobre 2025" },
     caption: { en: "October 2025", it: "Ottobre 2025" },
     text: {

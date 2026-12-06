@@ -215,7 +215,9 @@ export function StoryGlobe() {
     const stops = buildStops();
     const firstIndex: Record<string, number> = {};
     TIMELINE.forEach((t, i) => {
-      if (firstIndex[t.place] === undefined) firstIndex[t.place] = i;
+      [t.place, ...(t.morePlaces ?? [])].forEach((p) => {
+        if (firstIndex[p] === undefined) firstIndex[p] = i;
+      });
     });
     const pins = Object.entries(firstIndex).map(([id, first]) => ({ id: id as keyof typeof PLACES, first, ...PLACES[id as keyof typeof PLACES] }));
     const overviewBase: View = { lng: -45, lat: 26, zoom: 1, bearing: 0 };
@@ -388,13 +390,13 @@ export function StoryGlobe() {
 
       // Pins on the near side of the globe; the place we're at gets a ring and its name
       const centre: [number, number] = [view.lng, view.lat];
-      const nowId = current >= 0 ? TIMELINE[current].place : null;
+      const nowIds: string[] = current >= 0 ? [TIMELINE[current].place, ...(TIMELINE[current].morePlaces ?? [])] : [];
       pins.forEach((pin) => {
         if (geoDistance([pin.lng, pin.lat], centre) > Math.PI / 2 - 0.03) return;
         const xy = projection([pin.lng, pin.lat]);
         if (!xy) return;
         const lit = current >= pin.first;
-        const isNow = pin.id === nowId;
+        const isNow = nowIds.includes(pin.id);
         if (isNow) {
           ctx.fillStyle = "rgba(197,164,126,0.35)";
           ctx.beginPath();
