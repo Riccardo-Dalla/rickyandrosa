@@ -4,12 +4,14 @@
 // 01Dec2026 - Used Claude Code to add the small historic-center map top right
 // 01Dec2026 - Used Claude Code to make the hotel cards a swipeable side-by-side row on phones
 // 30Nov2026 - Used Claude Code to drop the map arrow and the photo credits
+// 11Dec2026 - Used Composer via Cursor to render Hotel Touring note mailto as a link
 "use client";
 
 import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
 import { FadeIn } from "@/components/AnimatedSection";
 import { HotelsMap } from "@/components/hotels/HotelsMap";
 import { useI18n } from "@/lib/i18n/context";
+import type { HotelNoteLink } from "@/lib/i18n/en";
 import { pinyonScript } from "@/lib/fonts";
 import { HOTELS, type HotelPhoto } from "@/lib/hotels";
 
@@ -18,6 +20,25 @@ function ExternalArrow({ className = "h-3.5 w-3.5" }: { className?: string }) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className} aria-hidden="true">
       <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+/** Renders hotel note prose, swapping `noteLink.label` for a real mailto/href anchor. */
+function HotelNote({ note, noteLink }: { note: string; noteLink?: HotelNoteLink }) {
+  if (!noteLink) return note;
+  const i = note.indexOf(noteLink.label);
+  if (i < 0) return note;
+  return (
+    <>
+      {note.slice(0, i)}
+      <a
+        href={noteLink.href}
+        className="underline decoration-rr-gold/60 underline-offset-[3px] transition-colors hover:text-rr-green hover:decoration-rr-green"
+      >
+        {noteLink.label}
+      </a>
+      {note.slice(i + noteLink.label.length)}
+    </>
   );
 }
 
@@ -82,7 +103,9 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
                       </p>
                     )}
                     {copy?.note && (
-                      <p className="mt-1 font-serif text-sm leading-snug text-warm-gray md:leading-relaxed">{copy.note}</p>
+                      <p className="mt-1 font-serif text-sm leading-snug text-warm-gray md:leading-relaxed">
+                        <HotelNote note={copy.note} noteLink={copy.noteLink} />
+                      </p>
                     )}
 
                     

@@ -1,3 +1,5 @@
+// 11Dec2026 - Used Composer via Cursor to map globe pin selects to TIMELINE moments/photos
+// 11Dec2026 - Used Composer via Cursor to export the six Our Story reel beats
 // 06Dec2026 - Used Claude Code to pin both Bologna and Helsinki on the Europe step and put the engagement in Boston
 // 03Dec2026 - Used Claude Code to fold the first-date moment into the first slide's text and show its polaroid beside the LA one
 // 01Dec2026 - Used Claude Code to add the Our Story timeline: one list that feeds both the story page and the home film strip
@@ -195,6 +197,72 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
 ];
+
+/** Six story beats on the Our Story page reel (same photos/copy as the matching TIMELINE entries). */
+const STORY_REEL_PHOTOS = [
+  "/story/01-san-francisco.jpg", // when we met
+  "/story/03-los-angeles.jpg", // LA trip
+  "/story/06-boston.jpg", // moving to Boston
+  "/story/08-first-home.jpg", // buying first place
+  "/story/engagement.jpg", // engagement
+  "/story/12-new-york.jpg", // move to NY
+] as const;
+
+export const STORY_REEL: StoryMoment[] = STORY_REEL_PHOTOS.map((photo) => {
+  const moment = TIMELINE.find((m) => m.photo === photo);
+  if (!moment) throw new Error(`STORY_REEL missing timeline photo: ${photo}`);
+  return moment;
+});
+
+/** Every unique place pinned on the story globe (from the full timeline, not only the reel). */
+export const GLOBE_PLACE_IDS: PlaceId[] = (() => {
+  const seen = new Set<PlaceId>();
+  const out: PlaceId[] = [];
+  for (const m of TIMELINE) {
+    for (const id of [m.place, ...(m.morePlaces ?? [])]) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
+})();
+
+/**
+ * Story moments to show when a globe pin is selected.
+ * Primary pins: every TIMELINE entry with that `place`.
+ * Secondary pins (e.g. Helsinki via `morePlaces`): a slimmed moment using also-prints whose photo path matches the place id.
+ */
+export function momentsForPlace(id: PlaceId): StoryMoment[] {
+  const primary = TIMELINE.filter((m) => m.place === id);
+  if (primary.length) return primary;
+
+  const secondary: StoryMoment[] = [];
+  const needle = id.replace(/-/g, "").toLowerCase();
+  for (const m of TIMELINE) {
+    if (!m.morePlaces?.includes(id)) continue;
+    const related = (m.also ?? []).filter((a) => a.photo.toLowerCase().replace(/[-_/]/g, "").includes(needle));
+    if (related.length) {
+      const [first, ...rest] = related;
+      secondary.push({
+        ...m,
+        place: id,
+        photo: first.photo,
+        width: first.width,
+        height: first.height,
+        focus: first.focus,
+        caption: first.caption.en || first.caption.it ? first.caption : m.caption,
+        also: rest.length ? rest : undefined,
+        morePlaces: undefined,
+        fit: undefined,
+        highlight: undefined,
+      });
+    } else {
+      secondary.push({ ...m, morePlaces: undefined });
+    }
+  }
+  return secondary;
+}
 
 /** Photos for the film strip that aren't story moments (every TIMELINE photo is added automatically). */
 const EXTRA_FILM_PHOTOS = [

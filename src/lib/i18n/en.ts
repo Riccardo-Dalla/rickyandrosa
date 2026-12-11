@@ -3,9 +3,16 @@
 // 22Oct2026 - Used Composer via Cursor to rename Reverse Registry labels to Registry
 // 28Nov2026 - Used Claude Code to rewrite the Bologna guide copy (restaurants, gelato, sights, foods)
 // 30Nov2026 - Used Claude Code to add the FAQ page copy
+// 10Dec2026 - Used Composer via Cursor to drop dress-code her/him body copy for collage
+// 11Dec2026 - Used Composer via Cursor to restore dress-code copy; rename ceremony to Summer formal
+// 11Dec2026 - Used Composer via Cursor to rename one-day guide CTA to "Only have one day"
+// 11Dec2026 - Used Composer via Cursor to set Hotel Touring note with mailto link
 
 /** One FAQ entry: answer paragraphs, plus an optional link under them. */
 export type FaqItem = { q: string; a: string[]; link?: { label: string; href: string } };
+
+/** Optional inline link inside a hotel card note (label must appear in `note`). */
+export type HotelNoteLink = { label: string; href: string };
 
 const en = {
   nav: {
@@ -154,14 +161,14 @@ const en = {
       welcome: {
         title: "Cocktail attire",
         her: "A cocktail or midi dress, a chic jumpsuit, or dressy separates.",
-        him: "A suit, or a blazer with tailored trousers. Breathable fabrics like linen recommended. Tie optional.",
-        tip: "",
+        him: "A suit, or a blazer with tailored trousers. Tie optional.",
+        tip: "It's June in Bologna: breathable fabrics like linen and silk will keep you comfortable.",
       },
       ceremony: {
-        title: "Garden formal",
-        her: "A floor-length gown, or an elegant midi or cocktail dress. Block heels or wedges are your friend on the lawn, and bring a light layer for later.",
-        him: "A suit, or a blazer with tailored trousers. Breathable fabrics like linen recommended. Tie optional.",
-        tip: "",
+        title: "Summer formal",
+        her: "A maxi or midi dress in mid-tones, deep colors, or soft pastels. Texture and pattern are welcome. Please skip white (even in prints) and pink; those are for the bridal party.",
+        him: "Lean into the garden feel with a green, pastel, or linen suit, or keep it classic in navy or grey. Dress shoes or loafers. Ties optional; please skip a traditional black suit.",
+        tip: "Part of the evening is outdoors on the villa lawn: block heels or wedges help, and a light layer for later is smart.",
       },
     } as Record<string, { title: string; her: string; him: string; tip: string }>,
     list: {
@@ -178,7 +185,7 @@ const en = {
         description: "A relaxed garden party in a historic villa with all our favorite people.",
         when: "Saturday, June 19 · 4 PM",
         venue: "Villa Benni, Bologna",
-        dressCode: "Dress code: garden formal",
+        dressCode: "Dress code: summer formal",
         calendarTitle: "Rosa & Riccardo's Wedding 💍",
       },
       sardinia: {
@@ -205,10 +212,17 @@ const en = {
     pickTitle: "Pick your own",
     pickNote: "We recommend staying in the historic center (Centro Storico)",
     list: {
-      touring: { area: "Via de' Mattuiani · near San Domenico", note: "The wedding party is staying here. Don't worry if it's full, the other hotels are only a few minutes away!" },
+      touring: {
+        area: "Via de' Mattuiani · near San Domenico",
+        note: "The wedding party is staying here. Email them to get the remaining availability",
+        noteLink: {
+          label: "Email them",
+          href: "mailto:hoteltouring@hoteltouring.it?subject=Riccardo%20%26%20Rosa%20Wedding%20-%20June%2018-20%202027",
+        },
+      },
       brun: { area: "Piazza Galilei · steps from Piazza Maggiore" },
       cavour: { area: "Via Goito · just off Via Indipendenza" },
-    } as Record<string, { area: string; note?: string }>,
+    } as Record<string, { area: string; note?: string; noteLink?: HotelNoteLink }>,
   },
 
   bolognaGuide: {
@@ -272,6 +286,8 @@ const en = {
     oneDay: {
       title: "Bologna in One Day",
       intro: "Only have one day to experience Bologna? Here's our recommended itinerary.",
+      cta: "Only have one day",
+      ctaHint: "Here's our recommended itinerary",
       walk: "Walk it in Google Maps",
       sections: { morning: "Morning", lunch: "Lunch", afternoon: "Afternoon", aperitivo: "Aperitivo", dinner: "Dinner" } as Record<string, string>,
       stops: {
@@ -481,7 +497,7 @@ const en = {
         q: "What is the dress code?",
         a: [
           "Welcome Party (Friday): cocktail attire.",
-          "Wedding Celebration (Saturday): garden formal.",
+          "Wedding Celebration (Saturday): summer formal.",
         ],
         link: { label: "Tap the event cards for outfit ideas", href: "/#events" },
       },

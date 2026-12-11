@@ -6,15 +6,19 @@
 // 30Nov2026 - Used Claude Code to turn the Events page into a section of the single-page home
 // 30Nov2026 - Used Claude Code to tighten the event cards' spacing
 // 30Nov2026 - Used Claude Code to flip a card by tapping anywhere on it, and flip it back by tapping anywhere else
+// 10Dec2026 - Used Composer via Cursor to replace dress-code copy with a mood-board collage
+// 11Dec2026 - Used Composer via Cursor to split welcome text-only vs Summer formal look rows
 "use client";
 
 import { useEffect, useState } from "react";
 import { FadeIn } from "@/components/AnimatedSection";
 import { AddToCalendar } from "@/components/events/AddToCalendar";
+import { DressCodeLooks } from "@/components/events/DressCodeLooks";
 import { PinterestBoard } from "@/components/events/PinterestBoard";
 import { useI18n } from "@/lib/i18n/context";
 import { pinyonScript } from "@/lib/fonts";
 import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
+import { SUMMER_FORMAL_GENTS, SUMMER_FORMAL_LADIES } from "@/lib/dress-code";
 import { WEDDING_EVENTS, venueMapsUrl } from "@/lib/events";
 
 const eyebrow = "font-sans text-[10px] font-medium uppercase tracking-[0.35em]";
@@ -41,6 +45,42 @@ function Ornament() {
         <path d="M5 0 10 5 5 10 0 5Z" />
       </svg>
       <span className="h-px w-10 bg-current opacity-70" />
+    </div>
+  );
+}
+
+function DressCodeCopy({
+  forHer,
+  forHim,
+  her,
+  him,
+  tip,
+  showLooks,
+}: {
+  forHer: string;
+  forHim: string;
+  her: string;
+  him: string;
+  tip: string;
+  showLooks: boolean;
+}) {
+  return (
+    <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
+      <div>
+        <p className={`${eyebrow} text-rr-gold`}>{forHer}</p>
+        <p className="mt-1 font-serif text-[14px] leading-snug text-rr-green/90 sm:text-[15px]">{her}</p>
+        {showLooks && <DressCodeLooks looks={SUMMER_FORMAL_LADIES} className="mt-2" />}
+      </div>
+      <div>
+        <p className={`${eyebrow} text-rr-gold`}>{forHim}</p>
+        <p className="mt-1 font-serif text-[14px] leading-snug text-rr-green/90 sm:text-[15px]">{him}</p>
+        {showLooks && <DressCodeLooks looks={SUMMER_FORMAL_GENTS} className="mt-2" />}
+      </div>
+      {tip && (
+        <p className="border-t border-rr-gold/25 pt-2.5 font-serif text-[13px] italic leading-snug text-rr-green/70 sm:text-[14px]">
+          {tip}
+        </p>
+      )}
     </div>
   );
 }
@@ -79,6 +119,7 @@ export function EventsSection() {
             const ideas = e.inspo[event.id];
             const flipped = !!flippedIds[event.id];
             const mapsUrl = venueMapsUrl(event);
+            const showLooks = event.id === "ceremony";
             return (
               <FadeIn
                 key={event.id}
@@ -183,17 +224,19 @@ export function EventsSection() {
                   </div>
                 </article>
 
-                {/* Back: outfit ideas. Clicking anywhere on it flips back (links inside stop the click). */}
+                {/* Back: dress-code details. Clicking anywhere flips back (links inside stop the click). */}
                 <article
                   inert={!flipped}
                   aria-hidden={!flipped}
                   onClick={() => toggle(event.id)}
-                  className={`${paper} absolute inset-0 flex cursor-pointer flex-col overflow-y-auto overscroll-contain p-5 text-left [backface-visibility:hidden] [transform:rotateY(180deg)] sm:p-6`}
+                  className={`${paper} absolute inset-0 flex cursor-pointer flex-col overflow-hidden p-4 text-left [backface-visibility:hidden] [transform:rotateY(180deg)] sm:p-5`}
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex shrink-0 items-start justify-between gap-3">
                     <div>
                       <p className={`${eyebrow} text-warm-gray`}>{copy?.name}</p>
-                      <h3 className={`${pinyonScript.className} mt-1 text-[2.5rem] leading-none text-rr-green sm:text-5xl`}>{ideas?.title}</h3>
+                      <h3 className={`${pinyonScript.className} mt-0.5 text-[2.25rem] leading-none text-rr-green sm:text-[2.75rem]`}>
+                        {ideas?.title}
+                      </h3>
                     </div>
                     <button
                       type="button"
@@ -206,44 +249,18 @@ export function EventsSection() {
                       ↺ {e.back}
                     </button>
                   </div>
-                  <dl className="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
-                    <div>
-                      <dt className={`${eyebrow} text-rr-gold`}>{e.forHer}</dt>
-                      <dd className="mt-0.5 font-serif text-[15px] leading-snug text-charcoal/85">{ideas?.her}</dd>
-                    </div>
-                    <div>
-                      <dt className={`${eyebrow} text-rr-gold`}>{e.forHim}</dt>
-                      <dd className="mt-0.5 font-serif text-[15px] leading-snug text-charcoal/85">{ideas?.him}</dd>
-                    </div>
-                  </dl>
-                  {ideas?.tip && (
-                    <p className="mt-3 rounded-xl bg-rr-green/5 px-3.5 py-2.5 font-serif text-[13px] italic leading-snug text-charcoal/75 sm:mt-4 sm:text-sm">
-                      {ideas.tip}
-                    </p>
-                  )}
-                  {event.inspoPhotos && event.inspoPhotos.length > 0 && (
-                    <div className={`mt-5 grid gap-2 ${event.inspoPhotos.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
-                      {event.inspoPhotos.map((photo) => (
-                        <figure key={photo.src} className="relative aspect-[3/5] overflow-hidden rounded-lg bg-white">
-                          {/* eslint-disable-next-line @next/next/no-img-element -- small inspiration photos */}
-                          <img src={photo.src} alt="" loading="lazy" className="h-full w-full object-contain p-1 pb-4" />
-                          {photo.credit && (
-                            <figcaption className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-1.5 pb-1 pt-4 font-sans text-[8px] text-white/90">
-                              {photo.href ? (
-                                <a href={photo.href} target="_blank" rel="noopener noreferrer" onClick={(ev) => ev.stopPropagation()}>
-                                  {photo.credit}
-                                </a>
-                              ) : (
-                                photo.credit
-                              )}
-                            </figcaption>
-                          )}
-                        </figure>
-                      ))}
-                    </div>
+                  {ideas && (
+                    <DressCodeCopy
+                      forHer={e.forHer}
+                      forHim={e.forHim}
+                      her={ideas.her}
+                      him={ideas.him}
+                      tip={ideas.tip}
+                      showLooks={showLooks}
+                    />
                   )}
                   {event.pinterestBoard && flipped && (
-                    <div className="mt-5 min-h-0 flex-1 overflow-y-auto" onClick={(ev) => ev.stopPropagation()}>
+                    <div className="mt-3 max-h-[40%] min-h-0 shrink-0 overflow-y-auto" onClick={(ev) => ev.stopPropagation()}>
                       <PinterestBoard url={event.pinterestBoard} width={420} />
                     </div>
                   )}

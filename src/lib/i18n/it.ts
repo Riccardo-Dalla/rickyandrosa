@@ -1,12 +1,14 @@
 import type { Translations } from "./en";
 
+// 11Dec2026 - Used Composer via Cursor to rename one-day guide CTA to "Hai solo un giorno"
 // 30Nov2026 - Used Claude Code to add the FAQ page copy
-
 // 28Nov2026 - Used Claude Code to rewrite the Bologna guide copy (restaurants, gelato, sights, foods)
-
 // 22Oct2026 - Used Composer via Cursor to add homepage dateShort/city copy keys
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav i18n key
 // 22Oct2026 - Used Composer via Cursor to rename Reverse Registry labels to Registry
+// 10Dec2026 - Used Composer via Cursor to drop dress-code her/him body copy for collage
+// 11Dec2026 - Used Composer via Cursor to restore dress-code copy; rename ceremony to Summer formal
+// 11Dec2026 - Used Composer via Cursor to set Hotel Touring note with mailto link
 const it: Translations = {
   nav: {
     home: "Home",
@@ -154,14 +156,14 @@ const it: Translations = {
       welcome: {
         title: "Cocktail",
         her: "Un abito da cocktail o midi, una jumpsuit elegante, o due pezzi raffinati.",
-        him: "Un abito, oppure blazer e pantaloni sartoriali. Tessuti traspiranti come il lino consigliati. Cravatta facoltativa.",
-        tip: "",
+        him: "Un abito, oppure blazer e pantaloni sartoriali. Cravatta facoltativa.",
+        tip: "A Bologna a giugno fa caldo: tessuti traspiranti come lino e seta sono la scelta migliore.",
       },
       ceremony: {
-        title: "Garden formal",
-        her: "Un abito lungo, oppure un abito midi o da cocktail elegante. Sul prato, tacchi larghi o zeppe sono i vostri alleati, e portate uno strato leggero per più tardi.",
-        him: "Un abito, oppure blazer e pantaloni sartoriali. Tessuti traspiranti come il lino consigliati. Cravatta facoltativa.",
-        tip: "",
+        title: "Formale estivo",
+        her: "Un abito maxi o midi nei mezzi toni, nei colori decisi o nei pastelli. Texture e fantasie sono le benvenute. Evitate il bianco (anche a fantasia) e il rosa: sono riservati al corteo nuziale.",
+        him: "Entrate nello spirito del giardino con un abito verde, pastello o in lino, oppure restate classici con blu navy o grigio. Scarpe eleganti o mocassini. Cravatta facoltativa; meglio evitare l'abito nero tradizionale.",
+        tip: "Parte della serata sarà all'aperto sul prato della villa: meglio tacchi larghi o zeppe, e uno strato leggero per più tardi.",
       },
     } as Record<string, { title: string; her: string; him: string; tip: string }>,
     list: {
@@ -178,7 +180,7 @@ const it: Translations = {
         description: "Una festa in una villa storica con tutte le persone a cui vogliamo bene.",
         when: "Sabato 19 giugno · ore 16",
         venue: "Villa Benni, Bologna",
-        dressCode: "Dress code: garden formal",
+        dressCode: "Dress code: formale estivo",
         calendarTitle: "Matrimonio di Rosa & Riccardo 💍",
       },
       sardinia: {
@@ -205,10 +207,17 @@ const it: Translations = {
     pickTitle: "Scegli tu",
     pickNote: "Consigliamo di alloggiare nel centro storico (Centro Storico)",
     list: {
-      touring: { area: "Via de' Mattuiani · vicino a San Domenico", note: "Gli sposi e il loro seguito alloggiano qui. Se è al completo, nessun problema: gli altri hotel sono a pochi minuti!" },
+      touring: {
+        area: "Via de' Mattuiani · vicino a San Domenico",
+        note: "Gli sposi e il loro seguito alloggiano qui. Scrivetegli per la disponibilità rimanente",
+        noteLink: {
+          label: "Scrivetegli",
+          href: "mailto:hoteltouring@hoteltouring.it?subject=Riccardo%20%26%20Rosa%20Wedding%20-%20June%2018-20%202027",
+        },
+      },
       brun: { area: "Piazza Galilei · a due passi da Piazza Maggiore" },
       cavour: { area: "Via Goito · accanto a Via Indipendenza" },
-    } as Record<string, { area: string; note?: string }>,
+    },
   },
 
   bolognaGuide: {
@@ -272,6 +281,8 @@ const it: Translations = {
     oneDay: {
       title: "Bologna in un Giorno",
       intro: "Avete solo un giorno per vivere Bologna? Ecco il nostro itinerario consigliato.",
+      cta: "Hai solo un giorno",
+      ctaHint: "Ecco il nostro itinerario consigliato",
       walk: "Percorrilo su Google Maps",
       sections: { morning: "Mattina", lunch: "Pranzo", afternoon: "Pomeriggio", aperitivo: "Aperitivo", dinner: "Cena" } as Record<string, string>,
       stops: {
@@ -481,7 +492,7 @@ const it: Translations = {
         q: "Qual è il dress code?",
         a: [
           "Festa di Benvenuto (venerdì): cocktail.",
-          "Matrimonio (sabato): garden formal.",
+          "Matrimonio (sabato): formale estivo.",
         ],
         link: { label: "Toccate le carte degli eventi per idee sull'outfit", href: "/#events" },
       },

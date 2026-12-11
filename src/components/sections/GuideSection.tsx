@@ -1,3 +1,4 @@
+// 11Dec2026 - Used Composer via Cursor to wire one-day CTA copy through i18n ("Only have one day")
 // 03Dec2026 - Used Claude Code to send restaurants and gelato straight to Google Maps (no pop-up); summary only under restaurants and Vecchia Stalla
 // 29Nov2026 - Used Claude Code to link one-day stops straight to Google Maps with merged notes
 // 29Nov2026 - Used Claude Code to move Bologna in One Day below the map as Morning/Lunch/Afternoon/Dinner with notes shown
@@ -242,9 +243,9 @@ export function GuideSection() {
             href="/bologna-guide/one-day"
             className="group inline-flex flex-col items-center rounded-full border border-rr-gold/50 px-8 py-3 text-center transition-colors hover:border-rr-gold hover:bg-rr-gold/10"
           >
-            <span className="font-serif text-lg leading-tight text-rr-cream">{locale === "it" ? "Hai solo un giorno?" : "Only got one day?"}</span>
+            <span className="font-serif text-lg leading-tight text-rr-cream">{g.oneDay.cta}</span>
             <span className={`${eyebrow} mt-1 inline-flex items-center gap-1.5 text-[9px] tracking-[0.25em] text-rr-gold`}>
-              {locale === "it" ? "Ecco il nostro itinerario consigliato" : "Here’s our recommended itinerary"}
+              {g.oneDay.ctaHint}
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
             </span>
           </Link>

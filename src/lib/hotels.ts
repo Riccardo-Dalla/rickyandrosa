@@ -1,4 +1,6 @@
 // 29Nov2026 - Used Claude Code to add the hotels list with Google place IDs and photo picks (Brun uses our own photo)
+// 11Dec2026 - Used Composer via Cursor to point Hotel Cavour at a local night-entrance photo
+// 11Dec2026 - Used Composer via Cursor to swap Hotel Cavour photo to lobby/reception and cache-bust
 
 export interface Hotel {
   /** Stable key; also used to look up translated copy in t.hotels.list */
@@ -52,6 +54,7 @@ export const HOTELS: Hotel[] = [
     placeId: "ChIJSf61JJbUf0cRqBTI_nmiLKc",
     bookingUrl: "http://www.cavour-hotel.com/",
     photoIndex: 6,
+    photoUrl: "/hotels/cavour.jpg?v=2",
     lat: 44.49715,
     lng: 11.34369,
   },

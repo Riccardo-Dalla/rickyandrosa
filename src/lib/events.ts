@@ -1,5 +1,7 @@
 // 30Nov2026 - Used Claude Code to add the post-wedding adventure in Sardinia
 // 29Nov2026 - Used Claude Code to add wedding-weekend event data (venues, calendar times)
+// 10Dec2026 - Used Composer via Cursor to drop unused inspoPhotos; dress-code collage lives in /public/dress-code
+// 11Dec2026 - Used Composer via Cursor to note ceremony Summer formal looks; welcome is text-only
 
 export interface WeddingEvent {
   /** Stable key; also used to look up translated copy in t.events.list */
@@ -17,11 +19,10 @@ export interface WeddingEvent {
   /**
    * Public Pinterest board with outfit inspiration, embedded on the back of the card with
    * Pinterest's official board widget (pins stay credited and link to their owners).
-   * e.g. "https://www.pinterest.com/<user>/<board>/". Until set, the back shows written ideas only.
+   * e.g. "https://www.pinterest.com/<user>/<board>/".
+   * Ceremony outfit looks live under /public/dress-code/cutouts/summer-formal; welcome is copy only.
    */
   pinterestBoard?: string;
-  /** Outfit photos for the back of the card (files in /public/events/inspo), with credit. Public-domain (CC0) museum and sketch images from Wikimedia Commons. */
-  inspoPhotos?: { src: string; credit?: string; href?: string }[];
 }
 
 export const WEDDING_EVENTS: WeddingEvent[] = [
