@@ -1,3 +1,38 @@
+// 11Dec2026 - Used Composer via Cursor to drop Boston kitchen + renovation also-photos; keep Italy ridge, drop only dolomites over-shoulder
+// 11Dec2026 - Used Composer via Cursor to drop Italy dolomites over-shoulder photo; keep lift on italy pin
+// 11Dec2026 - Used Composer via Cursor to add Oman (Muscat) globe place + beach dusk photo with palms also-photo
+// 11Dec2026 - Used Composer via Cursor to add Costa Rica boat + La Fortuna also-photos on existing costa-rica pin
+// 11Dec2026 - Used Composer via Cursor to append Dolomites lift also-photo on existing Italy (Bologna) pin
+// 11Dec2026 - Used Composer via Cursor to drop Italy green-dress overlook dupes; reel uses color engagement.jpg; Boston globe keeps park B&W
+// 11Dec2026 - Used Composer via Cursor to drop Finland fjord-boat dupe; add Suomenlinna cafe + Tampere sign selfies on helsinki pin
+// 11Dec2026 - Used Composer via Cursor to clean Boston polaroids (coast→SF, drop Times Sq/move-in/color engagement/dupes); B&W engagement primary
+// 11Dec2026 - Used Composer via Cursor to drop SoCal first-date also-photo; remove duplicate NH autumn river also
+// 11Dec2026 - Used Composer via Cursor to add Houston place + NASA logo TIMELINE moment with Saturn V also-photo
+// 11Dec2026 - Used Composer via Cursor to add Seattle place + lake/hike story photos; keep Norway also-photos
+// 11Dec2026 - Used Composer via Cursor to add Norway glacial-lake + fjord-boat also-photos on existing norway pin
+// 11Dec2026 - Used Composer via Cursor to wire Costa Rica also-photos + Arenal pin; add Florida place; Italy terrace also-photo
+// 11Dec2026 - Used Composer via Cursor to add New Hampshire autumn river also-photo; pin White Mountains coords
+// 11Dec2026 - Used Composer via Cursor to add Boston Star Wars costume also-photo on May the Fourth moment
+// 11Dec2026 - Used Composer via Cursor to add Zion Narrows + ATV also-photos; shorten pin label to Zion
+// 11Dec2026 - Used Composer via Cursor to add Boston kitchen + renovation also-photos on first-home moment
+// 11Dec2026 - Used Composer via Cursor to add SF Golden Gate also-photo; create Dallas place + formal TIMELINE moment
+// 11Dec2026 - Used Composer via Cursor to rename LA pin to Southern California; add coastal + move cali kiss from Austin; add Austin safari
+// 11Dec2026 - Used Composer via Cursor to top-pad/crop Oct 2023 first-home + top-weighted focus for faces
+// 11Dec2026 - Used Composer via Cursor to drop duplicate Bologna Italy pin; center italy on Bologna coords
+// 11Dec2026 - Used Composer via Cursor to add city field on PLACES for US pin map labels
+// 11Dec2026 - Used Composer via Cursor to reframe Oct 2023 first-home (no letterbox, full red sign)
+// 11Dec2026 - Used Composer via Cursor to add city field + pinLabel helper (US city / else country)
+// 11Dec2026 - Used Composer via Cursor to rename Boston commons → Boston Common in engagement copy
+// 11Dec2026 - Used Composer via Cursor to set Oct 2021 trip copy to visit Rosa's friend Becca (EN/IT)
+// 11Dec2026 - Used Composer via Cursor to restore full Fall 2021 SF meeting subtext (EN/IT)
+// 11Dec2026 - Used Composer via Cursor to add country labels on PLACES; pad Oct 2023 first-home; lower Oct 2021 focus
+// 11Dec2026 - Used Composer via Cursor to replace Moving-to-Boston story photo (Beacon Hill selfie)
+// 11Dec2026 - Used Composer via Cursor to replace Move-to-NYC story photo (pier skyline)
+// 11Dec2026 - Used Composer via Cursor to wire Italy+Finland collage photos onto italy/helsinki pins; B&W engagement
+// 11Dec2026 - Used Composer via Cursor to add Italy (Dolomites) globe place and engagement park also-photo
+// 11Dec2026 - Used Composer via Cursor to add Philippines globe place with three TIMELINE moments
+// 11Dec2026 - Used Composer via Cursor to add Dubai globe place with three TIMELINE moments
+// 11Dec2026 - Used Composer via Cursor to add Norway (Senja) globe place with three TIMELINE moments
 // 11Dec2026 - Used Composer via Cursor to map globe pin selects to TIMELINE moments/photos
 // 11Dec2026 - Used Composer via Cursor to export the six Our Story reel beats
 // 06Dec2026 - Used Claude Code to pin both Bologna and Helsinki on the Europe step and put the engagement in Boston
@@ -29,25 +64,61 @@ export type StoryMoment = {
   also?: Pick<StoryMoment, "photo" | "width" | "height" | "focus" | "caption">[];
 };
 
-/** Places on the story globe. label is the name shown on the map;  zoom is how close the camera comes (about 5 = a region, 10 = a city, 14 = a park). */
+/**
+ * Places on the story globe.
+ * city = city/region name; country = localised country (canvas pin label uses city for US, else country).
+ * zoom = camera closeness (~5 region, ~10 city, ~14 park).
+ */
 export const PLACES = {
-  "san-francisco": { label: "San Francisco", lat: 37.7749, lng: -122.4194, zoom: 10.8 },
-  "los-angeles": { label: "Los Angeles", lat: 34.0522, lng: -118.2437, zoom: 10.4 },
-  "san-diego": { label: "San Diego", lat: 32.7157, lng: -117.1611, zoom: 10.8 },
-  austin: { label: "Austin", lat: 30.2672, lng: -97.7431, zoom: 10.8 },
-  boston: { label: "Boston", lat: 42.3601, lng: -71.0589, zoom: 11.6 },
-  helsinki: { label: "Helsinki", lat: 60.1699, lng: 24.9384, zoom: 10.8 },
-  bologna: { label: "Bologna", lat: 44.4949, lng: 11.3426, zoom: 10.8 },
-  zion: { label: "Zion National Park", lat: 37.2982, lng: -113.0263, zoom: 9.6 },
-  "new-hampshire": { label: "New Hampshire", lat: 43.9, lng: -71.5, zoom: 8.4 },
-  "costa-rica": { label: "Costa Rica", lat: 10.0, lng: -84.2, zoom: 7.6 },
-  "new-york": { label: "New York", lat: 40.7128, lng: -74.006, zoom: 10.8 },
+  "san-francisco": { city: "San Francisco", country: { en: "United States", it: "Stati Uniti" }, lat: 37.7749, lng: -122.4194, zoom: 10.8 },
+  "los-angeles": { city: "Southern California", country: { en: "United States", it: "Stati Uniti" }, lat: 34.0522, lng: -118.2437, zoom: 10.4 },
+  "san-diego": { city: "San Diego", country: { en: "United States", it: "Stati Uniti" }, lat: 32.7157, lng: -117.1611, zoom: 10.8 },
+  austin: { city: "Austin", country: { en: "United States", it: "Stati Uniti" }, lat: 30.2672, lng: -97.7431, zoom: 10.8 },
+  dallas: { city: "Dallas", country: { en: "United States", it: "Stati Uniti" }, lat: 32.7767, lng: -96.797, zoom: 10.8 },
+  houston: { city: "Houston", country: { en: "United States", it: "Stati Uniti" }, lat: 29.7604, lng: -95.3698, zoom: 10.8 },
+  boston: { city: "Boston", country: { en: "United States", it: "Stati Uniti" }, lat: 42.3601, lng: -71.0589, zoom: 11.6 },
+  helsinki: { city: "Helsinki", country: { en: "Finland", it: "Finlandia" }, lat: 60.1699, lng: 24.9384, zoom: 10.8 },
+  zion: { city: "Zion", country: { en: "United States", it: "Stati Uniti" }, lat: 37.2982, lng: -113.0263, zoom: 9.6 },
+  "new-hampshire": { city: "New Hampshire", country: { en: "United States", it: "Stati Uniti" }, lat: 44.2706, lng: -71.3036, zoom: 8.4 },
+  "costa-rica": { city: "Costa Rica", country: { en: "Costa Rica", it: "Costa Rica" }, lat: 10.4626, lng: -84.7032, zoom: 8.2 },
+  florida: { city: "Florida", country: { en: "United States", it: "Stati Uniti" }, lat: 25.7617, lng: -80.1918, zoom: 8.8 },
+  seattle: { city: "Seattle", country: { en: "United States", it: "Stati Uniti" }, lat: 47.6062, lng: -122.3321, zoom: 10.8 },
+  norway: { city: "Norway", country: { en: "Norway", it: "Norvegia" }, lat: 69.5, lng: 17.5, zoom: 8.2 },
+  dubai: { city: "Dubai", country: { en: "United Arab Emirates", it: "Emirati Arabi Uniti" }, lat: 25.2, lng: 55.3, zoom: 10.4 },
+  oman: { city: "Muscat", country: { en: "Oman", it: "Oman" }, lat: 23.588, lng: 58.3829, zoom: 9.6 },
+  philippines: { city: "Philippines", country: { en: "Philippines", it: "Filippine" }, lat: 11.18, lng: 119.39, zoom: 9.2 },
+  // Pin sits on Bologna; label stays country ("Italy" / "Italia") via placePinLabel
+  italy: { city: "Bologna", country: { en: "Italy", it: "Italia" }, lat: 44.4949, lng: 11.3426, zoom: 10.8 },
+  "new-york": { city: "New York", country: { en: "United States", it: "Stati Uniti" }, lat: 40.7128, lng: -74.006, zoom: 10.8 },
 } as const;
 export type PlaceId = keyof typeof PLACES;
+
+/** Canvas pin text: US → city; everywhere else → localised country. */
+export function placePinLabel(id: PlaceId, locale: "en" | "it"): string {
+  const place = PLACES[id];
+  if (place.country.en === "United States") return place.city;
+  return place.country[locale];
+}
 
 export const TIMELINE: StoryMoment[] = [
   {
     photo: "/story/01-san-francisco.jpg", width: 1100, height: 834, place: "san-francisco", focus: "70% 40%",
+    also: [
+      {
+        photo: "/story/sf-golden-gate.jpg",
+        width: 768,
+        height: 1024,
+        focus: "35% 55%",
+        caption: { en: "Golden Gate", it: "Golden Gate" },
+      },
+      {
+        photo: "/story/2022-c-coast.jpg",
+        width: 1400,
+        height: 1052,
+        focus: "55% 40%",
+        caption: { en: "Coast hike", it: "Escursione sulla costa" },
+      },
+    ],
     date: { en: "Fall 2021", it: "Autunno 2021" },
     caption: { en: "Fall 2021", it: "Autunno 2021" },
     text: {
@@ -56,35 +127,24 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/03-los-angeles.jpg", width: 1050, height: 1400, place: "los-angeles", focus: "50% 35%",
-    also: [{ photo: "/story/02-first-date.jpg", width: 1400, height: 1050, focus: "50% 35%", caption: { en: "October 2021", it: "Ottobre 2021" } }],
+    photo: "/story/03-los-angeles.jpg", width: 1050, height: 1400, place: "los-angeles", focus: "50% 50%",
+    also: [
+      { photo: "/story/socal-coastal.jpg", width: 1024, height: 770, focus: "50% 45%", caption: { en: "May 2022", it: "Mag 2022" } },
+      { photo: "/story/2022-e-cali.jpg", width: 1400, height: 1050, focus: "50% 40%", caption: { en: "May 2022", it: "Mag 2022" } },
+    ],
     date: { en: "October 2021", it: "Ottobre 2021" },
     caption: { en: "October 2021", it: "Ottobre 2021" },
     text: {
-      en: "Our first trip: 2 weeks after meeting, we went on our first trip to LA to visit Becca!😍 we accidentally order 4 giant beers when trying to take advantage of a happy hour",
-      it: "Il nostro primo viaggio: 2 settimane dopo esserci conosciuti, siamo andati a LA a trovare Becca!😍 ordiniamo per sbaglio 4 birre giganti cercando di approfittare dell’happy hour",
+      en: "Our first trip: 2 weeks after meeting, we went on our first trip to LA to visit Rosa's friend Becca!😍 we accidentally order 4 giant beers when trying to take advantage of a happy hour",
+      it: "Il nostro primo viaggio: 2 settimane dopo esserci conosciuti, siamo andati a LA a trovare l’amica di Rosa, Becca!😍 ordiniamo per sbaglio 4 birre giganti cercando di approfittare dell’happy hour",
     },
   },
   {
-    photo: "/story/2022-c-coast.jpg", width: 1400, height: 1052, place: "boston", focus: "55% 40%",
-    fit: { lng: -96, lat: 38, spanDeg: 56 },
-    also: [
-      { photo: "/story/2022-a-times-square.jpg", width: 1400, height: 1052, focus: "35% 70%", caption: { en: "Beginning of 2022", it: "Inizio 2022" } },
-      { photo: "/story/2022-b-beacon-hill.jpg", width: 1400, height: 1052, focus: "50% 40%", caption: { en: "Beginning of 2022", it: "Inizio 2022" } },
-    ],
-    date: { en: "Beginning of 2022", it: "Inizio 2022" },
-    caption: { en: "Beginning of 2022", it: "Inizio 2022" },
-    text: {
-      en: "Ricky moves back to Boston. Lots of trips coast to coast to see each other",
-      it: "Ricky torna a Boston. Tantissimi viaggi da costa a costa per vederci",
-    },
-  },
-  {
-    photo: "/story/2022-e-cali.jpg", width: 1400, height: 1050, place: "austin", focus: "50% 40%",
+    photo: "/story/05-austin.jpg", width: 1100, height: 811, place: "austin", focus: "50% 50%",
     fit: { lng: -100, lat: 36, spanDeg: 56 },
     also: [
-      { photo: "/story/05-austin.jpg", width: 1100, height: 811, focus: "50% 50%", caption: { en: "May 2022", it: "Mag 2022" } },
       { photo: "/story/2022-d-kayak.jpg", width: 1400, height: 1052, focus: "60% 40%", caption: { en: "May 2022", it: "Mag 2022" } },
+      { photo: "/story/austin-safari.jpg", width: 1024, height: 768, focus: "45% 40%", caption: { en: "May 2022", it: "Mag 2022" } },
     ],
     date: { en: "May 2022", it: "Mag 2022" },
     caption: { en: "May 2022", it: "Mag 2022" },
@@ -94,7 +154,16 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/06-boston.jpg", width: 1400, height: 1050, place: "boston", focus: "55% 40%",
+    photo: "/story/dallas-formal.jpg", width: 643, height: 1024, place: "dallas", focus: "45% 35%",
+    date: { en: "Dallas", it: "Dallas" },
+    caption: { en: "Dallas formal", it: "Dallas in formale" },
+    text: {
+      en: "Dressed up in Dallas — black gown, navy suit, golden hour under the trees",
+      it: "In elegante a Dallas — abito nero, completo blu, ora d’oro sotto gli alberi",
+    },
+  },
+  {
+    photo: "/story/06-boston.jpg", width: 1024, height: 769, place: "boston", focus: "50% 42%",
     also: [{ photo: "/story/04-graduation.jpg", width: 1100, height: 735, focus: "32% 40%", caption: { en: "Summer 2022", it: "Estate 2022" } }],
     date: { en: "Summer 2022", it: "Estate 2022" },
     caption: { en: "Summer 2022", it: "Estate 2022" },
@@ -104,19 +173,10 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/bologna-2023.jpg", width: 1127, height: 1400, place: "bologna", focus: "50% 35%",
+    photo: "/story/italy-terrace.jpg", width: 682, height: 1024, place: "italy", focus: "50% 35%",
     fit: { lng: 16, lat: 52, spanDeg: 46 },
     highlight: ["Italy", "Finland"],
     morePlaces: ["helsinki"],
-    also: [
-      { photo: "/story/2023-g-helsinki.jpg", width: 1054, height: 1400, focus: "50% 40%", caption: { en: "", it: "" } },
-      { photo: "/story/2023-h-amalfi.jpg", width: 1400, height: 1054, focus: "50% 55%", caption: { en: "", it: "" } },
-      { photo: "/story/2024-a-jetski.jpg", width: 1050, height: 1400, focus: "40% 40%", caption: { en: "", it: "" } },
-      { photo: "/story/2024-b-jetski.jpg", width: 1050, height: 1400, focus: "40% 50%", caption: { en: "", it: "" } },
-      { photo: "/story/2024-c-venice.jpg", width: 1050, height: 1400, focus: "50% 50%", caption: { en: "", it: "" } },
-      { photo: "/story/2025-a-boat.jpg", width: 1050, height: 1400, focus: "60% 55%", caption: { en: "", it: "" } },
-      { photo: "/story/2023-f-dolomites.jpg", width: 933, height: 1400, focus: "50% 60%", caption: { en: "", it: "" } },
-    ],
     date: { en: "May 2023", it: "Maggio 2023" },
     caption: { en: "May 2023", it: "Maggio 2023" },
     text: {
@@ -125,7 +185,7 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/08-first-home.jpg", width: 1050, height: 1400, place: "boston", focus: "50% 45%",
+    photo: "/story/08-first-home.jpg", width: 1050, height: 1147, place: "boston", focus: "50% 8%",
     date: { en: "October 2023", it: "Ottobre 2023" },
     caption: { en: "October 2023", it: "Ottobre 2023" },
     text: {
@@ -134,16 +194,23 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/move-in.jpg", width: 693, height: 916, place: "boston", focus: "50% 50%",
-    date: { en: "Jan 2024", it: "Gen 2024" },
-    caption: { en: "Jan 2024", it: "Gen 2024" },
-    text: {
-      en: "We move into our first home together !",
-      it: "Ci trasferiamo nella nostra prima casa insieme !",
-    },
-  },
-  {
     photo: "/story/09-zion.jpg", width: 1400, height: 1054, place: "zion", focus: "50% 55%",
+    also: [
+      {
+        photo: "/story/zion-narrows.jpg",
+        width: 768,
+        height: 1024,
+        focus: "50% 40%",
+        caption: { en: "The Narrows", it: "The Narrows" },
+      },
+      {
+        photo: "/story/zion-atv.jpg",
+        width: 1024,
+        height: 770,
+        focus: "45% 40%",
+        caption: { en: "ATV ride", it: "Giro in quad" },
+      },
+    ],
     date: { en: "2023-2024", it: "2023-2024" },
     caption: { en: "2023-2024", it: "2023-2024" },
     text: {
@@ -171,6 +238,36 @@ export const TIMELINE: StoryMoment[] = [
   },
   {
     photo: "/story/10-costa-rica.jpg", width: 1400, height: 1050, place: "costa-rica", focus: "50% 50%",
+    also: [
+      {
+        photo: "/story/costa-rica-arenal.jpg",
+        width: 1024,
+        height: 768,
+        focus: "50% 40%",
+        caption: { en: "Arenal Volcano", it: "Vulcano Arenal" },
+      },
+      {
+        photo: "/story/costa-rica-rafting.jpg",
+        width: 1024,
+        height: 682,
+        focus: "45% 45%",
+        caption: { en: "Whitewater rafting", it: "Rafting" },
+      },
+      {
+        photo: "/story/costa-rica-boat.jpg",
+        width: 1024,
+        height: 768,
+        focus: "55% 40%",
+        caption: { en: "Jungle river boat", it: "Barca sul fiume" },
+      },
+      {
+        photo: "/story/costa-rica-la-fortuna.jpg",
+        width: 768,
+        height: 1024,
+        focus: "50% 40%",
+        caption: { en: "La Fortuna waterfall", it: "Cascata La Fortuna" },
+      },
+    ],
     date: { en: "Nov 2024", it: "Nov 2024" },
     caption: { en: "Nov 2024", it: "Nov 2024" },
     text: {
@@ -179,16 +276,276 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/engagement.jpg", width: 935, height: 1400, place: "boston", focus: "50% 60%",
+    photo: "/story/florida-sunset.jpg", width: 768, height: 1024, place: "florida", focus: "50% 38%",
+    date: { en: "Florida", it: "Florida" },
+    caption: { en: "Florida sunset", it: "Tramonto in Florida" },
+    text: {
+      en: "Sunset beach selfie in Florida — palms and golden hour",
+      it: "Selfie al tramonto in Florida — palme e ora d’oro",
+    },
+  },
+  {
+    photo: "/story/seattle-lake.jpg", width: 771, height: 1024, place: "seattle", focus: "50% 40%",
+    also: [
+      {
+        photo: "/story/seattle-hike.jpg",
+        width: 768,
+        height: 1024,
+        focus: "50% 35%",
+        caption: { en: "Seattle hike", it: "Escursione a Seattle" },
+      },
+    ],
+    date: { en: "Seattle", it: "Seattle" },
+    caption: { en: "Seattle lakeside", it: "Lago a Seattle" },
+    text: {
+      en: "Dressed up by the lake in Seattle — then a mountain hike in the evergreens",
+      it: "In elegante sul lago a Seattle — poi un’escursione tra gli sempreverdi",
+    },
+  },
+  {
+    photo: "/story/houston-nasa.jpg", width: 768, height: 1024, place: "houston", focus: "50% 38%",
+    also: [
+      {
+        photo: "/story/houston-saturn-v.jpg",
+        width: 771,
+        height: 1024,
+        focus: "55% 40%",
+        caption: { en: "Saturn V", it: "Saturn V" },
+      },
+    ],
+    date: { en: "Houston", it: "Houston" },
+    caption: { en: "Space Center Houston", it: "Space Center Houston" },
+    text: {
+      en: "Space Center Houston — posing under the NASA meatball, then under the Saturn V engines",
+      it: "Space Center Houston — posa sotto il logo NASA, poi sotto i motori del Saturn V",
+    },
+  },
+  {
+    photo: "/story/norway-segla.jpg", width: 682, height: 1024, place: "norway", focus: "50% 38%",
+    highlight: ["Norway"],
+    also: [
+      {
+        photo: "/story/norway-glacial-lake.jpg",
+        width: 1024,
+        height: 682,
+        focus: "50% 45%",
+        caption: { en: "Glacial lake", it: "Lago glaciale" },
+      },
+      {
+        photo: "/story/norway-fjord-boat.jpg",
+        width: 768,
+        height: 1024,
+        focus: "50% 35%",
+        caption: { en: "Fjord boat", it: "Barca sul fiordo" },
+      },
+    ],
+    date: { en: "Summer 2025", it: "Estate 2025" },
+    caption: { en: "Segla, Senja", it: "Segla, Senja" },
+    text: {
+      en: "Senja: we hike Segla and stand under that knife-edge peak",
+      it: "Senja: saliamo a Segla e restiamo sotto quella vetta a coltello",
+    },
+  },
+  {
+    photo: "/story/norway-beach.jpg", width: 1024, height: 682, place: "norway", focus: "50% 45%",
+    highlight: ["Norway"],
+    date: { en: "Summer 2025", it: "Estate 2025" },
+    caption: { en: "Senja beach", it: "Spiaggia di Senja" },
+    text: {
+      en: "Survival suits on a white-sand beach under the midnight sun",
+      it: "Tute di sopravvivenza su una spiaggia di sabbia bianca sotto il sole di mezzanotte",
+    },
+  },
+  {
+    photo: "/story/norway-summit.jpg", width: 1024, height: 768, place: "norway", focus: "50% 28%",
+    highlight: ["Norway"],
+    date: { en: "Summer 2025", it: "Estate 2025" },
+    caption: { en: "Senja summit", it: "Vetta a Senja" },
+    text: {
+      en: "Summit selfie with the fjords stretched out below",
+      it: "Selfie in vetta con i fiordi stesi sotto di noi",
+    },
+  },
+  {
+    photo: "/story/dubai-desert.jpg", width: 576, height: 1024, place: "dubai", focus: "50% 70%",
+    highlight: ["United Arab Emirates"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "Dubai desert", it: "Deserto di Dubai" },
+    text: {
+      en: "Sunset walk on the dunes outside Dubai",
+      it: "Passeggiata al tramonto sulle dune fuori Dubai",
+    },
+  },
+  {
+    photo: "/story/dubai-burj-day.jpg", width: 771, height: 1024, place: "dubai", focus: "50% 40%",
+    highlight: ["United Arab Emirates"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "Burj Khalifa", it: "Burj Khalifa" },
+    text: {
+      en: "Daytime by the Burj Khalifa and the fountains",
+      it: "Di giorno al Burj Khalifa e alle fontane",
+    },
+  },
+  {
+    photo: "/story/dubai-burj-night.jpg", width: 771, height: 1024, place: "dubai", focus: "45% 35%",
+    highlight: ["United Arab Emirates"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "Dubai night", it: "Dubai di notte" },
+    text: {
+      en: "Night balcony view with the Burj lit up behind us",
+      it: "Vista dal balcone di notte con il Burj illuminato dietro di noi",
+    },
+  },
+  {
+    photo: "/story/oman-beach.jpg", width: 576, height: 1024, place: "oman", focus: "50% 58%",
+    also: [
+      {
+        photo: "/story/oman-palms.jpg",
+        width: 576,
+        height: 1024,
+        focus: "50% 40%",
+        caption: { en: "Palm path", it: "Viale di palme" },
+      },
+    ],
+    highlight: ["Oman"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "Oman beach", it: "Spiaggia in Oman" },
+    text: {
+      en: "Hand in hand through the shallows at dusk on the Oman coast",
+      it: "Mano nella mano nell’acqua bassa al crepuscolo sulla costa dell’Oman",
+    },
+  },
+  {
+    photo: "/story/philippines-beach.jpg", width: 771, height: 1024, place: "philippines", focus: "50% 40%",
+    highlight: ["Philippines"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "El Nido beach", it: "Spiaggia di El Nido" },
+    text: {
+      en: "Arms up on an El Nido beach with limestone cliffs behind us",
+      it: "Braccia alzate su una spiaggia di El Nido con le scogliere di calcare dietro di noi",
+    },
+  },
+  {
+    photo: "/story/philippines-viewpoint.jpg", width: 768, height: 1024, place: "philippines", focus: "50% 35%",
+    highlight: ["Philippines"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "El Nido viewpoint", it: "Belvedere di El Nido" },
+    text: {
+      en: "Helmets on at an El Nido cliff viewpoint over the bay",
+      it: "Caschi in testa al belvedere sulla baia di El Nido",
+    },
+  },
+  {
+    photo: "/story/philippines-canyoneering.jpg", width: 1024, height: 768, place: "philippines", focus: "50% 45%",
+    highlight: ["Philippines"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "Kawasan Falls", it: "Cascate di Kawasan" },
+    text: {
+      en: "Kawasan canyoneering — laughing in the waterfall splash",
+      it: "Canyoneering a Kawasan — ridiamo sotto lo spruzzo della cascata",
+    },
+  },
+  {
+    photo: "/story/italy-amalfi.jpg", width: 1400, height: 1054, place: "italy", focus: "50% 55%",
+    highlight: ["Italy"],
+    date: { en: "Summer", it: "Estate" },
+    caption: { en: "Amalfi boat", it: "Barca ad Amalfi" },
+    text: {
+      en: "Boat day on the Amalfi coast with the town stacked up the cliff",
+      it: "Giornata in barca sulla costiera amalfitana con il paese arrampicato sulla scogliera",
+    },
+  },
+  {
+    photo: "/story/italy-venice.jpg", width: 1050, height: 1400, place: "italy", focus: "50% 50%",
+    highlight: ["Italy"],
+    date: { en: "Summer", it: "Estate" },
+    caption: { en: "Venice gondola", it: "Gondola a Venezia" },
+    text: {
+      en: "Gondola selfie under the Rialto Bridge",
+      it: "Selfie in gondola sotto il Ponte di Rialto",
+    },
+  },
+  {
+    photo: "/story/italy-ridge.jpg", width: 933, height: 1400, place: "italy", focus: "50% 60%",
+    highlight: ["Italy"],
+    date: { en: "Summer", it: "Estate" },
+    caption: { en: "Mountain ridge", it: "Cresta di montagna" },
+    text: {
+      en: "Holding hands on a rocky ridge with a sheer face behind us",
+      it: "Mani intrecciate su una cresta rocciosa con una parete a picco dietro di noi",
+    },
+  },
+  {
+    photo: "/story/italy-bike.jpg", width: 768, height: 1024, place: "italy", focus: "45% 35%",
+    highlight: ["Italy"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "Dolomites bike path", it: "Ciclabile delle Dolomiti" },
+    text: {
+      en: "Bike-path selfie in the Dolomites — sunny hills and a long paved trail",
+      it: "Selfie sulla ciclabile delle Dolomiti — colline al sole e una lunga pista asfaltata",
+    },
+  },
+  {
+    photo: "/story/italy-dolomites-lift.jpg", width: 682, height: 1024, place: "italy", focus: "50% 38%",
+    highlight: ["Italy"],
+    date: { en: "2025", it: "2025" },
+    caption: { en: "Dolomites lift", it: "Sollevamento in Dolomiti" },
+    text: {
+      en: "Lift and kiss on a Dolomites ridge with the peak behind us",
+      it: "Sollevamento e bacio su una cresta delle Dolomiti con la cima alle spalle",
+    },
+  },
+  {
+    photo: "/story/finland-helsinki.jpg", width: 1054, height: 1400, place: "helsinki", focus: "50% 40%",
+    highlight: ["Finland"],
+    date: { en: "Summer", it: "Estate" },
+    caption: { en: "Helsinki Cathedral", it: "Cattedrale di Helsinki" },
+    text: {
+      en: "Selfie on the cathedral steps with the Helsinki sign behind us",
+      it: "Selfie sui gradini della cattedrale con il cartello Helsinki dietro di noi",
+    },
+  },
+  {
+    photo: "/story/finland-jetski.jpg", width: 1050, height: 1400, place: "helsinki", focus: "40% 50%",
+    highlight: ["Finland"],
+    date: { en: "Summer", it: "Estate" },
+    caption: { en: "Finland jet ski", it: "Jet ski in Finlandia" },
+    text: {
+      en: "Jet-ski selfie on open Finnish water",
+      it: "Selfie in jet ski sulle acque aperte finlandesi",
+    },
+  },
+  {
+    photo: "/story/finland-suomenlinna.jpg", width: 1024, height: 768, place: "helsinki", focus: "45% 40%",
+    highlight: ["Finland"],
+    date: { en: "Summer", it: "Estate" },
+    caption: { en: "Suomenlinna cafe", it: "Caffè a Suomenlinna" },
+    text: {
+      en: "Cafe selfie at Suomenlinna with Vesikko across the water",
+      it: "Selfie al caffè di Suomenlinna con il Vesikko dall’altra parte dell’acqua",
+    },
+  },
+  {
+    photo: "/story/finland-tampere.jpg", width: 1024, height: 768, place: "helsinki", focus: "50% 40%",
+    highlight: ["Finland"],
+    date: { en: "Summer", it: "Estate" },
+    caption: { en: "Tampere", it: "Tampere" },
+    text: {
+      en: "Selfie at the Tampere Finland sign in the town square",
+      it: "Selfie al cartello Tampere Finland in piazza",
+    },
+  },
+  {
+    photo: "/story/engagement-park.jpg", width: 683, height: 1024, place: "boston", focus: "50% 40%",
     date: { en: "October 2025", it: "Ottobre 2025" },
     caption: { en: "October 2025", it: "Ottobre 2025" },
     text: {
-      en: "The engagement in Boston commons! Ricky plans a surprise engagement party and brunch😍",
+      en: "The engagement in Boston Common! Ricky plans a surprise engagement party and brunch😍",
       it: "Il fidanzamento a Boston Common! Ricky organizza a sorpresa una festa di fidanzamento e un brunch😍",
     },
   },
   {
-    photo: "/story/12-new-york.jpg", width: 1050, height: 1400, place: "new-york", focus: "50% 45%",
+    photo: "/story/12-new-york.jpg", width: 768, height: 1024, place: "new-york", focus: "50% 42%",
     date: { en: "June 2026", it: "Giugno 2026" },
     caption: { en: "June 2026", it: "Giugno 2026" },
     text: {
@@ -198,20 +555,26 @@ export const TIMELINE: StoryMoment[] = [
   },
 ];
 
-/** Six story beats on the Our Story page reel (same photos/copy as the matching TIMELINE entries). */
+/** Six story beats on the Our Story page reel (same copy as TIMELINE; engagement uses color while globe keeps park B&W). */
 const STORY_REEL_PHOTOS = [
   "/story/01-san-francisco.jpg", // when we met
   "/story/03-los-angeles.jpg", // LA trip
   "/story/06-boston.jpg", // moving to Boston
   "/story/08-first-home.jpg", // buying first place
-  "/story/engagement.jpg", // engagement
+  "/story/engagement.jpg", // engagement (color; TIMELINE primary stays engagement-park for Boston globe)
   "/story/12-new-york.jpg", // move to NY
 ] as const;
 
+/** TIMELINE photo that owns the engagement beat when the reel shows a different (color) frame. */
+const STORY_REEL_PHOTO_ALIASES: Partial<Record<(typeof STORY_REEL_PHOTOS)[number], string>> = {
+  "/story/engagement.jpg": "/story/engagement-park.jpg",
+};
+
 export const STORY_REEL: StoryMoment[] = STORY_REEL_PHOTOS.map((photo) => {
-  const moment = TIMELINE.find((m) => m.photo === photo);
-  if (!moment) throw new Error(`STORY_REEL missing timeline photo: ${photo}`);
-  return moment;
+  const lookup = STORY_REEL_PHOTO_ALIASES[photo] ?? photo;
+  const moment = TIMELINE.find((m) => m.photo === lookup);
+  if (!moment) throw new Error(`STORY_REEL missing timeline photo: ${lookup}`);
+  return photo === moment.photo ? moment : { ...moment, photo };
 });
 
 /** Every unique place pinned on the story globe (from the full timeline, not only the reel). */
@@ -262,6 +625,30 @@ export function momentsForPlace(id: PlaceId): StoryMoment[] {
     }
   }
   return secondary;
+}
+
+/** Flat photo list for a pin (each TIMELINE moment + its also[] prints), for globe paging. */
+export function photosForPlace(id: PlaceId): Pick<StoryMoment, "photo" | "focus" | "caption" | "width" | "height">[] {
+  const seen = new Set<string>();
+  const out: Pick<StoryMoment, "photo" | "focus" | "caption" | "width" | "height">[] = [];
+  for (const m of momentsForPlace(id)) {
+    const entries: typeof out = [
+      { photo: m.photo, focus: m.focus, caption: m.caption, width: m.width, height: m.height },
+      ...(m.also ?? []).map((a) => ({
+        photo: a.photo,
+        focus: a.focus,
+        caption: a.caption,
+        width: a.width,
+        height: a.height,
+      })),
+    ];
+    for (const e of entries) {
+      if (seen.has(e.photo)) continue;
+      seen.add(e.photo);
+      out.push(e);
+    }
+  }
+  return out;
 }
 
 /** Photos for the film strip that aren't story moments (every TIMELINE photo is added automatically). */

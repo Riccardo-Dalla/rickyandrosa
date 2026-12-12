@@ -1,10 +1,20 @@
+// 11Dec2026 - Used Composer via Cursor to flush mobile StoryReel title against film (drop cream gap)
+// 11Dec2026 - Used Composer via Cursor to place Our Story title above reel + slow in-view auto-roll
 // 11Dec2026 - Used Composer via Cursor to equalize reel card heights and drop card outlines
 // 11Dec2026 - Used Composer via Cursor to add a homepage-style horizontal scroll-snap story reel
+// 11Dec2026 - Used Composer via Cursor to double StoryReel auto-roll speed
+// 11Dec2026 - Used Composer via Cursor to drop Riccardo & Rosa eyebrow; restore title bottom space for y descender
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import { pinyonScript } from "@/lib/fonts";
 import { STORY_REEL } from "@/lib/ourStoryTimeline";
+
+/** Slow continuous roll while the strip is on screen (~px/s). */
+const AUTO_PX_PER_SEC = 56;
+/** After the user lets go, wait before auto-roll resumes. */
+const RESUME_MS = 1400;
 
 /** Sprocket holes along a film edge: rounded cut-outs in the section colour. */
 const HOLES = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'%3E%3Crect x='8' y='5' width='15' height='10.5' rx='1.6' fill='%23F7F4F1'/%3E%3C/svg%3E")`;
@@ -24,23 +34,122 @@ function Holes() {
 
 /**
  * Horizontal story reel under the globe: same film look as the home teaser,
- * but swipeable scroll-snap cards for the six beats (not auto-scrolling).
+ * swipeable scroll-snap cards for the six beats, slow auto-roll when in view.
  */
 export function StoryReel() {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
+  const sectionEl = useRef<HTMLElement>(null);
+  const stripEl = useRef<HTMLOListElement>(null);
+  const inView = useRef(false);
+  const interacting = useRef(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const section = sectionEl.current;
+    const strip = stripEl.current;
+    if (!section || !strip) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView.current = entry.isIntersecting && entry.intersectionRatio > 0.2;
+      },
+      { threshold: [0, 0.2, 0.5] },
+    );
+    io.observe(section);
+
+    const pauseForUser = () => {
+      interacting.current = true;
+      if (resumeTimer.current) clearTimeout(resumeTimer.current);
+      // Snap while the user is in control
+      strip.style.scrollSnapType = "x mandatory";
+    };
+
+    const scheduleResume = () => {
+      if (resumeTimer.current) clearTimeout(resumeTimer.current);
+      resumeTimer.current = setTimeout(() => {
+        interacting.current = false;
+        // Continuous roll: drop snap so it does not fight the scrollLeft increments
+        strip.style.scrollSnapType = "none";
+      }, RESUME_MS);
+    };
+
+    const onPointerDown = () => pauseForUser();
+    const onPointerUp = () => scheduleResume();
+    const onWheel = () => {
+      pauseForUser();
+      scheduleResume();
+    };
+
+    strip.addEventListener("pointerdown", onPointerDown);
+    strip.addEventListener("pointerup", onPointerUp);
+    strip.addEventListener("pointercancel", onPointerUp);
+    strip.addEventListener("pointerleave", onPointerUp);
+    strip.addEventListener("wheel", onWheel, { passive: true });
+    strip.addEventListener("touchstart", onPointerDown, { passive: true });
+    strip.addEventListener("touchend", onPointerUp);
+
+    // Start without snap so the first auto-roll is smooth
+    strip.style.scrollSnapType = "none";
+
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (inView.current && !interacting.current) {
+        const max = strip.scrollWidth - strip.clientWidth;
+        if (max > 1) {
+          let next = strip.scrollLeft + AUTO_PX_PER_SEC * dt;
+          if (next >= max - 0.5) next = 0;
+          strip.scrollLeft = next;
+        }
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      if (resumeTimer.current) clearTimeout(resumeTimer.current);
+      strip.removeEventListener("pointerdown", onPointerDown);
+      strip.removeEventListener("pointerup", onPointerUp);
+      strip.removeEventListener("pointercancel", onPointerUp);
+      strip.removeEventListener("pointerleave", onPointerUp);
+      strip.removeEventListener("wheel", onWheel);
+      strip.removeEventListener("touchstart", onPointerDown);
+      strip.removeEventListener("touchend", onPointerUp);
+      strip.style.scrollSnapType = "";
+    };
+  }, []);
 
   return (
     <section
+      ref={sectionEl}
       id="story-reel"
-      className="overflow-x-clip bg-[#F7F4F1] pb-16 pt-4 sm:pb-20 sm:pt-6"
+      className="overflow-x-clip bg-[#F7F4F1] pb-16 pt-2 sm:pb-20 sm:pt-4"
       aria-label={locale === "it" ? "La nostra storia" : "Our story"}
     >
+      <header className="mx-auto mb-3 max-w-3xl px-6 text-center sm:mb-8">
+        <h1 className={`${pinyonScript.className} text-[3.5rem] leading-[1.15] text-rr-green sm:text-[4.5rem]`}>
+          {t.ourStory.ourStory}
+        </h1>
+      </header>
+
       <div className="relative left-1/2 w-[106vw] -translate-x-1/2 select-none [-webkit-touch-callout:none]">
         <div className="-rotate-1 bg-[linear-gradient(180deg,#2b2218_0%,#17130e_14%,#14110d_86%,#2b2218_100%)] py-1 shadow-[0_24px_48px_-22px_rgba(31,58,46,0.6),inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(255,255,255,0.07)]">
           <div className="relative overflow-hidden">
             <div className="[--p:12.8125px] sm:[--p:24.0625px] lg:[--p:30.625px]">
               <Holes />
-              <ol className="flex items-stretch snap-x snap-mandatory gap-2.5 overflow-x-auto px-[11vw] py-1 [scrollbar-width:none] sm:px-[18vw] lg:px-[22vw] [&::-webkit-scrollbar]:hidden">
+              <ol
+                ref={stripEl}
+                className="flex items-stretch gap-2.5 overflow-x-auto px-[11vw] py-1 [scrollbar-width:none] sm:px-[18vw] lg:px-[22vw] [&::-webkit-scrollbar]:hidden"
+              >
                 {STORY_REEL.map((moment, i) => (
                   <li
                     key={moment.photo}

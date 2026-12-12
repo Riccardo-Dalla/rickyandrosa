@@ -1,3 +1,17 @@
+// 11Dec2026 - Used Composer via Cursor to center incomplete last polaroid row (flex-wrap justify-center)
+// 11Dec2026 - Used Composer via Cursor to pin-anchor all place polaroids (drop high stage-center grid)
+// 11Dec2026 - Used Composer via Cursor to lowercase Our story in globe aria-label
+// 11Dec2026 - Used Composer via Cursor to drop Our Story title from globe (title now sits above StoryReel)
+// 11Dec2026 - Used Composer via Cursor to add Our adventures title above globe intro tagline
+// 11Dec2026 - Used Composer via Cursor to enlarge pin dots + darken land/sea; fan/grid polaroids; clamp glow
+// 11Dec2026 - Used Composer via Cursor to shrink Our Story globe pin dots ~25% (keep under-disc + cream stroke)
+// 11Dec2026 - Used Composer via Cursor to match singles globe drag/momentum/auto-spin; ignore pager pointer capture
+// 11Dec2026 - Used Composer via Cursor to show all place polaroids at once (fan/grid); clamp glow inside canvas
+// 11Dec2026 - Used Composer via Cursor to zoom globe out (0.54→0.46); restore pin labels; pin-side photo pager
+// 11Dec2026 - Used Composer via Cursor to zoom globe in (radius 0.42→0.54); country caption + multi-moment pager
+// 11Dec2026 - Used Composer via Cursor to hide date/text caption under the globe when a pin is selected
+// 11Dec2026 - Used Composer via Cursor to remove Drag / Trascina hint under Our Story globe
+// 11Dec2026 - Used Composer via Cursor to drop pin labels; anchor polaroids below the selected city pin
 // 11Dec2026 - Used Composer via Cursor to show TIMELINE polaroids when a globe city pin is selected
 // 11Dec2026 - Used Composer via Cursor to add homepage-style scroll arrow and drop the intro vertical line
 // 11Dec2026 - Used Composer via Cursor to make the Our Story globe free-spin + drag (canvas 2D, no WebGL)
@@ -12,23 +26,37 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world110 from "world-atlas/countries-110m.json";
 import { Polaroid } from "@/components/story/Polaroid";
-import { useI18n } from "@/lib/i18n/context";
 import { pinyonScript } from "@/lib/fonts";
+import { useI18n } from "@/lib/i18n/context";
 import {
   GLOBE_PLACE_IDS,
   PLACES,
   STORY_COPY,
-  momentsForPlace,
+  photosForPlace,
+  placePinLabel,
   type PlaceId,
-  type StoryMoment,
 } from "@/lib/ourStoryTimeline";
 
-const GOLD = "#C5A47E";
-const ROTATE_DEG_PER_SEC = 8;
+const GOLD = "#E3C78A";
+const GOLD_CORE = "#C5A47E";
+/** ~singles InteractiveGlobe ROTATE_SPEED 0.002 rad/frame @60fps → ~6.9°/s */
+const ROTATE_DEG_PER_SEC = 7;
 const LERP_SPEED = 0.04;
 const FRICTION = 0.96;
 const MIN_VELOCITY = 0.0002;
 const TILT_LAT = 26;
+/**
+ * Orthographic scale as a fraction of min(canvas W,H).
+ * Diameter = 2 * frac * size — must stay < 1 or the sphere clips the square canvas.
+ * 0.42 original; 0.54 clipped; 0.46 fits sphere with ~8% padding.
+ * Halo wants GLOW_OUTER_MUL * radius but is clamped to the canvas edge so it never squares off.
+ */
+const GLOBE_RADIUS_FRAC = 0.46;
+const GLOW_OUTER_MUL = 1.18;
+const GLOW_INNER_MUL = 0.98;
+const PIN_R = 5;
+const PIN_R_SELECTED = 6.75;
+const PIN_HIT = 28;
 
 type Country = { name: string; shape: GeoPermissibleObjects; lng: number; lat: number; radius: number };
 
@@ -59,9 +87,9 @@ const GRATICULE = geoGraticule10();
 
 const PINS = GLOBE_PLACE_IDS.map((id) => ({ id, ...PLACES[id] }));
 
+const soloWidth = "w-[min(40vw,170px)] sm:w-[min(32vw,220px)]";
 const pairWidth = "w-[min(38vw,165px)] sm:w-[min(29vw,210px)]";
 const trioWidth = "w-[min(29vw,125px)] sm:w-[min(22vw,170px)]";
-const soloWidth = "w-[min(40vw,170px)] sm:w-[min(32vw,220px)]";
 
 function wrapDelta(a: number, b: number) {
   let d = b - a;
@@ -70,107 +98,41 @@ function wrapDelta(a: number, b: number) {
   return d;
 }
 
-/** Polaroids for the selected city — pin-anchored, or centred when the moment uses a region fit / big also set. */
-function PlacePolaroids({ moment, locale }: { moment: StoryMoment; locale: "en" | "it" }) {
-  const extras = moment.also ?? [];
-  const many = extras.length > 3;
-  const centered = Boolean(moment.fit) || many;
-  const prints = many
-    ? [{ m: moment as Pick<StoryMoment, "photo" | "focus" | "caption">, k: -1 }, ...extras.map((extra, k) => ({ m: extra, k }))]
-    : [...extras.map((extra, k) => ({ m: extra, k })), { m: moment as Pick<StoryMoment, "photo" | "focus" | "caption">, k: -1 }];
+type PlacePhoto = ReturnType<typeof photosForPlace>[number];
+
+/** All polaroids for the selected place at once — fan for 2–3, wrap-grid for 4+; incomplete last row centered. */
+function PlacePolaroids({ photos, locale }: { photos: PlacePhoto[]; locale: "en" | "it" }) {
+  if (!photos.length) return null;
+  const n = photos.length;
+  const many = n > 3;
+  // Flex wrap + justify-center: leftover 1–2 on last row sit under middle of full rows (CSS grid left-aligns orphans).
+  const manyCell = "w-[calc((100%-4vw)/3)] sm:w-[calc((100%-2.25rem)/4)]";
 
   return (
     <div
-      className={
-        centered
-          ? "pointer-events-none absolute left-1/2 top-[28%] z-20 -translate-x-1/2 -translate-y-1/2"
-          : "pointer-events-none absolute left-0 top-0 z-20 will-change-transform"
-      }
-      style={
-        centered
-          ? undefined
-          : { transform: "translate(calc(var(--pin-x, -999px) - 50%), calc(var(--pin-y, -999px) - 100% - 22px))" }
-      }
+      className="pointer-events-none absolute left-0 top-0 z-20 will-change-transform"
+      style={{
+        transform: "translate(calc(var(--pin-x, -999px) - 50%), calc(var(--pin-y, -999px) + 18px))",
+      }}
       aria-hidden="true"
     >
       <div
         className={
           many
-            ? "grid w-[92vw] max-w-[520px] grid-cols-4 items-end gap-[2vw] sm:gap-3"
+            ? "flex w-[min(92vw,520px)] flex-wrap items-end justify-center gap-[2vw] sm:gap-3"
             : "flex items-end justify-center gap-[2vw] sm:gap-3"
         }
       >
-        {prints.map(({ m, k }) => {
-          const size = many ? "w-full" : extras.length ? (extras.length > 1 ? trioWidth : pairWidth) : soloWidth;
-          const tiltClass = !extras.length ? "rotate-2" : k === -1 ? "rotate-2" : k % 2 ? "rotate-1" : "-rotate-3";
+        {photos.map((p, k) => {
+          const size = n === 1 ? soloWidth : n === 2 ? pairWidth : many ? manyCell : trioWidth;
+          const tiltClass = n === 1 ? "rotate-2" : k % 2 ? "rotate-1" : "-rotate-3";
           return (
-            <div key={m.photo} className={`${tiltClass} ${size} animate-[fade-in-up_320ms_ease-out]`}>
-              <Polaroid moment={m} locale={locale} className="w-full" />
+            <div key={p.photo} className={`${tiltClass} ${size} animate-[fade-in-up_320ms_ease-out]`}>
+              <Polaroid moment={p} locale={locale} className="w-full" />
             </div>
           );
         })}
       </div>
-    </div>
-  );
-}
-
-/** Date, story text, and optional pager when several moments share one city. */
-function PlaceDetail({
-  placeId,
-  moments,
-  index,
-  onIndex,
-  locale,
-}: {
-  placeId: PlaceId;
-  moments: StoryMoment[];
-  index: number;
-  onIndex: (i: number) => void;
-  locale: "en" | "it";
-}) {
-  if (!moments.length) return null;
-  const moment = moments[Math.min(index, moments.length - 1)]!;
-  const label = PLACES[placeId].label;
-
-  return (
-    <div className="relative z-10 mx-auto max-w-lg px-5 pb-1 pt-3 text-center sm:pt-4">
-      <p className="font-sans text-[10px] font-medium uppercase tracking-[0.28em] text-[#F7F4F1]/55">{label}</p>
-      <p className={`${pinyonScript.className} mt-1 text-[2.4rem] leading-[1.05] text-[#e9d3a8] sm:text-[3.2rem]`}>
-        {moment.date[locale]}
-      </p>
-      <p className="mt-2 font-serif text-[0.95rem] leading-snug text-[#F7F4F1]/90 sm:text-lg">{moment.text[locale]}</p>
-      {moments.length > 1 ? (
-        <div className="mt-3 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            aria-label={locale === "it" ? "Momento precedente" : "Previous moment"}
-            onClick={() => onIndex((index - 1 + moments.length) % moments.length)}
-            className="px-2 py-1 font-sans text-lg text-[#F7F4F1]/70 transition-colors hover:text-[#E3C78A]"
-          >
-            ‹
-          </button>
-          <div className="flex gap-1.5">
-            {moments.map((m, i) => (
-              <button
-                key={m.photo}
-                type="button"
-                aria-label={`${m.date[locale]}`}
-                aria-current={i === index ? "true" : undefined}
-                onClick={() => onIndex(i)}
-                className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-[#E3C78A]" : "w-1.5 bg-[#F7F4F1]/35 hover:bg-[#F7F4F1]/55"}`}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label={locale === "it" ? "Momento successivo" : "Next moment"}
-            onClick={() => onIndex((index + 1) % moments.length)}
-            className="px-2 py-1 font-sans text-lg text-[#F7F4F1]/70 transition-colors hover:text-[#E3C78A]"
-          >
-            ›
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -186,17 +148,16 @@ export function StoryGlobe() {
   const velocityRef = useRef(0);
   const lastMoveTimeRef = useRef(0);
   const selectedRef = useRef<PlaceId | null>(null);
+  const localeRef = useRef(locale);
   const [selected, setSelected] = useState<PlaceId | null>(null);
-  const [momentIndex, setMomentIndex] = useState(0);
   const [failed, setFailed] = useState(false);
 
-  const selectedMoments = selected ? momentsForPlace(selected) : [];
-  const activeMoment =
-    selectedMoments.length > 0 ? selectedMoments[Math.min(momentIndex, selectedMoments.length - 1)]! : null;
+  localeRef.current = locale;
+  const selectedPhotos = selected ? photosForPlace(selected) : [];
+  const hasPhotos = selectedPhotos.length > 0;
 
   useEffect(() => {
     selectedRef.current = selected;
-    setMomentIndex(0);
     if (selected) {
       targetLngRef.current = PLACES[selected].lng;
     } else {
@@ -249,14 +210,14 @@ export function StoryGlobe() {
       const size = Math.min(W, H);
       const cx = W / 2;
       const cy = H / 2;
-      const radius = size * 0.42;
+      const radius = size * GLOBE_RADIUS_FRAC;
       const projection = geoOrthographic()
         .translate([cx, cy])
         .scale(radius)
         .rotate([-lngRef.current, -TILT_LAT, 0])
         .clipAngle(90);
       let best: PlaceId | null = null;
-      let bestDist = 22;
+      let bestDist = PIN_HIT;
       for (const pin of PINS) {
         if (geoDistance([pin.lng, pin.lat], [lngRef.current, TILT_LAT]) > Math.PI / 2 - 0.03) continue;
         const xy = projection([pin.lng, pin.lat]);
@@ -272,7 +233,10 @@ export function StoryGlobe() {
 
     let dragTravel = 0;
 
+    // Match singles InteractiveGlobe: drag → momentum → idle auto-spin; pin select holds longitude.
     const onPointerDown = (e: PointerEvent) => {
+      // Same as singles: pager/buttons own the gesture; do not start a globe drag.
+      if ((e.target as HTMLElement).closest("button, [data-globe-pager]")) return;
       draggingRef.current = true;
       dragTravel = 0;
       pointerXRef.current = e.clientX;
@@ -291,9 +255,9 @@ export function StoryGlobe() {
       lastMoveTimeRef.current = now;
       dragTravel += Math.abs(dx);
       const size = Math.max(1, Math.min(W, H));
+      // Same gain as singles (dx / (size * 0.25)); Story stores degrees, singles stores radians.
       const instantVelocity = dt > 0 ? dx / (size * 0.25) / (dt / 16) : 0;
       velocityRef.current = velocityRef.current * 0.3 + instantVelocity * 0.7;
-      // Pointer drag in screen space → longitude (same feel as the singles globe, without WebGL)
       lngRef.current -= (dx / (size * 0.25)) * (180 / Math.PI);
     };
 
@@ -308,12 +272,13 @@ export function StoryGlobe() {
       const timeSinceLastMove = performance.now() - lastMoveTimeRef.current;
       if (timeSinceLastMove > 80) velocityRef.current = 0;
 
-      // Short press = pin select / deselect; does not drive the reel under the globe
+      // Short press = pin select / deselect (singles uses HTML pin buttons; we hit-test the canvas)
       if (dragTravel < 8) {
         const hit = hitTest(e.clientX, e.clientY);
         setSelected((cur) => (hit ? (cur === hit ? null : hit) : null));
         return;
       }
+      // After a fling with a pin selected, re-engage lerp toward that pin (singles keeps targetPhi set)
       if (selectedRef.current) {
         targetLngRef.current = PLACES[selectedRef.current].lng;
       }
@@ -338,7 +303,7 @@ export function StoryGlobe() {
       const size = Math.min(W, H);
       const cx = W / 2;
       const cy = H / 2;
-      const radius = size * 0.42;
+      const radius = size * GLOBE_RADIUS_FRAC;
       const viewLng = lngRef.current;
       const viewLat = TILT_LAT;
 
@@ -350,24 +315,28 @@ export function StoryGlobe() {
         .precision(1);
       const path = geoPath(projection, ctx);
 
-      const glow = ctx.createRadialGradient(cx, cy, radius * 0.98, cx, cy, radius * 1.18);
-      glow.addColorStop(0, "rgba(197,164,126,0.22)");
+      // Glow must stay inside the canvas bitmap (overflow:visible cannot save canvas pixels).
+      const glowOuter = Math.min(radius * GLOW_OUTER_MUL, size * 0.5 - 1.5);
+      const glowInner = Math.min(radius * GLOW_INNER_MUL, glowOuter * 0.9);
+      const glow = ctx.createRadialGradient(cx, cy, glowInner, cx, cy, glowOuter);
+      glow.addColorStop(0, "rgba(227,199,138,0.28)");
       glow.addColorStop(1, "rgba(197,164,126,0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.18, 0, Math.PI * 2);
+      ctx.arc(cx, cy, glowOuter, 0, Math.PI * 2);
       ctx.fill();
 
+      // Slightly darker sea so gold pins read clearly
       const sea = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.35, radius * 0.1, cx, cy, radius);
-      sea.addColorStop(0, "#2a5240");
-      sea.addColorStop(1, "#1b3629");
+      sea.addColorStop(0, "#1f3f31");
+      sea.addColorStop(1, "#14281f");
       ctx.fillStyle = sea;
       ctx.beginPath();
       path(SPHERE);
       ctx.fill();
 
       ctx.lineWidth = 0.6;
-      ctx.strokeStyle = "rgba(247,244,241,0.07)";
+      ctx.strokeStyle = "rgba(247,244,241,0.06)";
       ctx.beginPath();
       path(GRATICULE);
       ctx.stroke();
@@ -375,8 +344,9 @@ export function StoryGlobe() {
       const countries = fine ?? coarse;
       const farthest = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy));
       const seen = farthest >= radius ? Math.PI / 2 : Math.asin(farthest / radius);
-      ctx.fillStyle = "#F1ECE4";
-      ctx.strokeStyle = "rgba(120,100,70,0.35)";
+      // Warmer-muted land (was bright cream) so pins pop
+      ctx.fillStyle = "#D4C8B4";
+      ctx.strokeStyle = "rgba(80,65,45,0.4)";
       ctx.lineWidth = 0.7;
       ctx.beginPath();
       for (const c of countries) {
@@ -387,6 +357,7 @@ export function StoryGlobe() {
 
       const centre: [number, number] = [viewLng, viewLat];
       const sel = selectedRef.current;
+      const loc = localeRef.current;
       let pinX = "-999px";
       let pinY = "-999px";
       PINS.forEach((pin) => {
@@ -394,29 +365,40 @@ export function StoryGlobe() {
         const xy = projection([pin.lng, pin.lat]);
         if (!xy) return;
         const isNow = sel === pin.id;
+        const r = isNow ? PIN_R_SELECTED : PIN_R;
         if (isNow) {
           pinX = `${xy[0]}px`;
           pinY = `${xy[1]}px`;
-          ctx.fillStyle = "rgba(197,164,126,0.35)";
+          ctx.fillStyle = "rgba(227,199,138,0.45)";
           ctx.beginPath();
-          ctx.arc(xy[0], xy[1], 13, 0, Math.PI * 2);
+          ctx.arc(xy[0], xy[1], r + 8, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = GOLD;
-        ctx.strokeStyle = "#F7F4F1";
-        ctx.lineWidth = 2;
+        // Dark under-disc + bright gold + cream ring
+        ctx.fillStyle = "rgba(20,40,31,0.55)";
         ctx.beginPath();
-        ctx.arc(xy[0], xy[1], isNow ? 7 : 5, 0, Math.PI * 2);
+        ctx.arc(xy[0], xy[1], r + 1.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = isNow ? GOLD : GOLD_CORE;
+        ctx.beginPath();
+        ctx.arc(xy[0], xy[1], r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#F7F4F1";
+        ctx.lineWidth = isNow ? 2.5 : 2;
+        ctx.beginPath();
+        ctx.arc(xy[0], xy[1], r, 0, Math.PI * 2);
         ctx.stroke();
+        // Pin label: US → city; else country. Above pin so polaroids below stay clear.
         if (isNow) {
+          const text = placePinLabel(pin.id, loc);
           ctx.font = "600 12px Inter, system-ui, sans-serif";
           ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
           ctx.lineWidth = 4;
           ctx.strokeStyle = "rgba(241,236,228,0.95)";
           ctx.fillStyle = "#1F3A2E";
-          ctx.strokeText(pin.label, xy[0], xy[1] + 26);
-          ctx.fillText(pin.label, xy[0], xy[1] + 26);
+          ctx.strokeText(text, xy[0], xy[1] - r - 8);
+          ctx.fillText(text, xy[0], xy[1] - r - 8);
         }
       });
       // Polaroid overlay anchors to the selected pin via CSS vars on the stage
@@ -429,6 +411,7 @@ export function StoryGlobe() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
+      // Idle loop mirrors singles: drag → friction coast → lerp to pin → else auto-spin
       if (draggingRef.current) {
         // lng updated by pointer events
       } else if (Math.abs(velocityRef.current) > MIN_VELOCITY) {
@@ -468,7 +451,7 @@ export function StoryGlobe() {
   if (failed) {
     return (
       <section className="relative bg-rr-green px-6 pb-16 pt-24 text-center">
-        <IntroText locale={locale} eyebrow={t.ourStory.riccardoRosa} title={t.ourStory.ourStory} />
+        <IntroText locale={locale} />
       </section>
     );
   }
@@ -476,31 +459,19 @@ export function StoryGlobe() {
   return (
     <section className="relative bg-rr-green pt-20">
       <div className="pointer-events-none relative z-10 px-6 pt-[4svh] text-center sm:pt-[6svh]">
-        <IntroText locale={locale} eyebrow={t.ourStory.riccardoRosa} title={t.ourStory.ourStory} />
+        <IntroText locale={locale} />
       </div>
 
       <div
         ref={stageEl}
-        className="relative mx-auto aspect-square w-[min(92vw,520px)] cursor-grab touch-none active:cursor-grabbing sm:w-[min(80vw,560px)]"
-        aria-label={locale === "it" ? "Globo interattivo della nostra storia" : "Interactive Our Story globe"}
+        className="relative mx-auto aspect-square w-[min(92vw,520px)] cursor-grab overflow-visible touch-pan-y active:cursor-grabbing sm:w-[min(80vw,560px)]"
+        aria-label={locale === "it" ? "Globo interattivo della nostra storia" : "Interactive Our story globe"}
       >
         <canvas ref={canvasEl} className="absolute inset-0 h-full w-full" aria-hidden="true" />
-        {activeMoment ? <PlacePolaroids key={`${selected}-${activeMoment.photo}`} moment={activeMoment} locale={locale} /> : null}
+        {hasPhotos ? (
+          <PlacePolaroids key={selected ?? "none"} photos={selectedPhotos} locale={locale} />
+        ) : null}
       </div>
-
-      <p className="pt-2 text-center font-sans text-[10px] font-medium uppercase tracking-[0.28em] text-[#F7F4F1]/55">
-        {locale === "it" ? "Trascina · tocca un luogo" : "Drag · tap a place"}
-      </p>
-
-      {selected && activeMoment ? (
-        <PlaceDetail
-          placeId={selected}
-          moments={selectedMoments}
-          index={momentIndex}
-          onIndex={setMomentIndex}
-          locale={locale}
-        />
-      ) : null}
 
       {/* Scroll down to the reel — same cue as the homepage hero */}
       <div className="flex justify-center pb-2 pt-4 sm:pb-4 sm:pt-6">
@@ -534,12 +505,14 @@ export function StoryGlobe() {
   );
 }
 
-function IntroText({ locale, eyebrow, title }: { locale: "en" | "it"; eyebrow: string; title: string }) {
+function IntroText({ locale }: { locale: "en" | "it" }) {
+  const { t } = useI18n();
   return (
-    <>
-      <p className="font-sans text-[10px] font-medium uppercase tracking-[0.35em] text-[#F7F4F1]/80">{eyebrow}</p>
-      <h1 className={`${pinyonScript.className} mt-2 text-[3.8rem] leading-[1.05] text-[#F7F4F1] sm:text-[6rem]`}>{title}</h1>
-      <p className="mx-auto mt-3 max-w-md font-serif text-lg text-[#F7F4F1]/85 sm:text-xl">{STORY_COPY.intro[locale]}</p>
-    </>
+    <div className="mx-auto max-w-md">
+      <h2 className={`${pinyonScript.className} text-[3.2rem] leading-[1.15] text-[#F7F4F1] sm:text-[4rem]`}>
+        {t.ourStory.ourAdventures}
+      </h2>
+      <p className="mt-3 font-serif text-lg text-[#F7F4F1]/85 sm:text-xl">{STORY_COPY.intro[locale]}</p>
+    </div>
   );
 }

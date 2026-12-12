@@ -12,6 +12,10 @@
 // 11Dec2026 - Used Composer via Cursor to add calendar-title emojis for welcome and Sardinia
 // 11Dec2026 - Used Composer via Cursor to replace parking-confirm FAQ copy with ample venue parking
 // 11Dec2026 - Used Composer via Cursor to remove details-coming-soon copy
+// 11Dec2026 - Used Composer via Cursor to restore original for-her/for-him dress-code copy from f60a378
+// 11Dec2026 - Used Composer via Cursor to set welcome-party description to cocktails and gelato
+// 11Dec2026 - Used Composer via Cursor to add ourStory.ourAdventures copy for globe intro title
+// 11Dec2026 - Used Composer via Cursor to lowercase Our story display titles
 
 /** One FAQ entry: answer paragraphs, plus an optional link under them. */
 export type FaqItem = { q: string; a: string[]; link?: { label: string; href: string } };
@@ -25,7 +29,7 @@ const en = {
     events: "Events",
     hotels: "Hotels",
     bolognaGuide: "Bologna Guide",
-    ourStory: "Our Story",
+    ourStory: "Our story",
     reverseRegistry: "Registry",
     faq: "FAQ",
     rsvp: "RSVP",
@@ -94,7 +98,8 @@ const en = {
 
   ourStory: {
     riccardoRosa: "Riccardo & Rosa",
-    ourStory: "Our Story",
+    ourStory: "Our story",
+    ourAdventures: "Our adventures",
     subtitle: "The moments that brought us here",
     cta: "Read our story",
     milestones: [
@@ -165,20 +170,20 @@ const en = {
       welcome: {
         title: "Cocktail attire",
         her: "A cocktail or midi dress, a chic jumpsuit, or dressy separates.",
-        him: "A suit, or a blazer with tailored trousers. Tie optional.",
-        tip: "It's June in Bologna: breathable fabrics like linen and silk will keep you comfortable.",
+        him: "A suit, or a blazer with tailored trousers. Breathable fabrics like linen recommended. Tie optional.",
+        tip: "",
       },
       ceremony: {
         title: "Summer formal",
-        her: "A maxi or midi dress in mid-tones, deep colors, or soft pastels. Texture and pattern are welcome. Please skip white (even in prints) and pink; those are for the bridal party.",
-        him: "Lean into the garden feel with a green, pastel, or linen suit, or keep it classic in navy or grey. Dress shoes or loafers. Ties optional; please skip a traditional black suit.",
-        tip: "Part of the evening is outdoors on the villa lawn: block heels or wedges help, and a light layer for later is smart.",
+        her: "A floor-length gown, or an elegant midi or cocktail dress. Block heels or wedges are your friend on the lawn, and bring a light layer for later.",
+        him: "A suit, or a blazer with tailored trousers. Breathable fabrics like linen recommended. Tie optional.",
+        tip: "",
       },
     } as Record<string, { title: string; her: string; him: string; tip: string }>,
     list: {
       welcome: {
         name: "Welcome Party",
-        description: "An evening in the heart of Bologna to welcome everyone, with great cocktails and gelato.",
+        description: "An evening in the heart of Bologna to welcome everyone with cocktails and gelato.",
         when: "Friday, June 18",
         venue: "Palazzo Strazzaroli, Bologna",
         dressCode: "Dress code: cocktail attire",

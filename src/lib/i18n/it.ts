@@ -14,13 +14,17 @@ import type { Translations } from "./en";
 // 11Dec2026 - Used Composer via Cursor to add calendar-title emojis for welcome and Sardinia
 // 11Dec2026 - Used Composer via Cursor to replace parking-confirm FAQ copy with ample venue parking
 // 11Dec2026 - Used Composer via Cursor to remove details-coming-soon copy
+// 11Dec2026 - Used Composer via Cursor to restore original for-her/for-him dress-code copy from f60a378
+// 11Dec2026 - Used Composer via Cursor to set welcome-party description to cocktails and gelato
+// 11Dec2026 - Used Composer via Cursor to add ourStory.ourAdventures copy for globe intro title
+// 11Dec2026 - Used Composer via Cursor to lowercase nostra storia display titles
 const it: Translations = {
   nav: {
     home: "Home",
     events: "Eventi",
     hotels: "Hotel",
     bolognaGuide: "Guida a Bologna",
-    ourStory: "La Nostra Storia",
+    ourStory: "La nostra storia",
     reverseRegistry: "Registry",
     faq: "FAQ",
     rsvp: "RSVP",
@@ -89,7 +93,8 @@ const it: Translations = {
 
   ourStory: {
     riccardoRosa: "Riccardo & Rosa",
-    ourStory: "La Nostra Storia",
+    ourStory: "La nostra storia",
+    ourAdventures: "Le nostre avventure",
     subtitle: "I momenti che ci hanno portato fin qui",
     cta: "Leggi la nostra storia",
     milestones: [
@@ -160,20 +165,20 @@ const it: Translations = {
       welcome: {
         title: "Cocktail",
         her: "Un abito da cocktail o midi, una jumpsuit elegante, o due pezzi raffinati.",
-        him: "Un abito, oppure blazer e pantaloni sartoriali. Cravatta facoltativa.",
-        tip: "A Bologna a giugno fa caldo: tessuti traspiranti come lino e seta sono la scelta migliore.",
+        him: "Un abito, oppure blazer e pantaloni sartoriali. Tessuti traspiranti come il lino consigliati. Cravatta facoltativa.",
+        tip: "",
       },
       ceremony: {
         title: "Formale estivo",
-        her: "Un abito maxi o midi nei mezzi toni, nei colori decisi o nei pastelli. Texture e fantasie sono le benvenute. Evitate il bianco (anche a fantasia) e il rosa: sono riservati al corteo nuziale.",
-        him: "Entrate nello spirito del giardino con un abito verde, pastello o in lino, oppure restate classici con blu navy o grigio. Scarpe eleganti o mocassini. Cravatta facoltativa; meglio evitare l'abito nero tradizionale.",
-        tip: "Parte della serata sarà all'aperto sul prato della villa: meglio tacchi larghi o zeppe, e uno strato leggero per più tardi.",
+        her: "Un abito lungo, oppure un abito midi o da cocktail elegante. Sul prato, tacchi larghi o zeppe sono i vostri alleati, e portate uno strato leggero per più tardi.",
+        him: "Un abito, oppure blazer e pantaloni sartoriali. Tessuti traspiranti come il lino consigliati. Cravatta facoltativa.",
+        tip: "",
       },
     } as Record<string, { title: string; her: string; him: string; tip: string }>,
     list: {
       welcome: {
         name: "Festa di Benvenuto",
-        description: "Una serata nel cuore di Bologna per dare il benvenuto a tutti, tra ottimi cocktail e gelato.",
+        description: "Una serata nel cuore di Bologna per dare il benvenuto a tutti con cocktail e gelato.",
         when: "Venerdì 18 giugno",
         venue: "Palazzo Strazzaroli, Bologna",
         dressCode: "Dress code: cocktail",
