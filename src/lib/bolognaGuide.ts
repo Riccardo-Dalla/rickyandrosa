@@ -1,6 +1,7 @@
 // 28Nov2026 - Used Claude Code to add Bologna guide places with Google place IDs for the map
 // 29Nov2026 - Used Claude Code to add the "Bologna in One Day" walking itinerary
 // 03Dec2026 - Used Claude Code to add a photo (Wikimedia Commons) for each sightseeing pop-up
+// 11Dec2026 - Used Composer via Cursor to put sightseeing first in guide category order
 
 export type GuideCategory = "restaurants" | "gelato" | "sights";
 
@@ -16,7 +17,7 @@ export interface GuidePlace {
   lng: number;
 }
 
-export const GUIDE_CATEGORIES: GuideCategory[] = ["restaurants", "gelato", "sights"];
+export const GUIDE_CATEGORIES: GuideCategory[] = ["sights", "restaurants", "gelato"];
 
 /** Pin + accent colors per category, from the R&R design system. */
 export const CATEGORY_STYLE: Record<GuideCategory, { pin: string; icon: string }> = {

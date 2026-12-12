@@ -8,6 +8,9 @@
 // 30Nov2026 - Used Claude Code to flip a card by tapping anywhere on it, and flip it back by tapping anywhere else
 // 10Dec2026 - Used Composer via Cursor to replace dress-code copy with a mood-board collage
 // 11Dec2026 - Used Composer via Cursor to split welcome text-only vs Summer formal look rows
+// 11Dec2026 - Used Composer via Cursor to make event descriptions full-width non-italic; drop dress-code underline
+// 11Dec2026 - Used Composer via Cursor to drop text-balance so event descriptions wrap to full card width
+// 11Dec2026 - Used Composer via Cursor to stretch invitation frame and drop max-w-xs/text-balance so descriptions fill card width
 "use client";
 
 import { useEffect, useState } from "react";
@@ -145,11 +148,12 @@ export function EventsSection() {
                   }}
                   className={`${paper} h-full p-2.5 ${ideas ? "cursor-pointer" : ""} transition-transform duration-500 ease-out [backface-visibility:hidden] [grid-area:1/1] hover:-translate-y-1 sm:p-3`}
                 >
-                  <div className={`${frame} @container flex h-full flex-col items-center px-5 py-6 text-center lg:px-8 lg:py-8`}>
+                  {/* items-stretch so body copy can use full interior width; center only the mark + chrome */}
+                  <div className={`${frame} @container flex h-full flex-col items-stretch px-5 py-6 text-center lg:px-8 lg:py-8`}>
                     {/* Line drawing from the deck, in green ink via a mask */}
                     <div
                       aria-hidden="true"
-                      className="h-16 w-full max-w-[180px] bg-rr-green/80 lg:h-24 lg:max-w-[240px]"
+                      className="mx-auto h-16 w-full max-w-[180px] bg-rr-green/80 lg:h-24 lg:max-w-[240px]"
                       style={{
                         WebkitMaskImage: `url(${event.illustration})`,
                         maskImage: `url(${event.illustration})`,
@@ -164,7 +168,7 @@ export function EventsSection() {
 
                     {/* Sized to the card so even the longest name stays on one line */}
                     <h2
-                      className={`${pinyonScript.className} mt-4 whitespace-nowrap text-[min(3rem,10.5cqi)] leading-[1.1] text-rr-green lg:mt-5`}
+                      className={`${pinyonScript.className} mt-4 self-center whitespace-nowrap text-[min(3rem,10.5cqi)] leading-[1.1] text-rr-green lg:mt-5`}
                     >
                       {copy?.name}
                     </h2>
@@ -178,7 +182,7 @@ export function EventsSection() {
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1 font-serif text-[17px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green"
+                        className="mt-1 inline-flex items-center gap-1 self-center font-serif text-[17px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green"
                       >
                         {copy?.venue}
                         <ExternalArrow className="h-3 w-3 text-rr-gold" />
@@ -188,7 +192,7 @@ export function EventsSection() {
                     )}
 
                     {copy?.description && (
-                      <p className="mx-auto mt-3 max-w-xs text-balance font-serif text-[15px] italic leading-snug text-rr-green/75 lg:max-w-sm lg:text-base">
+                      <p className="mt-3 w-full max-w-none text-wrap font-serif text-[15px] leading-snug text-rr-green/75 lg:text-base">
                         {copy.description}
                       </p>
                     )}
@@ -198,11 +202,9 @@ export function EventsSection() {
                         type="button"
                         onClick={() => toggle(event.id)}
                         aria-label={`${copy.dressCode}: ${e.dressCodeIdeas}`}
-                        className="group mt-2.5 inline-flex items-center gap-1.5 font-serif text-[15px] italic text-rr-green/85 transition-colors hover:text-rr-green lg:text-base"
+                        className="group mt-2.5 inline-flex items-center gap-1.5 self-center font-serif text-[15px] italic text-rr-green/85 transition-colors hover:text-rr-green lg:text-base"
                       >
-                        <span className="underline decoration-rr-gold/60 underline-offset-[5px] group-hover:decoration-rr-green">
-                          {copy.dressCode}
-                        </span>
+                        <span>{copy.dressCode}</span>
                         <span aria-hidden="true" className="not-italic text-[15px] leading-none text-rr-gold">
                           ↻
                         </span>

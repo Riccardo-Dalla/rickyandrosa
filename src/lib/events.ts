@@ -2,6 +2,7 @@
 // 29Nov2026 - Used Claude Code to add wedding-weekend event data (venues, calendar times)
 // 10Dec2026 - Used Composer via Cursor to drop unused inspoPhotos; dress-code collage lives in /public/dress-code
 // 11Dec2026 - Used Composer via Cursor to note ceremony Summer formal looks; welcome is text-only
+// 11Dec2026 - Used Composer via Cursor to rename venue to Palazzo Strazzaroli
 
 export interface WeddingEvent {
   /** Stable key; also used to look up translated copy in t.events.list */
@@ -30,7 +31,7 @@ export const WEDDING_EVENTS: WeddingEvent[] = [
     id: "welcome",
     illustration: "/events/welcome-skyline.png",
     venue: {
-      name: "Palazzo degli Strazzaroli",
+      name: "Palazzo Strazzaroli",
       placeId: "ChIJBb-jib7Uf0cR4UhBDHptbew",
       lat: 44.4944369,
       lng: 11.346475,
@@ -38,7 +39,7 @@ export const WEDDING_EVENTS: WeddingEvent[] = [
     },
     // Fri 18 June 2027; time not announced yet, so an all-day entry
     calendar: { kind: "allDay", startDate: "20270618", endDateExclusive: "20270619" },
-    calendarLocation: "Palazzo degli Strazzaroli, Piazza di Porta Ravegnana 1c, Bologna",
+    calendarLocation: "Palazzo Strazzaroli, Piazza di Porta Ravegnana 1c, Bologna",
   },
   {
     id: "ceremony",

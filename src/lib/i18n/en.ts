@@ -6,7 +6,12 @@
 // 10Dec2026 - Used Composer via Cursor to drop dress-code her/him body copy for collage
 // 11Dec2026 - Used Composer via Cursor to restore dress-code copy; rename ceremony to Summer formal
 // 11Dec2026 - Used Composer via Cursor to rename one-day guide CTA to "Only have one day"
+// 11Dec2026 - Used Composer via Cursor to end oneDay.cta with question mark
 // 11Dec2026 - Used Composer via Cursor to set Hotel Touring note with mailto link
+// 11Dec2026 - Used Composer via Cursor to rename venue to Palazzo Strazzaroli
+// 11Dec2026 - Used Composer via Cursor to add calendar-title emojis for welcome and Sardinia
+// 11Dec2026 - Used Composer via Cursor to replace parking-confirm FAQ copy with ample venue parking
+// 11Dec2026 - Used Composer via Cursor to remove details-coming-soon copy
 
 /** One FAQ entry: answer paragraphs, plus an optional link under them. */
 export type FaqItem = { q: string; a: string[]; link?: { label: string; href: string } };
@@ -37,7 +42,6 @@ const en = {
     wedding: "Wedding",
     dateShort: "June 19 2027",
     city: "Bologna",
-    detailsToCome: "Details to come",
     muteMusic: "Mute music",
     scrollDown: "Scroll down",
     rsvpReminder: "Don't forget to",
@@ -176,9 +180,9 @@ const en = {
         name: "Welcome Party",
         description: "An evening in the heart of Bologna to welcome everyone, with great cocktails and gelato.",
         when: "Friday, June 18",
-        venue: "Palazzo degli Strazzaroli, Bologna",
+        venue: "Palazzo Strazzaroli, Bologna",
         dressCode: "Dress code: cocktail attire",
-        calendarTitle: "Rosa & Riccardo: Welcome Party",
+        calendarTitle: "Rosa & Riccardo: Welcome Party 🥂",
       },
       ceremony: {
         name: "Wedding Celebration",
@@ -190,11 +194,11 @@ const en = {
       },
       sardinia: {
         name: "Post-Wedding Adventure",
-        description: "A few days by the sea in Sardinia for anyone who wants to keep the party going. Details coming soon.",
+        description: "A few days by the sea in Sardinia for anyone who wants to keep the party going.",
         when: "Monday–Thursday, June 21–24",
         venue: "Sardinia",
         dressCode: "",
-        calendarTitle: "Rosa & Riccardo: Sardinia",
+        calendarTitle: "Rosa & Riccardo: Sardinia 🏖️",
       },
     } as Record<string, { name: string; description: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
   },
@@ -286,7 +290,7 @@ const en = {
     oneDay: {
       title: "Bologna in One Day",
       intro: "Only have one day to experience Bologna? Here's our recommended itinerary.",
-      cta: "Only have one day",
+      cta: "Only have one day?",
       ctaHint: "Here's our recommended itinerary",
       walk: "Walk it in Google Maps",
       sections: { morning: "Morning", lunch: "Lunch", afternoon: "Afternoon", aperitivo: "Aperitivo", dinner: "Dinner" } as Record<string, string>,
@@ -526,7 +530,7 @@ const en = {
       },
       {
         q: "What are the details for Sardinia?",
-        a: ["From Monday, June 21 to Thursday, June 24, we'll spend a few days by the sea in Sardinia with anyone who wants to join. The place and hotel details are coming soon. Please help us plan by submitting your RSVP as soon as you can."],
+        a: ["From Monday, June 21 to Thursday, June 24, we'll spend a few days by the sea in Sardinia with anyone who wants to join. Please help us plan by submitting your RSVP as soon as you can."],
       },
       {
         q: "What time should we arrive at the ceremony?",
@@ -543,7 +547,7 @@ const en = {
       {
         q: "Can I drive to the wedding venue?",
         a: [
-          "Yes, you can. Villa Benni is at Via Saragozza 210, just outside the historic center at the foot of the hills. We'll confirm parking details soon.",
+          "Yes, you can. Villa Benni is at Via Saragozza 210, just outside the historic center at the foot of the hills. There is ample parking at the venue.",
           "If you rent a car, note that Bologna's historic center is a limited traffic zone (ZTL) watched by cameras, and rental cars that enter it get fined. Check whether your hotel can register your plate.",
         ],
       },

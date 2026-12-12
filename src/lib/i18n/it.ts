@@ -1,6 +1,7 @@
 import type { Translations } from "./en";
 
 // 11Dec2026 - Used Composer via Cursor to rename one-day guide CTA to "Hai solo un giorno"
+// 11Dec2026 - Used Composer via Cursor to end oneDay.cta with question mark
 // 30Nov2026 - Used Claude Code to add the FAQ page copy
 // 28Nov2026 - Used Claude Code to rewrite the Bologna guide copy (restaurants, gelato, sights, foods)
 // 22Oct2026 - Used Composer via Cursor to add homepage dateShort/city copy keys
@@ -9,6 +10,10 @@ import type { Translations } from "./en";
 // 10Dec2026 - Used Composer via Cursor to drop dress-code her/him body copy for collage
 // 11Dec2026 - Used Composer via Cursor to restore dress-code copy; rename ceremony to Summer formal
 // 11Dec2026 - Used Composer via Cursor to set Hotel Touring note with mailto link
+// 11Dec2026 - Used Composer via Cursor to rename venue to Palazzo Strazzaroli
+// 11Dec2026 - Used Composer via Cursor to add calendar-title emojis for welcome and Sardinia
+// 11Dec2026 - Used Composer via Cursor to replace parking-confirm FAQ copy with ample venue parking
+// 11Dec2026 - Used Composer via Cursor to remove details-coming-soon copy
 const it: Translations = {
   nav: {
     home: "Home",
@@ -32,7 +37,6 @@ const it: Translations = {
     wedding: "Matrimonio",
     dateShort: "19 Giugno 2027",
     city: "Bologna",
-    detailsToCome: "Dettagli in arrivo",
     muteMusic: "Disattiva audio",
     scrollDown: "Scorri giù",
     rsvpReminder: "Non dimenticate di rispondere",
@@ -171,9 +175,9 @@ const it: Translations = {
         name: "Festa di Benvenuto",
         description: "Una serata nel cuore di Bologna per dare il benvenuto a tutti, tra ottimi cocktail e gelato.",
         when: "Venerdì 18 giugno",
-        venue: "Palazzo degli Strazzaroli, Bologna",
+        venue: "Palazzo Strazzaroli, Bologna",
         dressCode: "Dress code: cocktail",
-        calendarTitle: "Rosa & Riccardo: Festa di Benvenuto",
+        calendarTitle: "Rosa & Riccardo: Festa di Benvenuto 🥂",
       },
       ceremony: {
         name: "Matrimonio",
@@ -189,7 +193,7 @@ const it: Translations = {
         when: "Lunedì 21 – giovedì 24 giugno",
         venue: "Sardegna",
         dressCode: "",
-        calendarTitle: "Rosa & Riccardo: Sardegna",
+        calendarTitle: "Rosa & Riccardo: Sardegna 🏖️",
       },
     } as Record<string, { name: string; description: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
   },
@@ -281,7 +285,7 @@ const it: Translations = {
     oneDay: {
       title: "Bologna in un Giorno",
       intro: "Avete solo un giorno per vivere Bologna? Ecco il nostro itinerario consigliato.",
-      cta: "Hai solo un giorno",
+      cta: "Hai solo un giorno?",
       ctaHint: "Ecco il nostro itinerario consigliato",
       walk: "Percorrilo su Google Maps",
       sections: { morning: "Mattina", lunch: "Pranzo", afternoon: "Pomeriggio", aperitivo: "Aperitivo", dinner: "Cena" } as Record<string, string>,
@@ -521,7 +525,7 @@ const it: Translations = {
       },
       {
         q: "Quali sono i dettagli per la Sardegna?",
-        a: ["Da lunedì 21 a giovedì 24 giugno passeremo qualche giorno al mare in Sardegna con chi vorrà unirsi. Luogo e hotel in arrivo. Aiutateci a organizzarci inviando il vostro RSVP il prima possibile."],
+        a: ["Da lunedì 21 a giovedì 24 giugno passeremo qualche giorno al mare in Sardegna con chi vorrà unirsi. Aiutateci a organizzarci inviando il vostro RSVP il prima possibile."],
       },
       {
         q: "A che ora dobbiamo arrivare alla cerimonia?",
@@ -538,7 +542,7 @@ const it: Translations = {
       {
         q: "Posso arrivare in auto al luogo del matrimonio?",
         a: [
-          "Sì, si può. Villa Benni è in Via Saragozza 210, appena fuori dal centro storico, ai piedi dei colli. Vi confermeremo presto i dettagli sul parcheggio.",
+          "Sì, si può. Villa Benni è in Via Saragozza 210, appena fuori dal centro storico, ai piedi dei colli. C'è ampio parcheggio presso la location.",
           "Se noleggiate un'auto, attenzione: il centro storico di Bologna è una zona a traffico limitato (ZTL) controllata da telecamere, e le auto a noleggio che vi entrano vengono multate. Chiedete al vostro hotel se può registrare la targa.",
         ],
       },
