@@ -8,6 +8,7 @@
 // 22Oct2026 - Used Composer via Cursor to wire Playfair Display CSS variable on root layout
 // 22Oct2026 - Used Composer via Cursor to wire Montserrat CSS variable on root layout
 // 22Oct2026 - Used Composer via Cursor to wire Forum CSS variable on root layout
+// 16Dec2026 - Used Composer via Cursor to wire Bodoni Moda for hero invite caps
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import {
@@ -15,6 +16,7 @@ import {
   inter,
   greatVibes,
   forum,
+  bodoniModa,
   pinyonScript,
   parisienne,
   italianno,
@@ -93,7 +95,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://assets.rsvpify.com" crossOrigin="anonymous" />
       </head>
       <body
-        className={`${spectral.variable} ${inter.variable} ${greatVibes.variable} ${forum.variable} ${pinyonScript.variable} ${parisienne.variable} ${italianno.variable} ${allura.variable} ${playfairDisplay.variable} antialiased`}
+        className={`${spectral.variable} ${inter.variable} ${greatVibes.variable} ${forum.variable} ${bodoniModa.variable} ${pinyonScript.variable} ${parisienne.variable} ${italianno.variable} ${allura.variable} ${playfairDisplay.variable} antialiased`}
       >
         <script
           dangerouslySetInnerHTML={{

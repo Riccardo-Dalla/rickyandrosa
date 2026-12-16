@@ -11,6 +11,7 @@
 // 16Dec2026 - Used Composer via Cursor to swap RSVP→hotels editorial divider for WaveEdge squiggle
 // 16Dec2026 - Used Composer via Cursor to restore plus icon on Touring Details button
 // 16Dec2026 - Used Composer via Cursor to put WaveEdge at green→cream hotels boundary
+// 16Dec2026 - Used Composer via Cursor to show Touring photo in Details GuideModal
 "use client";
 
 import { useState } from "react";
@@ -220,6 +221,19 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
               >
                 {detailsHotel.name}
               </h3>
+              {(photos[detailsHotel.id]?.url || detailsHotel.photoUrl) && (
+                // eslint-disable-next-line @next/next/no-img-element -- same hotel card photo (local or Google)
+                <img
+                  src={photos[detailsHotel.id]?.url || detailsHotel.photoUrl}
+                  alt={detailsHotel.name}
+                  className="mt-4 aspect-[3/2] w-full rounded-xl object-cover"
+                  style={
+                    detailsHotel.photoPosition
+                      ? { objectPosition: detailsHotel.photoPosition }
+                      : undefined
+                  }
+                />
+              )}
               <TouringDetails
                 paragraphs={detailsCopy.details}
                 emailLabel={detailsCopy.detailsEmailLabel}

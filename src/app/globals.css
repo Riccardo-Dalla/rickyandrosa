@@ -27,6 +27,14 @@
 /* 22Oct2026 - Used Composer via Cursor to widen hero title fluid clamp on mobile */
 /* 22Oct2026 - Used Composer via Cursor to fade hero video plane ~25% via black overlay */
 /* 22Oct2026 - Used Composer via Cursor to set hero-video-fade to 20% and remove hero-scrim */
+/* 16Dec2026 - Used Composer via Cursor to match hero type to save-the-date (script + Bodoni caps) */
+/* 16Dec2026 - Used Composer via Cursor to strengthen hero invite text-shadow for bright video */
+/* 16Dec2026 - Used Composer via Cursor to set hero & in Great Vibes (names stay Pinyon) */
+/* 16Dec2026 - Used Composer via Cursor to scale hero & to ~x-height vs Pinyon caps */
+/* 16Dec2026 - Used Composer via Cursor to lower hero & onto names baseline */
+/* 16Dec2026 - Used Composer via Cursor to align hero & to bottom of title row */
+/* 16Dec2026 - Used Composer via Cursor to restore hero & Playfair italic + title tracking from before today */
+/* 16Dec2026 - Used Composer via Cursor to restore Rosa & Riccardo title CSS from 567bbcf (~1 week ago) */
 
 :root {
   --color-ivory: #FAF7F2;
@@ -192,7 +200,7 @@ body {
 }
 
 /* Hero title — font from heroTitleFont (HERO_TITLE_FONT in fonts.ts). White + dark shadow, one line.
-   Min must stay below preferred vw so phones can shrink (4.875rem floor was desktop-sized).
+   Restored from 567bbcf (2026-12-01). Min below preferred vw so phones can shrink.
    Mobile bias: ~3rem / 12.5vw so names read wider; desktop max unchanged. */
 .hero-title {
   font-size: clamp(3rem, 12.5vw + 0.35rem, 10.125rem);
@@ -236,13 +244,35 @@ body {
   line-height: 1;
 }
 
+/* Soft dark glow for invite caps (today’s Bodoni WEDDING + date/place) */
+.hero-wedding-line,
+.hero-details-line {
+  text-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.95),
+    0 1px 3px rgba(0, 0, 0, 0.85),
+    0 2px 12px rgba(0, 0, 0, 0.65),
+    0 4px 24px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(0, 0, 0, 0.35);
+}
+
+/* WEDDING — Bodoni Moda Didot caps, generous tracking (invite secondary) */
 .hero-wedding-line {
-  font-size: clamp(0.7rem, 2vw + 0.35rem, 1.22rem);
-  font-weight: 700;
-  letter-spacing: clamp(0.1em, 0.35vw + 0.08em, 0.22em);
+  margin: 0;
+  font-size: clamp(0.78rem, 1.9vw + 0.4rem, 1.35rem);
+  font-weight: 500;
+  letter-spacing: clamp(0.28em, 0.55vw + 0.2em, 0.48em);
   text-transform: uppercase;
   color: #fff;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Date + place — same Bodoni caps, slightly smaller, tracked out */
+.hero-details-line {
+  margin: 0;
+  font-size: clamp(0.62rem, 1.55vw + 0.3rem, 1.05rem);
+  font-weight: 400;
+  letter-spacing: clamp(0.22em, 0.45vw + 0.16em, 0.4em);
+  text-transform: uppercase;
+  color: #fff;
 }
 
 .hero-rsvp-pill {

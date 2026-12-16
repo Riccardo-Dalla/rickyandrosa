@@ -1,3 +1,6 @@
+// 16Dec2026 - Used Composer via Cursor to soften StoryGlobe pin bounce (3.6s, sin^4)
+// 16Dec2026 - Used Composer via Cursor to restore StoryGlobe gold pins + slower sin² bounce
+// 16Dec2026 - Used Composer via Cursor to draw StoryGlobe map-pin markers with slow bounce
 // 16Dec2026 - Used Composer via Cursor to reset StoryGlobe zoom/rotation on zoom-out + leave viewport
 // 16Dec2026 - Used Composer via Cursor to fix StoryGlobe zoom (undefined reduce killed RAF)
 // 16Dec2026 - Used Composer via Cursor to soft-coral StoryGlobe pins + wheel/pinch/dblclick zoom
@@ -42,10 +45,10 @@ import {
   type PlaceId,
 } from "@/lib/ourStoryTimeline";
 
-/** Soft coral (rr-blush) — brand palette; pops on green sea better than yellow/gold. */
-const PIN_IDLE = "#E7C2BC";
-/** Deeper rose for selected pin (rr rose) so idle/selected stay distinct. */
-const PIN_SELECTED = "#C9A0A0";
+/** Brand gold (--color-rr-gold) for idle map pins. */
+const PIN_IDLE = "#C5A47E";
+/** Brighter gold for selected pin (prior GOLD variant). */
+const PIN_SELECTED = "#E3C78A";
 /** Per-frame lerp at 60fps; applied time-scaled in the tick so low FPS does not stutter. */
 const LERP_SPEED = 0.032;
 const FRICTION = 0.965;
@@ -74,12 +77,40 @@ const ZOOM_WHEEL_SENS = 0.00135;
 const ZOOM_DBLCLICK_STEP = 1.28;
 const GLOW_OUTER_MUL = 1.18;
 const GLOW_INNER_MUL = 0.98;
-const PIN_R = 7;
-const PIN_R_SELECTED = 9;
+/** Map-pin head radius (idle / selected). Tip sits on the geo point. */
+const PIN_R = 6.5;
+const PIN_R_SELECTED = 8;
+/** Tip-to-head-center length as multiple of head radius (~classic teardrop). */
+const PIN_TIP_MUL = 2.45;
 const PIN_HIT = 28;
+/** Soft idle hop: period seconds, amplitude px upward from tip rest. */
+const PIN_BOUNCE_PERIOD = 3.6;
+const PIN_BOUNCE_AMP = 2.2;
 
 function clampZoom(z: number) {
   return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+}
+
+/** Classic map-pin silhouette; tip at (tipX, tipY), head above. */
+function traceMapPin(ctx: CanvasRenderingContext2D, tipX: number, tipY: number, headR: number) {
+  const tipLen = headR * PIN_TIP_MUL;
+  const cx = tipX;
+  const cy = tipY - tipLen;
+  ctx.beginPath();
+  ctx.moveTo(tipX, tipY);
+  ctx.bezierCurveTo(tipX - headR * 0.12, tipY - tipLen * 0.32, cx - headR, cy + headR * 0.55, cx - headR, cy);
+  ctx.arc(cx, cy, headR, Math.PI, 0, false);
+  ctx.bezierCurveTo(cx + headR, cy + headR * 0.55, tipX + headR * 0.12, tipY - tipLen * 0.32, tipX, tipY);
+  ctx.closePath();
+}
+
+function pinBounceY(nowMs: number, phaseOffset: number, reduceMotion: boolean) {
+  if (reduceMotion) return 0;
+  const t = (nowMs / 1000) * ((Math.PI * 2) / PIN_BOUNCE_PERIOD) + phaseOffset;
+  // sin^4: always lifts, flatter landings than sin², C1 at rest/apex (no abs cusp).
+  const s = Math.sin(t);
+  const s2 = s * s;
+  return -PIN_BOUNCE_AMP * (s2 * s2);
 }
 
 type Country = { name: string; shape: GeoPermissibleObjects; lng: number; lat: number; radius: number };
@@ -219,6 +250,14 @@ export function StoryGlobe() {
     let smoothPinX: number | null = null;
     let smoothPinY: number | null = null;
     let lastSelForPin: PlaceId | null = null;
+    // Bounce only when motion is OK — keep mq listener local so RAF never reads undefined.
+    let reduceMotion = false;
+    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncReduceMotion = () => {
+      reduceMotion = motionMq.matches;
+    };
+    syncReduceMotion();
+    motionMq.addEventListener("change", syncReduceMotion);
 
     const measure = () => {
       W = surface.clientWidth;
@@ -468,14 +507,14 @@ export function StoryGlobe() {
       const glowOuter = Math.min(radius * GLOW_OUTER_MUL, size * 0.5 - 1.5);
       const glowInner = Math.min(radius * GLOW_INNER_MUL, glowOuter * 0.9);
       const glow = ctx.createRadialGradient(cx, cy, glowInner, cx, cy, glowOuter);
-      glow.addColorStop(0, "rgba(231,194,188,0.32)");
-      glow.addColorStop(1, "rgba(201,160,160,0)");
+      glow.addColorStop(0, "rgba(227,199,138,0.28)");
+      glow.addColorStop(1, "rgba(197,164,126,0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(cx, cy, glowOuter, 0, Math.PI * 2);
       ctx.fill();
 
-      // Slightly darker sea so coral pins read clearly
+      // Slightly darker sea so gold pins read clearly
       const sea = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.35, radius * 0.1, cx, cy, radius);
       sea.addColorStop(0, "#1f3f31");
       sea.addColorStop(1, "#14281f");
@@ -507,47 +546,58 @@ export function StoryGlobe() {
       const centre: [number, number] = [viewLng, viewLat];
       const sel = selectedRef.current;
       const loc = localeRef.current;
+      const nowMs = performance.now();
       let pinX = "-999px";
       let pinY = "-999px";
-      PINS.forEach((pin) => {
+      PINS.forEach((pin, pinIndex) => {
         if (geoDistance([pin.lng, pin.lat], centre) > Math.PI / 2 - 0.03) return;
         const xy = projection([pin.lng, pin.lat]);
         if (!xy) return;
         const isNow = sel === pin.id;
-        const r = isNow ? PIN_R_SELECTED : PIN_R;
+        const headR = isNow ? PIN_R_SELECTED : PIN_R;
+        const tipLen = headR * PIN_TIP_MUL;
+        // Hit-test + polaroid anchor stay on geo tip; only the drawn pin hops.
+        const bounce = pinBounceY(nowMs, pinIndex * 0.85, reduceMotion);
+        const drawX = xy[0];
+        const drawY = xy[1] + bounce;
         if (isNow) {
           pinX = `${xy[0]}px`;
           pinY = `${xy[1]}px`;
-          ctx.fillStyle = "rgba(231,194,188,0.5)";
+          ctx.fillStyle = "rgba(227,199,138,0.45)";
           ctx.beginPath();
-          ctx.arc(xy[0], xy[1], r + 8, 0, Math.PI * 2);
+          ctx.arc(xy[0], xy[1], headR + 7, 0, Math.PI * 2);
           ctx.fill();
         }
-        // Dark under-disc + soft coral + cream ring (rr-blush idle / rose selected)
-        ctx.fillStyle = "rgba(20,40,31,0.7)";
+        // Ground contact shadow (fixed at tip rest) so hop reads as a jump.
+        ctx.fillStyle = "rgba(20,40,31,0.55)";
         ctx.beginPath();
-        ctx.arc(xy[0], xy[1], r + 2, 0, Math.PI * 2);
+        ctx.ellipse(xy[0], xy[1], headR * 0.55, headR * 0.28, 0, 0, Math.PI * 2);
         ctx.fill();
+        // Gold map pin + cream stroke + inner eye
         ctx.fillStyle = isNow ? PIN_SELECTED : PIN_IDLE;
-        ctx.beginPath();
-        ctx.arc(xy[0], xy[1], r, 0, Math.PI * 2);
+        traceMapPin(ctx, drawX, drawY, headR);
         ctx.fill();
         ctx.strokeStyle = "#F7F4F1";
-        ctx.lineWidth = isNow ? 2.75 : 2.25;
-        ctx.beginPath();
-        ctx.arc(xy[0], xy[1], r, 0, Math.PI * 2);
+        ctx.lineWidth = isNow ? 2.4 : 2;
+        traceMapPin(ctx, drawX, drawY, headR);
         ctx.stroke();
-        // Pin label: US → city; else country. Above pin so polaroids below stay clear.
+        const eyeR = headR * 0.38;
+        ctx.fillStyle = "#F7F4F1";
+        ctx.beginPath();
+        ctx.arc(drawX, drawY - tipLen, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+        // Pin label: US → city; else country. Above bouncing head so polaroids below stay clear.
         if (isNow) {
           const text = placePinLabel(pin.id, loc);
+          const labelY = drawY - tipLen - headR - 8;
           ctx.font = "600 12px Inter, system-ui, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "bottom";
           ctx.lineWidth = 4;
           ctx.strokeStyle = "rgba(241,236,228,0.95)";
           ctx.fillStyle = "#1F3A2E";
-          ctx.strokeText(text, xy[0], xy[1] - r - 8);
-          ctx.fillText(text, xy[0], xy[1] - r - 8);
+          ctx.strokeText(text, drawX, labelY);
+          ctx.fillText(text, drawX, labelY);
         }
       });
       // Polaroid overlay anchors to the selected pin via CSS vars on the stage.
@@ -629,6 +679,7 @@ export function StoryGlobe() {
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
+      motionMq.removeEventListener("change", syncReduceMotion);
       ro.disconnect();
       io.disconnect();
       stage.removeEventListener("pointerdown", onPointerDown);

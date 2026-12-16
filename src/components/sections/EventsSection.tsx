@@ -10,6 +10,7 @@
 // 16Dec2026 - Used Composer via Cursor to drop dress-code card flip; static Formal label + 4:30
 // 16Dec2026 - Used Composer via Cursor to tighten events bottom so RSVP continues same green
 // 16Dec2026 - Used Composer via Cursor to equalize event card heights via flex stretch
+// 16Dec2026 - Used Composer via Cursor to pull RSVP closer under event cards
 "use client";
 
 import { useState } from "react";
@@ -53,7 +54,7 @@ export function EventsSection() {
   const [menuCardId, setMenuCardId] = useState<string | null>(null);
 
   return (
-    <HomeSection id="events" contentClassName="!pb-8 lg:!pb-12">
+    <HomeSection id="events" contentClassName="!pb-4 lg:!pb-6">
         <SectionHeader eyebrow={e.eyebrow} title={e.title} />
 
         <div className="grid items-stretch gap-4 md:grid-cols-2 lg:gap-8 xl:grid-cols-3">

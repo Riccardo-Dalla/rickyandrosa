@@ -47,18 +47,26 @@
 // 16Dec2026 - Used Composer via Cursor to cache-bust Daymaniyat hero clip after rock-lettering blur
 // 16Dec2026 - Used Composer via Cursor to cache-bust after milder (0.2×) rock-lettering blur
 // 16Dec2026 - Used Composer via Cursor to cache-bust after right-side rocks-only milder blur
+// 16Dec2026 - Used Composer via Cursor to match hero typography to save-the-date invite
+// 16Dec2026 - Used Composer via Cursor to restore thinner hero scroll arrow stroke/size
+// 16Dec2026 - Used Composer via Cursor to keep Daymaniyat and El Nido hero clips out of first three shuffle slots
+// 16Dec2026 - Used Composer via Cursor to cache-bust after last-R-and-A-only rock blur
+// 16Dec2026 - Used Composer via Cursor to restore Pinyon Script for Rosa & Riccardo names
+// 16Dec2026 - Used Composer via Cursor to style hero & alone in Great Vibes (flourished glyph)
+// 16Dec2026 - Used Composer via Cursor to restore Rosa & Riccardo title amp/tracking from before Great Vibes pass
+// 16Dec2026 - Used Composer via Cursor to restore Rosa & Riccardo names markup/CSS from 567bbcf (~1 week ago)
 "use client";
 
 import { useState, useEffect, useRef, useCallback, type SyntheticEvent } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { useI18n } from "@/lib/i18n/context";
-import { heroTitleFont, forum } from "@/lib/fonts";
+import { heroTitleFont, heroDisplaySerif } from "@/lib/fonts";
 
 let homeHasAnimated = false;
 
 const MEDIA_BASE = "https://media.rickyandrosa.com";
 /** Bumps when hero MP4s change so browsers drop old immutable caches. */
-const HERO_CACHE_BUST = "v=20261216c";
+const HERO_CACHE_BUST = "v=20261216d";
 /** Fleetwood Mac — “I want to be with you everywhere”. Upload via `npm run upload-media`. */
 const HOME_MUSIC = `${MEDIA_BASE}/everywhere.mp3`;
 
@@ -73,7 +81,7 @@ function heroSrc(file: string) {
 }
 
 /** Bumps when the poster JPGs change. */
-const HERO_POSTER_CACHE_BUST = "p=20261216c";
+const HERO_POSTER_CACHE_BUST = "p=20261216d";
 
 /** Still of the clip (hero-videos/posters/<name>.jpg), shown only when autoplay is blocked. */
 function heroPoster(videoSrc: string) {
@@ -109,15 +117,50 @@ function shuffleArray<T>(arr: T[]): T[] {
   return shuffled;
 }
 
+/** Never open the hero on these clips — keep them at index ≥ 3 after shuffle. */
+const DEFERRED_OPENER_FILES = new Set([
+  "GH010152_1773561192800.mp4", // El Nido, Philippines
+  "IMG2659_00000300.mp4", // Daymaniyat Islands, Oman
+]);
+const DEFERRED_OPENER_MIN_INDEX = 3;
+
+function heroFileName(video: HeroVideo): string {
+  return video.src.split("/").pop()!.split("?")[0];
+}
+
+function isDeferredOpener(video: HeroVideo): boolean {
+  return DEFERRED_OPENER_FILES.has(heroFileName(video));
+}
+
+/** After Fisher–Yates, swap Daymaniyat / El Nido out of slots 0–2 into later free slots. */
+function enforceDeferredOpeners(queue: HeroVideo[]): HeroVideo[] {
+  const out = [...queue];
+  for (let i = 0; i < DEFERRED_OPENER_MIN_INDEX && i < out.length; i++) {
+    if (!isDeferredOpener(out[i])) continue;
+    const swapWith = out.findIndex(
+      (v, j) => j >= DEFERRED_OPENER_MIN_INDEX && !isDeferredOpener(v),
+    );
+    if (swapWith === -1) break;
+    [out[i], out[swapWith]] = [out[swapWith], out[i]];
+  }
+  return out;
+}
+
 /** Fully random order; later cycles reshuffle without repeating the clip just shown. */
 function buildOpeningQueue(): HeroVideo[] {
-  return shuffleArray(HERO_VIDEOS);
+  return enforceDeferredOpeners(shuffleArray(HERO_VIDEOS));
 }
 
 function reshuffleAfter(last: HeroVideo | undefined): HeroVideo[] {
-  const queue = shuffleArray(HERO_VIDEOS);
+  // Deferred openers out of 0–2 first; then avoid repeating `last` at the new head.
+  const queue = enforceDeferredOpeners(shuffleArray(HERO_VIDEOS));
   if (last && queue.length > 1 && queue[0].src === last.src) {
-    [queue[0], queue[1]] = [queue[1], queue[0]];
+    const swapWith = queue.findIndex(
+      (v, j) => j >= 1 && !isDeferredOpener(v) && v.src !== last.src,
+    );
+    if (swapWith !== -1) {
+      [queue[0], queue[swapWith]] = [queue[swapWith], queue[0]];
+    }
   }
   return queue;
 }
@@ -583,8 +626,8 @@ export function HomeHero() {
         className="absolute inset-0 z-[2] bg-[linear-gradient(to_bottom,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.1)_8%,rgba(0,0,0,0)_15%)]"
       />
 
-      {/* Title + wedding line — centered. Opacity-only entrance (no y) + reserved title min-height. */}
-      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 px-5 text-center">
+      {/* Names row from 567bbcf + today’s WEDDING / date-place Bodoni. Opacity-only entrance + title min-height. */}
+      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-5 text-center sm:gap-4">
         <motion.h1
           initial={homeHasAnimated ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -601,11 +644,18 @@ export function HomeHero() {
         <motion.p
           initial={homeHasAnimated ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.9, delay: 0.9 }}
-          className={`hero-wedding-line ${forum.className}`}
+          transition={{ duration: 0.9, delay: 0.85 }}
+          className={`hero-wedding-line ${heroDisplaySerif.className}`}
         >
           {t.home.wedding}
-          <GoldDot />
+        </motion.p>
+
+        <motion.p
+          initial={homeHasAnimated ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.9, delay: 1.05 }}
+          className={`hero-details-line ${heroDisplaySerif.className}`}
+        >
           {t.home.dateShort}
           <GoldDot />
           {t.home.city}
@@ -627,7 +677,7 @@ export function HomeHero() {
         aria-label={t.home.scrollDown}
         className="absolute bottom-1 left-1/2 z-10 -translate-x-1/2 p-2 text-white/85 transition-colors hover:text-[#E3C78A] sm:bottom-8"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} className="h-9 w-9 motion-safe:animate-[hero-scroll-hint_1.6s_ease-in-out_infinite]" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.4} className="h-8 w-8 motion-safe:animate-[hero-scroll-hint_1.6s_ease-in-out_infinite]" aria-hidden="true">
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>

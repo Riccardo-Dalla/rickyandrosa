@@ -28,6 +28,8 @@ import { HOTEL_TOURING_MAILTO } from "@/lib/hotels";
 // 11Dec2026 - Used Composer via Cursor to set welcome-party description to cocktails and gelato
 // 11Dec2026 - Used Composer via Cursor to add ourStory.ourAdventures copy for globe intro title
 // 11Dec2026 - Used Composer via Cursor to lowercase nostra storia display titles
+// 16Dec2026 - Used Composer via Cursor to capitalize Imparato in story milestone (Learned equivalent)
+// 16Dec2026 - Used Composer via Cursor to flip Our Story pretext to Rosa & Riccardo
 const it: Translations = {
   nav: {
     home: "Home",
@@ -102,7 +104,7 @@ const it: Translations = {
   },
 
   ourStory: {
-    riccardoRosa: "Riccardo & Rosa",
+    riccardoRosa: "Rosa & Riccardo",
     ourStory: "La nostra storia",
     ourAdventures: "Le nostre avventure",
     subtitle: "I momenti che ci hanno portato fin qui",
@@ -124,7 +126,7 @@ const it: Translations = {
         year: "2020",
         title: "Attraverso Tutto",
         description:
-          "Un anno che ha messo alla prova il mondo — e ci ha avvicinati. Abbiamo imparato che casa non è un posto, è una persona.",
+          "Un anno che ha messo alla prova il mondo — e ci ha avvicinati. Abbiamo Imparato che casa non è un posto, è una persona.",
       },
       {
         year: "2021",

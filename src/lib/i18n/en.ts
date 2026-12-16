@@ -25,6 +25,8 @@
 // 16Dec2026 - Used Composer via Cursor to add oneDay.dinnerOr (or) for dinner alternatives
 // 16Dec2026 - Used Composer via Cursor to drop book-ahead from oneDay dinner notes (diana, santa)
 // 16Dec2026 - Used Composer via Cursor to sync Guide sightseeing pop-ups with one-day itinerary notes
+// 16Dec2026 - Used Composer via Cursor to capitalize Learned/Fat/Red in Bologna guide + Learned in story milestone
+// 16Dec2026 - Used Composer via Cursor to flip Our Story pretext to Rosa & Riccardo
 
 import { HOTEL_TOURING_MAILTO } from "@/lib/hotels";
 
@@ -120,7 +122,7 @@ const en = {
   },
 
   ourStory: {
-    riccardoRosa: "Riccardo & Rosa",
+    riccardoRosa: "Rosa & Riccardo",
     ourStory: "Our story",
     ourAdventures: "Our adventures",
     subtitle: "The moments that brought us here",
@@ -142,7 +144,7 @@ const en = {
         year: "2020",
         title: "Through It All",
         description:
-          "A year that tested the world — and brought us closer. We learned that home isn't a place, it's a person.",
+          "A year that tested the world — and brought us closer. We Learned that home isn't a place, it's a person.",
       },
       {
         year: "2021",
@@ -274,9 +276,9 @@ const en = {
     eyebrow: "A Guide to",
     bologna: "Bologna",
     subtitle:
-      "La Dotta, La Grassa, La Rossa: the learned, the fat, the red.",
+      "La Dotta, La Grassa, La Rossa: the Learned, the Fat, the Red.",
     history: [
-      "Bologna is home to the oldest university in continuous operation in the Western world, founded in 1088. Scholars came from all over Europe to study here, which earned the city its first nickname, La Dotta: the learned.",
+      "Bologna is home to the oldest university in continuous operation in the Western world, founded in 1088. Scholars came from all over Europe to study here, which earned the city its first nickname, La Dotta: the Learned.",
       "By the 1200s nearly a hundred tower houses rose over its streets. About twenty still stand, led by the leaning Asinelli and Garisenda. The terracotta rooftops and brick palazzi make it La Rossa, and a kitchen that gave the world tortellini, ragù and mortadella makes it La Grassa.",
       "Its more than 60 km of porticoes, a UNESCO World Heritage Site since 2021, keep the city shaded in summer and dry in winter. It's a place made for walking slowly and eating well.",
     ],

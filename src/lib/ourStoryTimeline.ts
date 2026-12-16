@@ -1,3 +1,4 @@
+// 16Dec2026 - Used Composer via Cursor to crop baked beige top pad from Oct 2023 first-home (reel gap)
 // 16Dec2026 - Used Composer via Cursor to reframe StoryReel crops (LA/NYC/engagement/first-home focus)
 // 11Dec2026 - Used Composer via Cursor to drop Boston kitchen + renovation also-photos; keep Italy ridge, drop only dolomites over-shoulder
 // 11Dec2026 - Used Composer via Cursor to drop Italy dolomites over-shoulder photo; keep lift on italy pin
@@ -186,7 +187,7 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/08-first-home.jpg", width: 1050, height: 1147, place: "boston", focus: "50% 8%",
+    photo: "/story/08-first-home.jpg", width: 1050, height: 1092, place: "boston", focus: "50% 12%",
     date: { en: "October 2023", it: "Ottobre 2023" },
     caption: { en: "October 2023", it: "Ottobre 2023" },
     text: {
@@ -578,8 +579,8 @@ const STORY_REEL_PHOTO_ALIASES: Partial<Record<(typeof STORY_REEL_PHOTOS)[number
 const STORY_REEL_FOCUS: Partial<Record<(typeof STORY_REEL_PHOTOS)[number], string>> = {
   // Color engagement: faces ~40–48%, ring ~55%; park B&W focus stays on TIMELINE.
   "/story/engagement.jpg": "50% 55%",
-  // Polaroid keeps top-weighted 8%; 5:4 reel needs eyes/house peak (~45%) centered.
-  "/story/08-first-home.jpg": "50% 32%",
+  // Polaroid keeps top-weighted focus; 5:4 reel centers eyes/house peak after pad crop.
+  "/story/08-first-home.jpg": "50% 28%",
 };
 
 export const STORY_REEL: StoryMoment[] = STORY_REEL_PHOTOS.map((photo) => {

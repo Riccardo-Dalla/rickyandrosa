@@ -4,17 +4,44 @@
 // 16Dec2026 - Used Composer via Cursor to drop Pinyon RSVP heading; keep CTA only
 // 16Dec2026 - Used Composer via Cursor to restore closing cream RSVP script after FAQ
 // 16Dec2026 - Used Composer via Cursor to restyle green-tone RSVP as square gold card-inverted CTA
+// 16Dec2026 - Used Composer via Cursor to match RSVP double white frame to event cards + tighten spacing
+// 16Dec2026 - Used Composer via Cursor to add gold double hairline on green RSVP hover
+// 16Dec2026 - Used Composer via Cursor to inset RSVP double hairline like EventsSection paper+frame
+// 16Dec2026 - Used Composer via Cursor to tighten green RSVP outer padding before white hairline
+// 16Dec2026 - Used Composer via Cursor to match green RSVP colors to EventsSection paper+frame (not inverted)
+// 16Dec2026 - Used Composer via Cursor to set RSVP CTA labels in Bodoni Moda Didone caps
+// 16Dec2026 - Used Composer via Cursor to stretch green RSVP CTA to events card-grid width
+// 16Dec2026 - Used Composer via Cursor to unify cream/story RSVP CTAs to events card-style button
+// 16Dec2026 - Used Composer via Cursor to restore RSVP CTA to centered auto-width (not full column)
+// 16Dec2026 - Used Composer via Cursor to split RSVP CTA by tone: cream→green+white, green→paper+gold
+// 16Dec2026 - Used Composer via Cursor to make cream-tone RSVP inset gutter rr-green (keep gold hairlines)
+// 16Dec2026 - Used Composer via Cursor to switch cream-tone RSVP double hairline from gold to white
 "use client";
 
 import Link from "next/link";
 import { FadeIn } from "@/components/AnimatedSection";
 import { useI18n } from "@/lib/i18n/context";
-import { pinyonScript } from "@/lib/fonts";
+import { bodoniModa, pinyonScript } from "@/lib/fonts";
 import { HomeSection, type SectionTone } from "@/components/sections/SectionHeader";
 
-/** Match event invitation card corner + hairline weight (EventsSection paper/frame). */
-const cardRadius = "rounded-[3px]";
-const cardBorder = "border";
+/** Same stock as EventsSection paper; tighter padding before the hairline frame. */
+const cardPad = "rounded-[3px] p-1.5 sm:p-2";
+
+/**
+ * Green-section CTA: cream paper + gold double hairline + green label (matches event cards on green bg).
+ * Idle: gold / paper gap / gold on #FBF8F3. Hover: fuller gold + warmer paper.
+ */
+const greenToneOuter = `${cardPad} bg-[#FBF8F3] text-rr-green transition-colors hover:bg-[#F8F1E8]`;
+const greenToneFrame =
+  "border border-rr-gold/70 shadow-[inset_0_0_0_3px_#FBF8F3,inset_0_0_0_4px_rgba(197,164,126,0.45)] group-hover:border-rr-gold group-hover:shadow-[inset_0_0_0_3px_#F8F1E8,inset_0_0_0_4px_rgba(197,164,126,0.55)]";
+
+/**
+ * Cream/white-section CTA: green fill + cream label; white double hairline with green gutter (same as fill).
+ * Idle: white / rr-green gap / white. Hover: fuller white + hover green #254836.
+ */
+const creamToneOuter = `${cardPad} bg-rr-green text-rr-cream transition-colors hover:bg-[#254836]`;
+const creamToneFrame =
+  "border border-white/80 shadow-[inset_0_0_0_3px_#1F3A2E,inset_0_0_0_4px_rgba(255,255,255,0.75)] group-hover:border-white group-hover:shadow-[inset_0_0_0_3px_#254836,inset_0_0_0_4px_rgba(255,255,255,0.9)]";
 
 /** wave: curved gold edge on top when this section starts a new tone. title: optional script lead-in (story page). showScript: home closing CTA uses t.home.rsvpReminder. compactBottom: less padding under the CTA (home, before hotels). */
 export function RsvpReminder({
@@ -38,18 +65,18 @@ export function RsvpReminder({
   const onGreen = tone === "green";
   const heading = title ?? (showScript ? t.home.rsvpReminder : undefined);
   const pad = [
-    // Continue Events visually: less air above the CTA on home green
-    onGreen && !wave ? "!pt-4 lg:!pt-6" : "",
+    // Sit closer under the event card grid on home green
+    onGreen && !wave ? "!pt-1 lg:!pt-2" : "",
     compactBottom ? "!pb-8 lg:!pb-10" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
-  // Green (after events): inverted card — gold fill, white outline, sharp corners like invitation stock.
-  // Cream (FAQ / story): keep green pill CTA.
-  const ctaClass = onGreen
-    ? `${cardRadius} ${cardBorder} border-white bg-rr-gold text-rr-green hover:bg-rr-cream hover:border-rr-cream`
-    : "rounded-full bg-rr-green text-rr-cream hover:bg-rr-gold hover:text-rr-green";
+  /* Bodoni Moda Didone caps — matches hero WEDDING + reference RSVP sample */
+  const labelClass = `${bodoniModa.className} inline-flex items-center justify-center gap-2 px-10 py-3.5 text-[12px] font-medium uppercase tracking-[0.4em]`;
+
+  const outerClass = onGreen ? greenToneOuter : creamToneOuter;
+  const frameClass = onGreen ? greenToneFrame : creamToneFrame;
 
   return (
     <HomeSection
@@ -58,6 +85,7 @@ export function RsvpReminder({
       waveFrom={wave ? "green" : undefined}
       contentClassName={pad}
     >
+      {/* Content-sized CTA, centered; chrome splits by section tone. */}
       <FadeIn className="flex flex-col items-center text-center">
         {heading ? (
           <h2
@@ -70,9 +98,9 @@ export function RsvpReminder({
         ) : null}
         <Link
           href="/rsvp"
-          className={`mt-6 inline-flex items-center gap-2 px-10 py-3.5 font-sans text-[11px] font-semibold uppercase tracking-[0.3em] transition-colors ${ctaClass}`}
+          className={`group inline-block ${heading ? "mt-6" : "mt-0"} ${outerClass}`}
         >
-          {t.nav.rsvp}
+          <span className={`${frameClass} ${labelClass}`}>{t.nav.rsvp}</span>
         </Link>
       </FadeIn>
     </HomeSection>

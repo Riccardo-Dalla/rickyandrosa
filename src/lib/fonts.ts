@@ -9,6 +9,9 @@
 // 22Oct2026 - Used Composer via Cursor to add Playfair Display to hero title font switcher
 // 22Oct2026 - Used Composer via Cursor to set hero pairing Great Vibes + Montserrat
 // 22Oct2026 - Used Composer via Cursor to set hero pairing Pinyon Script + Forum
+// 16Dec2026 - Used Composer via Cursor to match hero to save-the-date: Great Vibes + Bodoni Moda
+// 16Dec2026 - Used Composer via Cursor to restore Pinyon Script for hero names (keep Bodoni Moda caps)
+// 16Dec2026 - Used Composer via Cursor to keep Pinyon hero names as in 567bbcf; Bodoni stays for caps
 import {
   Spectral,
   Inter,
@@ -18,10 +21,15 @@ import {
   Italianno,
   Allura,
   Parisienne,
+  Bodoni_Moda,
 } from "next/font/google";
 import localFont from "next/font/local";
 
-/** Hero pairing: Pinyon Script (title) + Forum (wedding line / RSVP). Change HERO_TITLE_FONT to switch title. Valid: "playfairDisplay" | "parisienne" | "italianno" | "allura" | "greatVibes" | "pinyon" */
+/**
+ * Hero pairing: Pinyon Script (Rosa & Riccardo) + Bodoni Moda
+ * (Didot/Bodoni caps for WEDDING / date / place). Change HERO_TITLE_FONT to switch title.
+ * Valid: "playfairDisplay" | "parisienne" | "italianno" | "allura" | "greatVibes" | "pinyon"
+ */
 const HERO_TITLE_FONT = "pinyon" as const;
 
 export const spectral = Spectral({
@@ -38,11 +46,23 @@ export const inter = Inter({
   display: "block",
 });
 
-/** Forum — hero wedding line + RSVP (serif side of Pinyon Script pairing). */
+/** Forum — kept available; hero wedding line now uses Bodoni Moda. */
 export const forum = Forum({
   variable: "--font-forum",
   subsets: ["latin"],
   weight: "400",
+  display: "block",
+  preload: false,
+});
+
+/**
+ * Bodoni Moda — high-contrast Didot/Bodoni modern serif for hero WEDDING + date/place
+ * (matches save-the-date caps).
+ */
+export const bodoniModa = Bodoni_Moda({
+  variable: "--font-bodoni",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "block",
 });
 
@@ -52,8 +72,6 @@ export const greatVibes = Great_Vibes({
   subsets: ["latin"],
   weight: "400",
   display: "block",
-  // Not used on every page: load on demand instead of preloading everywhere
-  preload: false,
   adjustFontFallback: true,
 });
 
@@ -120,3 +138,6 @@ const heroTitleByKey = {
 
 /** Homepage hero title (Rosa & Riccardo). Selected by HERO_TITLE_FONT. */
 export const heroTitleFont = heroTitleByKey[HERO_TITLE_FONT];
+
+/** Homepage hero WEDDING + date/place line (invite Didot/Bodoni caps). */
+export const heroDisplaySerif = bodoniModa;

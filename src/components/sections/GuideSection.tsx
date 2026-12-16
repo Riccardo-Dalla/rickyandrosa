@@ -16,6 +16,10 @@
 // 16Dec2026 - Used Composer via Cursor to make Guide category pills equal-width and full-row
 // 16Dec2026 - Used Composer via Cursor to render place description links in sightseeing pop-ups
 // 16Dec2026 - Used Composer via Cursor to add external-arrow and plus icons on guide list items
+// 16Dec2026 - Used Composer via Cursor to bold+rose Learned / Dotta in Bologna guide copy
+// 16Dec2026 - Used Composer via Cursor to restore Learned / Dotta emphasis to surrounding cream/body color
+// 16Dec2026 - Used Composer via Cursor to drop Learned / Dotta bold wrap (plain guide copy)
+// 16Dec2026 - Used Composer via Cursor to remove gold nickname subtitle from Guide about modal
 "use client";
 
 import { useCallback, useState } from "react";
@@ -340,10 +344,9 @@ export function GuideSection() {
         labelledBy="guide-popup-title"
         closeLabel={closeLabel}
       >
-        <p className={`${eyebrow} pr-8 text-rr-gold`}>{g.subtitle}</p>
         <h3
           id="guide-popup-title"
-          className={`${pinyonScript.className} mt-4 text-5xl text-rr-green`}
+          className={`${pinyonScript.className} pr-8 text-5xl text-rr-green`}
         >
           {g.bologna}
         </h3>
