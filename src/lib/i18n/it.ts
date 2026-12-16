@@ -1,5 +1,15 @@
-import type { Translations } from "./en";
+import type { PlaceCopy, Translations } from "./en";
+import { HOTEL_TOURING_MAILTO } from "@/lib/hotels";
 
+// 16Dec2026 - Used Composer via Cursor to update hotels Details, Formal dress, itinerary, FAQ, foods removal
+// 16Dec2026 - Used Composer via Cursor to add San Luca portico uphill walk time in one-day note
+// 16Dec2026 - Used Composer via Cursor to swap Touring note to room block wording
+// 16Dec2026 - Used Composer via Cursor to remove Touring room-block note from hotel card
+// 16Dec2026 - Used Composer via Cursor to add oneDay.dinnerOr (oppure) for dinner alternatives
+// 16Dec2026 - Used Composer via Cursor to drop book-ahead from oneDay dinner notes (diana, santa)
+// 16Dec2026 - Used Composer via Cursor to sync Guide sightseeing pop-ups with one-day itinerary notes
+// 16Dec2026 - Used Composer via Cursor to shorten home RSVP reminder script to RSVP
+// 16Dec2026 - Used Composer via Cursor to restore Non dimenticate closing RSVP script
 // 11Dec2026 - Used Composer via Cursor to rename one-day guide CTA to "Hai solo un giorno"
 // 11Dec2026 - Used Composer via Cursor to end oneDay.cta with question mark
 // 30Nov2026 - Used Claude Code to add the FAQ page copy
@@ -169,7 +179,7 @@ const it: Translations = {
         tip: "",
       },
       ceremony: {
-        title: "Formale estivo",
+        title: "Formale",
         her: "Un abito lungo, oppure un abito midi o da cocktail elegante. Sul prato, tacchi larghi o zeppe sono i vostri alleati, e portate uno strato leggero per più tardi.",
         him: "Un abito, oppure blazer e pantaloni sartoriali. Tessuti traspiranti come il lino consigliati. Cravatta facoltativa.",
         tip: "",
@@ -187,9 +197,9 @@ const it: Translations = {
       ceremony: {
         name: "Matrimonio",
         description: "Una festa in una villa storica con tutte le persone a cui vogliamo bene.",
-        when: "Sabato 19 giugno · ore 16",
+        when: "Sabato 19 giugno · ore 16:30",
         venue: "Villa Benni, Bologna",
-        dressCode: "Dress code: formale estivo",
+        dressCode: "Dress code: Formale",
         calendarTitle: "Matrimonio di Rosa & Riccardo 💍",
       },
       sardinia: {
@@ -209,6 +219,7 @@ const it: Translations = {
     intro: "Ecco alcune opzioni di hotel nel cuore di Bologna. Sentitevi liberi di sceglierne un altro, ma vi consigliamo di soggiornare nel centro storico.",
     averagePrice: "Prezzo medio",
     book: "Sito web",
+    details: "Dettagli",
     photoBy: "Foto:",
     openInMaps: "Apri in Google Maps",
     mapLabel: "Mappa degli hotel, con la zona consigliata evidenziata",
@@ -218,11 +229,13 @@ const it: Translations = {
     list: {
       touring: {
         area: "Via de' Mattuiani · vicino a San Domenico",
-        note: "Gli sposi e il loro seguito alloggiano qui. Scrivetegli per la disponibilità rimanente",
-        noteLink: {
-          label: "Scrivetegli",
-          href: "mailto:hoteltouring@hoteltouring.it?subject=Riccardo%20%26%20Rosa%20Wedding%20-%20June%2018-20%202027",
-        },
+        details: [
+          "Abbiamo riservato un numero limitato di camere all'Hotel Touring Bologna per le notti del 18–20 giugno 2027. Per prenotare, mandate un'email direttamente all'hotel all'indirizzo hoteltouring@hoteltouring.it, all'attenzione di Manuela e Giulia, citando il matrimonio di Rosa e Riccardo. Nell'email indicate nome e cognome, date di check-in e check-out, numero di ospiti e tipo di camera desiderata. Potete anche chiamare l'hotel al +39 051 584305 o contattarli su WhatsApp al +39 350 0251251.",
+          "Inviate la richiesta di prenotazione entro e non oltre il 31 marzo 2027: le camere sono limitate e verranno assegnate in ordine di arrivo. L'hotel vi confermerà disponibilità, tariffa concordata e dettagli della prenotazione, e vi invierà un link sicuro per il pagamento. Il pagamento è dovuto entro il 18 maggio 2027. Le tariffe includono la colazione; la tassa di soggiorno (€7 a persona a notte) è esclusa.",
+          "Nota: l'hotel è chiuso dal 4 al 10 gennaio 2027, quindi le risposte potrebbero richiedere un po' più di tempo in quel periodo.",
+        ],
+        detailsEmailLabel: "email",
+        detailsMailto: HOTEL_TOURING_MAILTO,
       },
       brun: { area: "Piazza Galilei · a due passi da Piazza Maggiore" },
       cavour: { area: "Via Goito · accanto a Via Indipendenza" },
@@ -250,16 +263,6 @@ const it: Translations = {
       gelato: "A Bologna il gelato è una cosa seria. Provate un gusto crema in ognuna e scegliete il vostro preferito.",
       sights: "Tutto raggiungibile a piedi dal centro, tranne San Luca: una bellissima passeggiata in salita.",
     } as Record<string, string>,
-    foodsTitle: "Da Assaggiare",
-    foodsIntro: "Da ordinare almeno una volta durante il soggiorno.",
-    foods: [
-      { name: "Tortellini in brodo", description: "Piccola pasta ripiena in un ricco brodo di cappone. Il piatto di Natale, servito tutto l'anno." },
-      { name: "Tagliatelle al ragù", description: "La vera \"bolognese\": ragù cotto a lungo su pasta fresca all'uovo. Mai con gli spaghetti." },
-      { name: "Lasagne", description: "Sfoglia fresca a strati con ragù e besciamella, gratinata fino ai bordi croccanti. A Bologna la sfoglia è spesso verde, agli spinaci." },
-      { name: "Mortadella", description: "L'orgoglio della città. Tagliata sottilissima, o a cubetti con un calice di Pignoletto." },
-      { name: "Parmigiano Reggiano", description: "Il re dei formaggi, prodotto a pochi chilometri. Da provare stagionato 24 o 36 mesi, con una goccia di aceto balsamico." },
-      { name: "Crescentine e tigelle", description: "Pasta fritta e piccoli pani tondi, fatti per salumi, formaggi e squacquerone." },
-    ],
     places: {
       orsa: { area: "Zona universitaria", description: "Osteria vivace in zona universitaria, con tavoli condivisi. Da provare le tagliatelle al ragù." },
       santa: { area: "Via Urbana", description: "Trattoria accogliente a conduzione familiare, amata per la pasta fatta a mano e la cucina bolognese classica." },
@@ -273,16 +276,45 @@ const it: Translations = {
       "vecchia-stalla": { area: "Via Santo Stefano", description: "La preferita di Rosa! Piccola cremeria dai gusti ricchi e cremosi. Perfetta dopo un giro a Santo Stefano." },
       cavour: { area: "Piazza Cavour", description: "Gelato elegante sotto i portici. I gusti crema sono tra i migliori della città." },
       gianni: { area: "Via San Vitale", description: "Un classico bolognese vicino alle Due Torri, famoso per gusti golosi come la Crema Gianni." },
-      "piazza-maggiore": { name: "Piazza Maggiore e San Petronio", area: "Centro", description: "Il cuore di Bologna, dominato dall'enorme facciata incompiuta di San Petronio. Entrate a vedere la grande meridiana." },
-      nettuno: { area: "Piazza del Nettuno", description: "Il Nettuno cinquecentesco del Giambologna, accanto a Piazza Maggiore. Il punto d'incontro preferito." },
+      "piazza-maggiore": {
+        name: "Piazza Maggiore e San Petronio",
+        area: "Centro",
+        description:
+          "Il cuore di Bologna, dominato dall'enorme facciata incompiuta di San Petronio. Un cappuccino in piazza, poi entrate a vedere la grande meridiana.",
+      },
+      nettuno: {
+        area: "Piazza del Nettuno",
+        description:
+          "La fontana del Nettuno cinquecentesca del Giambologna, accanto a Piazza Maggiore — il punto d'incontro preferito della città. Accanto, sussurrate in un angolo del Voltone del Podestà: vi sentiranno dall'altra parte dell'arco.",
+      },
       salaborsa: { area: "Piazza del Nettuno", description: "La biblioteca della città nell'antica Borsa. Qui giocava la Virtus Bologna, e dal pavimento di vetro si vedono le rovine della Bononia romana." },
-      archiginnasio: { area: "Piazza Galvani", description: "La prima sede stabile dell'Università, coperta di stemmi, con il Teatro Anatomico in legno intagliato." },
-      "due-torri": { area: "Porta Ravegnana", description: "Asinelli e Garisenda, le torri pendenti simbolo della Bologna medievale. La Garisenda è in restauro." },
-      "santo-stefano": { area: "Piazza Santo Stefano", description: "Le \"Sette Chiese\": un intreccio di cappelle e chiostri su una delle piazze più belle della città." },
+      archiginnasio: {
+        area: "Piazza Galvani",
+        description: "La prima sede stabile dell'Università, con le pareti coperte di stemmi. Fate un tour o entrate da soli. ",
+        descriptionLink: {
+          label: "Prenotate online",
+          href: "https://www.bolognawelcome.com/en/experiences/331861/Palazzo-dell-Archiginnasio-and-Teatro-Anatomico---Guided-or-audio-guided-tour",
+        },
+        descriptionAfter: " per vedere il Teatro Anatomico in legno intagliato.",
+      },
+      "due-torri": {
+        area: "Porta Ravegnana",
+        description:
+          "Asinelli e Garisenda, le torri pendenti simbolo della Bologna medievale. Si possono ammirare e fotografare — non si sale più. La Garisenda è in restauro.",
+      },
+      "santo-stefano": {
+        area: "Piazza Santo Stefano",
+        description:
+          "Entrate nelle \"Sette Chiese\": un intreccio di cappelle e chiostri su una delle piazze più belle della città. Prevedete circa 45 minuti.",
+      },
       "giardini-margherita": { area: "Viale Gozzadini", description: "Il parco preferito dai bolognesi: prati all'ombra, un laghetto e chioschi d'estate. Perfetto per un pomeriggio di relax." },
-      "san-luca": { area: "Colle della Guardia", description: "Il santuario sul colle che veglia sulla città, raggiungibile con il portico più lungo del mondo. La vista vale la salita." },
+      "san-luca": {
+        area: "Colle della Guardia",
+        description:
+          "Il santuario sul colle che veglia sulla città. Dal trenino San Luca Express a Piazza Galvani (oppure a piedi sotto il portico più lungo del mondo in salita — circa 1 ora e 15 minuti). Vale la pena per la vista e la luce dorata.",
+      },
       portici: { name: "Portici (UNESCO)", area: "In tutta la città", description: "Oltre 60 km di portici, Patrimonio UNESCO. Seguiteli dal centro fino a San Luca, oppure ammirateli in tutto il Centro Storico." },
-    } as Record<string, { name?: string; area: string; description: string }>,
+    } as Record<string, PlaceCopy>,
     openInMaps: "Apri in Google Maps",
     saveList: "Salva tutta la lista su Google Maps",
     mapLabel: "Mappa dei nostri consigli a Bologna",
@@ -293,20 +325,36 @@ const it: Translations = {
       cta: "Hai solo un giorno?",
       ctaHint: "Ecco il nostro itinerario consigliato",
       walk: "Percorrilo su Google Maps",
+      dinnerOr: "oppure",
       sections: { morning: "Mattina", lunch: "Pranzo", afternoon: "Pomeriggio", aperitivo: "Aperitivo", dinner: "Cena" } as Record<string, string>,
       stops: {
         "piazza-maggiore": { note: "Il cuore di Bologna. Un cappuccino in piazza, poi entrate in San Petronio per vedere la grande meridiana." },
-        nettuno: { note: "Il Nettuno cinquecentesco del Giambologna, il punto d'incontro preferito. Accanto, sussurrate in un angolo del Voltone del Podestà: vi sentiranno dall'altra parte dell'arco." },
-        archiginnasio: { note: "La prima sede stabile dell'Università, con le pareti coperte di stemmi. Da non perdere il Teatro Anatomico in legno intagliato." },
+        nettuno: {
+          note: "Proprio accanto a Piazza Maggiore, date un'occhiata alla fontana del Nettuno del Cinquecento, il punto d'incontro preferito della città. Accanto, sussurrate in un angolo del Voltone del Podestà: vi sentiranno dall'altra parte dell'arco.",
+        },
+        archiginnasio: {
+          note: "La prima sede stabile dell'Università, con le pareti coperte di stemmi. Fate un tour o entrate da soli. ",
+          noteLink: {
+            label: "Prenotate online",
+            href: "https://www.bolognawelcome.com/en/experiences/331861/Palazzo-dell-Archiginnasio-and-Teatro-Anatomico---Guided-or-audio-guided-tour",
+          },
+          noteAfter: " per vedere il Teatro Anatomico in legno intagliato.",
+        },
         pescherie: { note: "Pranzo tra le vie dell'antico mercato del Quadrilatero: un tagliere di mortadella, tigelle e un calice di Pignoletto all'aperto." },
-        "due-torri": { note: "Asinelli e Garisenda, le torri pendenti simbolo della Bologna medievale. La Garisenda è in restauro." },
-        "santo-stefano": { note: "Le \"Sette Chiese\": un intreccio di cappelle e chiostri silenziosi su una delle piazze più belle della città." },
+        "due-torri": {
+          note: "Asinelli e Garisenda, le torri pendenti simbolo della Bologna medievale. Si possono ammirare e fotografare — non si sale più.",
+        },
+        "santo-stefano": {
+          note: "Entrate nelle \"Sette Chiese\": un intreccio di cappelle e chiostri su una delle piazze più belle della città. Prevedete circa 45 minuti.",
+        },
         "vecchia-stalla": { note: "Pausa gelato, a pochi passi sulla stessa via: una piccola cremeria dai gusti ricchi e cremosi." },
-        portici: { note: "Dal centro, seguite il portico più lungo del mondo: 666 archi in salita fino a San Luca. Preferite non camminare? Il trenino San Luca Express parte da Piazza Galvani." },
-        "san-luca": { note: "Il santuario sul colle che veglia sulla città. Godetevi la luce dorata sulle colline, poi tornate giù in taxi, autobus o trenino per l'aperitivo." },
+        "san-luca": {
+          note: "Dal trenino San Luca Express a Piazza Galvani salite al santuario sul colle (oppure a piedi sotto i portici in salita — circa 1 ora e 15 minuti). Godetevi la luce dorata, poi tornate a Piazza Galvani per l'aperitivo.",
+        },
         "le-stanze": { note: "Cocktail sotto affreschi rinascimentali in un'antica cappella, prima di cena." },
-        diana: { note: "Eleganza d'altri tempi dal 1909: tovaglie bianche, il carrello dei bolliti e tortellini in brodo perfetti. Meglio prenotare." },
-      } as Record<string, { note: string }>,
+        diana: { note: "Eleganza d'altri tempi e tovaglie bianche." },
+        santa: { note: "Trattoria familiare e accogliente." },
+      },
     },
   },
 
@@ -501,13 +549,12 @@ const it: Translations = {
         q: "Qual è il dress code?",
         a: [
           "Festa di Benvenuto (venerdì): cocktail.",
-          "Matrimonio (sabato): formale estivo.",
+          "Matrimonio (sabato): Formale.",
         ],
-        link: { label: "Toccate le carte degli eventi per idee sull'outfit", href: "/#events" },
       },
       {
-        q: "Posso portare i bambini o un accompagnatore?",
-        a: ["Portate pure i vostri bambini! Organizzeremo qualcosa per intrattenerli. Bambini e accompagnatori vanno inclusi nel vostro RSVP."],
+        q: "Posso portare i bambini",
+        a: ["Sì! Assicuratevi che siano nel vostro RSVP. Avremo qualcosa di pensato per loro."],
       },
       {
         q: "Come arrivo a Bologna?",
@@ -534,7 +581,7 @@ const it: Translations = {
       },
       {
         q: "A che ora dobbiamo arrivare alla cerimonia?",
-        a: ["La festa inizia alle 17. Vi chiediamo di arrivare 15–30 minuti prima. Se prendete la navetta, vi comunicheremo gli orari di partenza per arrivare con calma."],
+        a: ["La festa inizia alle 16:30. Vi chiediamo di arrivare 15–30 minuti prima. Se prendete la navetta, vi comunicheremo gli orari di partenza per arrivare con calma."],
       },
       {
         q: "Ci saranno opzioni vegetariane o per altre esigenze alimentari?",

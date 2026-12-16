@@ -43,10 +43,13 @@
 // 22Oct2026 - Used Composer via Cursor to swap hero opening videos 1 and 2 (Dolomites before Zion)
 // 22Oct2026 - Used Composer via Cursor to fade hero video plane ~25% via black overlay
 // 22Oct2026 - Used Composer via Cursor to set hero-video-fade to 20% and remove hero-scrim
+// 16Dec2026 - Used Composer via Cursor to drop hero RSVP; thicken + speed scroll arrow
+// 16Dec2026 - Used Composer via Cursor to cache-bust Daymaniyat hero clip after rock-lettering blur
+// 16Dec2026 - Used Composer via Cursor to cache-bust after milder (0.2×) rock-lettering blur
+// 16Dec2026 - Used Composer via Cursor to cache-bust after right-side rocks-only milder blur
 "use client";
 
 import { useState, useEffect, useRef, useCallback, type SyntheticEvent } from "react";
-import Link from "next/link";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { useI18n } from "@/lib/i18n/context";
 import { heroTitleFont, forum } from "@/lib/fonts";
@@ -54,10 +57,8 @@ import { heroTitleFont, forum } from "@/lib/fonts";
 let homeHasAnimated = false;
 
 const MEDIA_BASE = "https://media.rickyandrosa.com";
-const RSVP_URL = "/rsvp";
-const MotionLink = motion.create(Link);
 /** Bumps when hero MP4s change so browsers drop old immutable caches. */
-const HERO_CACHE_BUST = "v=20261022f";
+const HERO_CACHE_BUST = "v=20261216c";
 /** Fleetwood Mac — “I want to be with you everywhere”. Upload via `npm run upload-media`. */
 const HOME_MUSIC = `${MEDIA_BASE}/everywhere.mp3`;
 
@@ -72,7 +73,7 @@ function heroSrc(file: string) {
 }
 
 /** Bumps when the poster JPGs change. */
-const HERO_POSTER_CACHE_BUST = "p=20261130";
+const HERO_POSTER_CACHE_BUST = "p=20261216c";
 
 /** Still of the clip (hero-videos/posters/<name>.jpg), shown only when autoplay is blocked. */
 function heroPoster(videoSrc: string) {
@@ -582,8 +583,7 @@ export function HomeHero() {
         className="absolute inset-0 z-[2] bg-[linear-gradient(to_bottom,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.1)_8%,rgba(0,0,0,0)_15%)]"
       />
 
-      {/* Title + wedding line + RSVP — centered.
-          Opacity-only entrance (no y) + reserved title min-height keep RSVP from jumping on font swap. */}
+      {/* Title + wedding line — centered. Opacity-only entrance (no y) + reserved title min-height. */}
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 px-5 text-center">
         <motion.h1
           initial={homeHasAnimated ? false : { opacity: 0 }}
@@ -610,23 +610,6 @@ export function HomeHero() {
           <GoldDot />
           {t.home.city}
         </motion.p>
-
-        <MotionLink
-          href={RSVP_URL}
-          initial={homeHasAnimated ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{
-            opacity: { duration: 0.9, delay: 0.9 },
-            scale: { duration: 0.2 },
-          }}
-          className={`hero-rsvp-pill inline-flex items-center justify-center rounded-full border border-[#D4AF63]/80 bg-black/10 uppercase text-white backdrop-blur-sm transition-colors duration-300 hover:border-[#D4AF63] hover:bg-[#D4AF63] hover:text-rr-green ${forum.className}`}
-          onMouseDown={(e) => e.stopPropagation()}
-          onTouchStart={(e) => e.stopPropagation()}
-        >
-          {t.nav.rsvp}
-        </MotionLink>
       </div>
 
       {/* Bottom of the hero fades into the green of the section below as you scroll (none at the top) */}
@@ -644,7 +627,7 @@ export function HomeHero() {
         aria-label={t.home.scrollDown}
         className="absolute bottom-1 left-1/2 z-10 -translate-x-1/2 p-2 text-white/85 transition-colors hover:text-[#E3C78A] sm:bottom-8"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.4} className="h-8 w-8 motion-safe:animate-[hero-scroll-hint_2.4s_ease-in-out_infinite]" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} className="h-9 w-9 motion-safe:animate-[hero-scroll-hint_1.6s_ease-in-out_infinite]" aria-hidden="true">
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>

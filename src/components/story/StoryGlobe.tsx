@@ -1,3 +1,8 @@
+// 16Dec2026 - Used Composer via Cursor to reset StoryGlobe zoom/rotation on zoom-out + leave viewport
+// 16Dec2026 - Used Composer via Cursor to fix StoryGlobe zoom (undefined reduce killed RAF)
+// 16Dec2026 - Used Composer via Cursor to soft-coral StoryGlobe pins + wheel/pinch/dblclick zoom
+// 16Dec2026 - Used Composer via Cursor to smooth StoryGlobe polaroid + pin lerp motion
+// 16Dec2026 - Used Composer via Cursor to strengthen globe pin dots for first open
 // 11Dec2026 - Used Composer via Cursor to center incomplete last polaroid row (flex-wrap justify-center)
 // 11Dec2026 - Used Composer via Cursor to pin-anchor all place polaroids (drop high stage-center grid)
 // 11Dec2026 - Used Composer via Cursor to lowercase Our story in globe aria-label
@@ -37,26 +42,45 @@ import {
   type PlaceId,
 } from "@/lib/ourStoryTimeline";
 
-const GOLD = "#E3C78A";
-const GOLD_CORE = "#C5A47E";
-/** ~singles InteractiveGlobe ROTATE_SPEED 0.002 rad/frame @60fps → ~6.9°/s */
-const ROTATE_DEG_PER_SEC = 7;
-const LERP_SPEED = 0.04;
-const FRICTION = 0.96;
+/** Soft coral (rr-blush) — brand palette; pops on green sea better than yellow/gold. */
+const PIN_IDLE = "#E7C2BC";
+/** Deeper rose for selected pin (rr rose) so idle/selected stay distinct. */
+const PIN_SELECTED = "#C9A0A0";
+/** Per-frame lerp at 60fps; applied time-scaled in the tick so low FPS does not stutter. */
+const LERP_SPEED = 0.032;
+const FRICTION = 0.965;
 const MIN_VELOCITY = 0.0002;
+/** How fast polaroid anchor follows the projected pin (1/s). */
+const PIN_FOLLOW = 14;
 const TILT_LAT = 26;
 /**
  * Orthographic scale as a fraction of min(canvas W,H).
  * Diameter = 2 * frac * size — must stay < 1 or the sphere clips the square canvas.
  * 0.42 original; 0.54 clipped; 0.46 fits sphere with ~8% padding.
  * Halo wants GLOW_OUTER_MUL * radius but is clamped to the canvas edge so it never squares off.
+ * User zoom multiplies this (ZOOM_MIN…ZOOM_MAX) so clusters can be inspected.
  */
 const GLOBE_RADIUS_FRAC = 0.46;
+/** Relative zoom: 1 = default fit; below = more world; above = into clusters (may clip sphere). */
+const ZOOM_MIN = 0.7;
+const ZOOM_MAX = 2.0;
+const ZOOM_DEFAULT = 1;
+/** Home longitude (matches lngRef initial). Latitude tilt stays TILT_LAT. */
+const LNG_DEFAULT = -45;
+/** Zoom-out that lands at/near ZOOM_MIN triggers soft home to ZOOM_DEFAULT + LNG_DEFAULT. */
+const ZOOM_HOME_EPS = 0.012;
+const HOME_LERP = 0.055;
+const ZOOM_WHEEL_SENS = 0.00135;
+const ZOOM_DBLCLICK_STEP = 1.28;
 const GLOW_OUTER_MUL = 1.18;
 const GLOW_INNER_MUL = 0.98;
-const PIN_R = 5;
-const PIN_R_SELECTED = 6.75;
+const PIN_R = 7;
+const PIN_R_SELECTED = 9;
 const PIN_HIT = 28;
+
+function clampZoom(z: number) {
+  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+}
 
 type Country = { name: string; shape: GeoPermissibleObjects; lng: number; lat: number; radius: number };
 
@@ -127,7 +151,11 @@ function PlacePolaroids({ photos, locale }: { photos: PlacePhoto[]; locale: "en"
           const size = n === 1 ? soloWidth : n === 2 ? pairWidth : many ? manyCell : trioWidth;
           const tiltClass = n === 1 ? "rotate-2" : k % 2 ? "rotate-1" : "-rotate-3";
           return (
-            <div key={p.photo} className={`${tiltClass} ${size} animate-[fade-in-up_320ms_ease-out]`}>
+            <div
+              key={p.photo}
+              className={`${tiltClass} ${size} animate-[fade-in-up_560ms_cubic-bezier(0.22,1,0.36,1)]`}
+              style={{ animationDelay: `${k * 45}ms` }}
+            >
               <Polaroid moment={p} locale={locale} className="w-full" />
             </div>
           );
@@ -141,12 +169,13 @@ export function StoryGlobe() {
   const { t, locale } = useI18n();
   const canvasEl = useRef<HTMLCanvasElement>(null);
   const stageEl = useRef<HTMLDivElement>(null);
-  const lngRef = useRef(-45);
+  const lngRef = useRef(LNG_DEFAULT);
   const targetLngRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
   const pointerXRef = useRef(0);
   const velocityRef = useRef(0);
   const lastMoveTimeRef = useRef(0);
+  const zoomRef = useRef(ZOOM_DEFAULT);
   const selectedRef = useRef<PlaceId | null>(null);
   const localeRef = useRef(locale);
   const [selected, setSelected] = useState<PlaceId | null>(null);
@@ -183,11 +212,13 @@ export function StoryGlobe() {
     let cancelled = false;
     let raf = 0;
     let last = performance.now();
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarse = toCountries(world110 as unknown as Topology);
     let fine: Country[] | null = null;
     let W = 0;
     let H = 0;
+    let smoothPinX: number | null = null;
+    let smoothPinY: number | null = null;
+    let lastSelForPin: PlaceId | null = null;
 
     const measure = () => {
       W = surface.clientWidth;
@@ -203,14 +234,15 @@ export function StoryGlobe() {
         // Coarse outlines already on screen are enough
       });
 
+    const globeRadius = () => Math.min(W, H) * GLOBE_RADIUS_FRAC * zoomRef.current;
+
     const hitTest = (clientX: number, clientY: number): PlaceId | null => {
       const rect = surface.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
-      const size = Math.min(W, H);
       const cx = W / 2;
       const cy = H / 2;
-      const radius = size * GLOBE_RADIUS_FRAC;
+      const radius = globeRadius();
       const projection = geoOrthographic()
         .translate([cx, cy])
         .scale(radius)
@@ -232,21 +264,84 @@ export function StoryGlobe() {
     };
 
     let dragTravel = 0;
+    /** Active pointers for pinch-zoom (id → client coords). */
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinchStartDist = 0;
+    let pinchStartZoom = ZOOM_DEFAULT;
+    let pinching = false;
+    let lastTapAt = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    /** Soft ease back to ZOOM_DEFAULT + LNG_DEFAULT (zoom-out floor or leave viewport). */
+    let homing = false;
+    let wasInView = true;
 
-    // Match singles InteractiveGlobe: drag → momentum → idle auto-spin; pin select holds longitude.
+    const beginHome = () => {
+      if (homing) return;
+      homing = true;
+      velocityRef.current = 0;
+      targetLngRef.current = null;
+      draggingRef.current = false;
+      pinching = false;
+      setSelected(null);
+    };
+
+    const cancelHome = () => {
+      homing = false;
+    };
+
+    const applyZoom = (next: number, opts?: { fromOut?: boolean }) => {
+      const prev = zoomRef.current;
+      const clamped = clampZoom(next);
+      zoomRef.current = clamped;
+      // Zoom-out that hits the floor → ease home (default zoom + home longitude).
+      if (opts?.fromOut && clamped <= ZOOM_MIN + ZOOM_HOME_EPS && next <= prev) {
+        beginHome();
+      }
+    };
+
+    // Drag → momentum → lerp to pin; idle holds longitude (auto-spin off). Zoom via wheel/pinch/dbltap.
     const onPointerDown = (e: PointerEvent) => {
       // Same as singles: pager/buttons own the gesture; do not start a globe drag.
       if ((e.target as HTMLElement).closest("button, [data-globe-pager]")) return;
+      cancelHome();
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try {
+        stage.setPointerCapture(e.pointerId);
+      } catch {
+        // Capture unsupported / already released
+      }
+      if (pointers.size === 2) {
+        // Two fingers: pinch zoom; cancel single-finger drag/momentum.
+        draggingRef.current = false;
+        velocityRef.current = 0;
+        pinching = true;
+        const pts = [...pointers.values()];
+        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        pinchStartZoom = zoomRef.current;
+        targetLngRef.current = null;
+        return;
+      }
       draggingRef.current = true;
       dragTravel = 0;
+      pinching = false;
       pointerXRef.current = e.clientX;
       velocityRef.current = 0;
       lastMoveTimeRef.current = performance.now();
       targetLngRef.current = null;
-      stage.setPointerCapture(e.pointerId);
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (pointers.has(e.pointerId)) {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (pinching && pointers.size >= 2) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        const next = pinchStartZoom * (dist / pinchStartDist);
+        applyZoom(next, { fromOut: next < zoomRef.current || next < pinchStartZoom });
+        return;
+      }
       if (!draggingRef.current) return;
       const now = performance.now();
       const dt = now - lastMoveTimeRef.current;
@@ -262,6 +357,23 @@ export function StoryGlobe() {
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      pointers.delete(e.pointerId);
+      if (pinching) {
+        if (pointers.size < 2) {
+          pinching = false;
+          pinchStartDist = 0;
+          // Resume pin lerp after pinch if a place is selected.
+          if (selectedRef.current) {
+            targetLngRef.current = PLACES[selectedRef.current].lng;
+          }
+        }
+        try {
+          stage.releasePointerCapture(e.pointerId);
+        } catch {
+          // Capture may already be released
+        }
+        return;
+      }
       if (!draggingRef.current) return;
       draggingRef.current = false;
       try {
@@ -274,6 +386,19 @@ export function StoryGlobe() {
 
       // Short press = pin select / deselect (singles uses HTML pin buttons; we hit-test the canvas)
       if (dragTravel < 8) {
+        const now = performance.now();
+        const dbl =
+          now - lastTapAt < 320 &&
+          Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 28;
+        lastTapAt = now;
+        lastTapX = e.clientX;
+        lastTapY = e.clientY;
+        // Double-tap / double-click: step zoom in (desktop click-to-zoom + mobile).
+        if (dbl) {
+          cancelHome();
+          applyZoom(zoomRef.current * ZOOM_DBLCLICK_STEP);
+          return;
+        }
         const hit = hitTest(e.clientX, e.clientY);
         setSelected((cur) => (hit ? (cur === hit ? null : hit) : null));
         return;
@@ -284,12 +409,36 @@ export function StoryGlobe() {
       }
     };
 
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      // Trackpads send pixel deltas; mice often line/page — normalize roughly to pixels.
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 40 : e.deltaY;
+      const factor = Math.exp(-dy * ZOOM_WHEEL_SENS);
+      const next = zoomRef.current * factor;
+      if (factor > 1) cancelHome();
+      applyZoom(next, { fromOut: factor < 1 });
+    };
+
     stage.addEventListener("pointerdown", onPointerDown);
     stage.addEventListener("pointermove", onPointerMove);
     stage.addEventListener("pointerup", onPointerUp);
     stage.addEventListener("pointercancel", onPointerUp);
+    stage.addEventListener("wheel", onWheel, { passive: false });
 
-    function render() {
+    // Leave viewport (scroll away from globe) → home zoom + rotation.
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const inView = entry.isIntersecting && entry.intersectionRatio > 0.08;
+        if (wasInView && !inView) beginHome();
+        wasInView = inView;
+      },
+      { threshold: [0, 0.08, 0.2] },
+    );
+    io.observe(stage);
+
+    function render(dt = 1 / 60) {
       if (cancelled || !ctx) return;
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       if (!W || !H) return;
@@ -303,7 +452,7 @@ export function StoryGlobe() {
       const size = Math.min(W, H);
       const cx = W / 2;
       const cy = H / 2;
-      const radius = size * GLOBE_RADIUS_FRAC;
+      const radius = globeRadius();
       const viewLng = lngRef.current;
       const viewLat = TILT_LAT;
 
@@ -319,14 +468,14 @@ export function StoryGlobe() {
       const glowOuter = Math.min(radius * GLOW_OUTER_MUL, size * 0.5 - 1.5);
       const glowInner = Math.min(radius * GLOW_INNER_MUL, glowOuter * 0.9);
       const glow = ctx.createRadialGradient(cx, cy, glowInner, cx, cy, glowOuter);
-      glow.addColorStop(0, "rgba(227,199,138,0.28)");
-      glow.addColorStop(1, "rgba(197,164,126,0)");
+      glow.addColorStop(0, "rgba(231,194,188,0.32)");
+      glow.addColorStop(1, "rgba(201,160,160,0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(cx, cy, glowOuter, 0, Math.PI * 2);
       ctx.fill();
 
-      // Slightly darker sea so gold pins read clearly
+      // Slightly darker sea so coral pins read clearly
       const sea = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.35, radius * 0.1, cx, cy, radius);
       sea.addColorStop(0, "#1f3f31");
       sea.addColorStop(1, "#14281f");
@@ -369,22 +518,22 @@ export function StoryGlobe() {
         if (isNow) {
           pinX = `${xy[0]}px`;
           pinY = `${xy[1]}px`;
-          ctx.fillStyle = "rgba(227,199,138,0.45)";
+          ctx.fillStyle = "rgba(231,194,188,0.5)";
           ctx.beginPath();
           ctx.arc(xy[0], xy[1], r + 8, 0, Math.PI * 2);
           ctx.fill();
         }
-        // Dark under-disc + bright gold + cream ring
-        ctx.fillStyle = "rgba(20,40,31,0.55)";
+        // Dark under-disc + soft coral + cream ring (rr-blush idle / rose selected)
+        ctx.fillStyle = "rgba(20,40,31,0.7)";
         ctx.beginPath();
-        ctx.arc(xy[0], xy[1], r + 1.5, 0, Math.PI * 2);
+        ctx.arc(xy[0], xy[1], r + 2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = isNow ? GOLD : GOLD_CORE;
+        ctx.fillStyle = isNow ? PIN_SELECTED : PIN_IDLE;
         ctx.beginPath();
         ctx.arc(xy[0], xy[1], r, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#F7F4F1";
-        ctx.lineWidth = isNow ? 2.5 : 2;
+        ctx.lineWidth = isNow ? 2.75 : 2.25;
         ctx.beginPath();
         ctx.arc(xy[0], xy[1], r, 0, Math.PI * 2);
         ctx.stroke();
@@ -401,32 +550,72 @@ export function StoryGlobe() {
           ctx.fillText(text, xy[0], xy[1] - r - 8);
         }
       });
-      // Polaroid overlay anchors to the selected pin via CSS vars on the stage
-      stage.style.setProperty("--pin-x", pinX);
-      stage.style.setProperty("--pin-y", pinY);
+      // Polaroid overlay anchors to the selected pin via CSS vars on the stage.
+      // Soft-follow the projected pin so globe rotation does not yank the prints.
+      if (sel !== lastSelForPin) {
+        lastSelForPin = sel;
+        smoothPinX = null;
+        smoothPinY = null;
+      }
+      if (pinX === "-999px" || pinY === "-999px") {
+        smoothPinX = null;
+        smoothPinY = null;
+        stage.style.setProperty("--pin-x", "-999px");
+        stage.style.setProperty("--pin-y", "-999px");
+      } else {
+        const tx = parseFloat(pinX);
+        const ty = parseFloat(pinY);
+        if (smoothPinX === null || smoothPinY === null) {
+          smoothPinX = tx;
+          smoothPinY = ty;
+        } else {
+          const pinBlend = 1 - Math.exp(-PIN_FOLLOW * dt);
+          smoothPinX += (tx - smoothPinX) * pinBlend;
+          smoothPinY += (ty - smoothPinY) * pinBlend;
+        }
+        stage.style.setProperty("--pin-x", `${smoothPinX}px`);
+        stage.style.setProperty("--pin-y", `${smoothPinY}px`);
+      }
     }
 
     const tick = (now: number) => {
       if (cancelled) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      const frameScale = dt * 60;
 
-      // Idle loop mirrors singles: drag → friction coast → lerp to pin → else auto-spin
-      if (draggingRef.current) {
+      // Soft home: ease zoom + longitude to defaults (no auto-spin).
+      if (homing) {
+        velocityRef.current = 0;
+        targetLngRef.current = null;
+        const homeAlpha = 1 - Math.pow(1 - HOME_LERP, frameScale);
+        zoomRef.current += (ZOOM_DEFAULT - zoomRef.current) * homeAlpha;
+        lngRef.current += wrapDelta(lngRef.current, LNG_DEFAULT) * homeAlpha;
+        if (
+          Math.abs(zoomRef.current - ZOOM_DEFAULT) < 0.004 &&
+          Math.abs(wrapDelta(lngRef.current, LNG_DEFAULT)) < 0.25
+        ) {
+          zoomRef.current = ZOOM_DEFAULT;
+          lngRef.current = LNG_DEFAULT;
+          homing = false;
+        }
+      } else if (draggingRef.current) {
         // lng updated by pointer events
       } else if (Math.abs(velocityRef.current) > MIN_VELOCITY) {
-        lngRef.current -= velocityRef.current * (180 / Math.PI);
-        velocityRef.current *= FRICTION;
+        // Drag → friction coast → lerp to pin; else idle (no auto-spin).
+        // Friction/lerp are time-scaled so frame drops do not look stepped.
+        lngRef.current -= velocityRef.current * (180 / Math.PI) * frameScale;
+        velocityRef.current *= Math.pow(FRICTION, frameScale);
       } else if (targetLngRef.current !== null) {
         velocityRef.current = 0;
         const d = wrapDelta(lngRef.current, targetLngRef.current);
-        lngRef.current += d * LERP_SPEED;
-      } else if (!reduce) {
+        const alpha = 1 - Math.pow(1 - LERP_SPEED, frameScale);
+        lngRef.current += d * alpha;
+      } else {
         velocityRef.current = 0;
-        lngRef.current += ROTATE_DEG_PER_SEC * dt;
       }
 
-      render();
+      render(dt);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -441,10 +630,12 @@ export function StoryGlobe() {
       cancelled = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
       stage.removeEventListener("pointerdown", onPointerDown);
       stage.removeEventListener("pointermove", onPointerMove);
       stage.removeEventListener("pointerup", onPointerUp);
       stage.removeEventListener("pointercancel", onPointerUp);
+      stage.removeEventListener("wheel", onWheel);
     };
   }, []);
 
@@ -464,7 +655,7 @@ export function StoryGlobe() {
 
       <div
         ref={stageEl}
-        className="relative mx-auto aspect-square w-[min(92vw,520px)] cursor-grab overflow-visible touch-pan-y active:cursor-grabbing sm:w-[min(80vw,560px)]"
+        className="relative mx-auto aspect-square w-[min(92vw,520px)] cursor-grab overflow-visible touch-none active:cursor-grabbing sm:w-[min(80vw,560px)]"
         aria-label={locale === "it" ? "Globo interattivo della nostra storia" : "Interactive Our story globe"}
       >
         <canvas ref={canvasEl} className="absolute inset-0 h-full w-full" aria-hidden="true" />

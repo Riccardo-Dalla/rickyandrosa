@@ -2,6 +2,8 @@
 // 01Dec2026 - Used Claude Code to render the bar transparent until the page has loaded (the server HTML was green)
 // 30Nov2026 - Used Claude Code to drop the menu for the single-page home: logo, language toggle, and a Back button on inner pages
 // 22Oct2026 - Used Composer via Cursor to soften homepage minimal-nav logo hierarchy
+// 16Dec2026 - Used Composer via Cursor to show language pill at top until sticky header; then hand off
+// 16Dec2026 - Used Composer via Cursor to remove floating hero language pill; keep sticky-header toggle only
 "use client";
 
 import { useState, useEffect } from "react";
@@ -45,10 +47,14 @@ export function Navigation() {
     router.push("/", { scroll: false });
   };
 
+  const showLang = pathname !== "/rsvp";
+  /** Sticky green bar is active — language lives in the header. */
+  const stickyHeader = scrolled || (mounted && !isHome);
+
   return (
     <header
       className={`fixed left-0 right-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled || (mounted && !isHome) ? "bg-rr-green/90 backdrop-blur-md" : "bg-transparent"
+        stickyHeader ? "bg-rr-green/90 backdrop-blur-md" : "bg-transparent"
       }`}
     >
       <nav
@@ -71,7 +77,7 @@ export function Navigation() {
           )}
         </div>
 
-        {pathname !== "/rsvp" && <LanguageToggle className="relative z-50 text-white/90" />}
+        {showLang && stickyHeader && <LanguageToggle className="relative z-50 text-white/90" />}
       </nav>
     </header>
   );

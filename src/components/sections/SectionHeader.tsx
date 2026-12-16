@@ -1,5 +1,6 @@
 // 30Nov2026 - Used Claude Code to add a shared header for the single-page home sections
 // 30Nov2026 - Used Claude Code to alternate section backgrounds between the brand green and cream
+// 16Dec2026 - Used Composer via Cursor to allow per-section content padding overrides
 "use client";
 
 import { motion } from "framer-motion";
@@ -68,6 +69,7 @@ export function HomeSection({
   id,
   children,
   className = "",
+  contentClassName = "",
   tone = "green",
   waveFrom,
   flipWave,
@@ -75,6 +77,8 @@ export function HomeSection({
   id: string;
   children: React.ReactNode;
   className?: string;
+  /** Extra classes on the padded content wrapper (e.g. tighter pb/pt). Prefer `!` overrides. */
+  contentClassName?: string;
   tone?: SectionTone;
   /** Colour of the section above, to draw the curved gold-lined edge between them. */
   waveFrom?: SectionTone;
@@ -83,7 +87,9 @@ export function HomeSection({
   return (
     <section id={id} className={`scroll-mt-16 ${tone === "cream" ? "bg-rr-cream" : "bg-rr-green"} ${className}`}>
       {waveFrom && <WaveEdge from={waveFrom} flip={flipWave} />}
-      <div className={`mx-auto max-w-[1600px] px-5 pb-16 sm:px-8 lg:px-10 lg:pb-24 ${waveFrom ? "pt-8 lg:pt-12" : "pt-16 lg:pt-24"}`}>
+      <div
+        className={`mx-auto max-w-[1600px] px-5 pb-16 sm:px-8 lg:px-10 lg:pb-24 ${waveFrom ? "pt-8 lg:pt-12" : "pt-16 lg:pt-24"} ${contentClassName}`}
+      >
         {children}
       </div>
     </section>

@@ -1,4 +1,5 @@
 // 28Nov2026 - Used Claude Code to add the Google Map with category pins for the Bologna guide
+// 16Dec2026 - Used Composer via Cursor to frame San Luca + center sights in sightseeing zoom
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -7,7 +8,7 @@ import { pinSvg } from "@/components/bologna/GuideIcons";
 import { MAPS_KEY, MAP_STYLES, createHtmlOverlay, loadGoogleMaps } from "@/components/bologna/googleMaps";
 
 const CITY_CENTER = { lat: 44.4939, lng: 11.3432 };
-/** Places farther than this from Piazza Maggiore (San Luca, the San Luca portico) don't drive the default framing. */
+/** Walkable-center radius. Far pins (San Luca) are still included when any visible pin is outside it. */
 const CENTER_RADIUS_KM = 2;
 
 function kmFromCenter(p: GuidePlace) {
@@ -16,10 +17,11 @@ function kmFromCenter(p: GuidePlace) {
   return Math.hypot(dLat, dLng);
 }
 
-/** Frame the visible pins, preferring the walkable center so its pins don't pile up. */
+/** Frame visible pins. If any lie outside the walkable center (San Luca), include all so west hills fit. */
 function frame(map: google.maps.Map, places: GuidePlace[]) {
   const central = places.filter((p) => kmFromCenter(p) <= CENTER_RADIUS_KM);
-  const target = central.length >= 2 ? central : places;
+  const far = places.filter((p) => kmFromCenter(p) > CENTER_RADIUS_KM);
+  const target = far.length > 0 ? places : central.length >= 2 ? central : places;
   if (target.length === 0) return;
   if (target.length === 1) {
     map.panTo({ lat: target[0].lat, lng: target[0].lng });

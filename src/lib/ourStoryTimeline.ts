@@ -1,3 +1,4 @@
+// 16Dec2026 - Used Composer via Cursor to reframe StoryReel crops (LA/NYC/engagement/first-home focus)
 // 11Dec2026 - Used Composer via Cursor to drop Boston kitchen + renovation also-photos; keep Italy ridge, drop only dolomites over-shoulder
 // 11Dec2026 - Used Composer via Cursor to drop Italy dolomites over-shoulder photo; keep lift on italy pin
 // 11Dec2026 - Used Composer via Cursor to add Oman (Muscat) globe place + beach dusk photo with palms also-photo
@@ -127,7 +128,7 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/03-los-angeles.jpg", width: 1050, height: 1400, place: "los-angeles", focus: "50% 50%",
+    photo: "/story/03-los-angeles.jpg", width: 1050, height: 1400, place: "los-angeles", focus: "50% 72%",
     also: [
       { photo: "/story/socal-coastal.jpg", width: 1024, height: 770, focus: "50% 45%", caption: { en: "May 2022", it: "Mag 2022" } },
       { photo: "/story/2022-e-cali.jpg", width: 1400, height: 1050, focus: "50% 40%", caption: { en: "May 2022", it: "Mag 2022" } },
@@ -545,7 +546,7 @@ export const TIMELINE: StoryMoment[] = [
     },
   },
   {
-    photo: "/story/12-new-york.jpg", width: 768, height: 1024, place: "new-york", focus: "50% 42%",
+    photo: "/story/12-new-york.jpg", width: 768, height: 1024, place: "new-york", focus: "50% 28%",
     date: { en: "June 2026", it: "Giugno 2026" },
     caption: { en: "June 2026", it: "Giugno 2026" },
     text: {
@@ -570,11 +571,24 @@ const STORY_REEL_PHOTO_ALIASES: Partial<Record<(typeof STORY_REEL_PHOTOS)[number
   "/story/engagement.jpg": "/story/engagement-park.jpg",
 };
 
+/**
+ * Reel-only object-position overrides (5:4 landscape crop on sm+).
+ * Used when the reel photo differs from the TIMELINE primary, or when polaroid focus is wrong for the strip.
+ */
+const STORY_REEL_FOCUS: Partial<Record<(typeof STORY_REEL_PHOTOS)[number], string>> = {
+  // Color engagement: faces ~40–48%, ring ~55%; park B&W focus stays on TIMELINE.
+  "/story/engagement.jpg": "50% 55%",
+  // Polaroid keeps top-weighted 8%; 5:4 reel needs eyes/house peak (~45%) centered.
+  "/story/08-first-home.jpg": "50% 32%",
+};
+
 export const STORY_REEL: StoryMoment[] = STORY_REEL_PHOTOS.map((photo) => {
   const lookup = STORY_REEL_PHOTO_ALIASES[photo] ?? photo;
   const moment = TIMELINE.find((m) => m.photo === lookup);
   if (!moment) throw new Error(`STORY_REEL missing timeline photo: ${lookup}`);
-  return photo === moment.photo ? moment : { ...moment, photo };
+  const focus = STORY_REEL_FOCUS[photo] ?? moment.focus;
+  if (photo === moment.photo && focus === moment.focus) return moment;
+  return { ...moment, photo, focus };
 });
 
 /** Every unique place pinned on the story globe (from the full timeline, not only the reel). */

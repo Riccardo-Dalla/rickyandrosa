@@ -13,15 +13,38 @@
 // 11Dec2026 - Used Composer via Cursor to replace parking-confirm FAQ copy with ample venue parking
 // 11Dec2026 - Used Composer via Cursor to remove details-coming-soon copy
 // 11Dec2026 - Used Composer via Cursor to restore original for-her/for-him dress-code copy from f60a378
+// 16Dec2026 - Used Composer via Cursor to add San Luca portico uphill walk time in one-day note
+// 16Dec2026 - Used Composer via Cursor to shorten home RSVP reminder script to RSVP
+// 16Dec2026 - Used Composer via Cursor to restore Don't forget to RSVP closing script
 // 11Dec2026 - Used Composer via Cursor to set welcome-party description to cocktails and gelato
 // 11Dec2026 - Used Composer via Cursor to add ourStory.ourAdventures copy for globe intro title
 // 11Dec2026 - Used Composer via Cursor to lowercase Our story display titles
+// 16Dec2026 - Used Composer via Cursor to update hotels Details, Formal dress, itinerary, FAQ, foods removal
+// 16Dec2026 - Used Composer via Cursor to swap Touring note to room block wording
+// 16Dec2026 - Used Composer via Cursor to remove Touring room-block note from hotel card
+// 16Dec2026 - Used Composer via Cursor to add oneDay.dinnerOr (or) for dinner alternatives
+// 16Dec2026 - Used Composer via Cursor to drop book-ahead from oneDay dinner notes (diana, santa)
+// 16Dec2026 - Used Composer via Cursor to sync Guide sightseeing pop-ups with one-day itinerary notes
+
+import { HOTEL_TOURING_MAILTO } from "@/lib/hotels";
 
 /** One FAQ entry: answer paragraphs, plus an optional link under them. */
 export type FaqItem = { q: string; a: string[]; link?: { label: string; href: string } };
 
 /** Optional inline link inside a hotel card note (label must appear in `note`). */
 export type HotelNoteLink = { label: string; href: string };
+
+/** Optional mid-sentence link inside an itinerary stop note. */
+export type StopNoteLink = { label: string; href: string };
+
+/** Guide place copy; optional mid-sentence link (e.g. Archiginnasio book online). */
+export type PlaceCopy = {
+  name?: string;
+  area: string;
+  description: string;
+  descriptionLink?: StopNoteLink;
+  descriptionAfter?: string;
+};
 
 const en = {
   nav: {
@@ -174,7 +197,7 @@ const en = {
         tip: "",
       },
       ceremony: {
-        title: "Summer formal",
+        title: "Formal",
         her: "A floor-length gown, or an elegant midi or cocktail dress. Block heels or wedges are your friend on the lawn, and bring a light layer for later.",
         him: "A suit, or a blazer with tailored trousers. Breathable fabrics like linen recommended. Tie optional.",
         tip: "",
@@ -192,9 +215,9 @@ const en = {
       ceremony: {
         name: "Wedding Celebration",
         description: "A relaxed garden party in a historic villa with all our favorite people.",
-        when: "Saturday, June 19 · 4 PM",
+        when: "Saturday, June 19 · 4:30 PM",
         venue: "Villa Benni, Bologna",
-        dressCode: "Dress code: summer formal",
+        dressCode: "Dress code: Formal",
         calendarTitle: "Rosa & Riccardo's Wedding 💍",
       },
       sardinia: {
@@ -214,6 +237,7 @@ const en = {
     intro: "These are some hotel options in the heart of Bologna. Feel free to find another you like, but we suggest you stay in the historic center area.",
     averagePrice: "Average price",
     book: "Website",
+    details: "Details",
     photoBy: "Photo:",
     openInMaps: "Open in Google Maps",
     mapLabel: "Map of the hotels, with the recommended area to stay highlighted",
@@ -223,15 +247,27 @@ const en = {
     list: {
       touring: {
         area: "Via de' Mattuiani · near San Domenico",
-        note: "The wedding party is staying here. Email them to get the remaining availability",
-        noteLink: {
-          label: "Email them",
-          href: "mailto:hoteltouring@hoteltouring.it?subject=Riccardo%20%26%20Rosa%20Wedding%20-%20June%2018-20%202027",
-        },
+        details: [
+          "We have reserved a limited number of rooms at Hotel Touring Bologna for the nights of 18–20 June 2027. To book, please email the hotel directly at hoteltouring@hoteltouring.it, for the attention of Manuela and Giulia, and mention Rosa and Riccardo's wedding. In your email, please include your full name, check-in and check-out dates, the number of guests, and the room type you would like. You can also call the hotel on +39 051 584305 or contact them on WhatsApp at +39 350 0251251.",
+          "Please send your booking request by 31 March 2027 at the latest, as rooms are limited and will be assigned on a first-come, first-served basis. The hotel will confirm availability, the agreed rate and the booking details directly with you, and will send you a secure link for payment. Payment is due by 18 May 2027. Rates include breakfast; city tax (€7 per person per night) is additional.",
+          "Please note: the hotel is closed from 4 to 10 January 2027, so replies may take a little longer over that period.",
+        ],
+        detailsEmailLabel: "email",
+        detailsMailto: HOTEL_TOURING_MAILTO,
       },
       brun: { area: "Piazza Galilei · steps from Piazza Maggiore" },
       cavour: { area: "Via Goito · just off Via Indipendenza" },
-    } as Record<string, { area: string; note?: string; noteLink?: HotelNoteLink }>,
+    } as Record<
+      string,
+      {
+        area: string;
+        note?: string;
+        noteLink?: HotelNoteLink;
+        details?: string[];
+        detailsEmailLabel?: string;
+        detailsMailto?: string;
+      }
+    >,
   },
 
   bolognaGuide: {
@@ -255,16 +291,6 @@ const en = {
       gelato: "Bologna takes gelato seriously. Try a cream flavor at each and pick a favorite.",
       sights: "All walkable from the center, except San Luca, which is a beautiful uphill walk.",
     } as Record<string, string>,
-    foodsTitle: "Foods to Try",
-    foodsIntro: "Order these at least once while you're here.",
-    foods: [
-      { name: "Tortellini in brodo", description: "Tiny filled pasta in a rich capon broth. Bologna's Christmas dish, served all year." },
-      { name: "Tagliatelle al ragù", description: "The real \"bolognese\": slow-cooked meat sauce on fresh egg pasta. Never with spaghetti." },
-      { name: "Lasagne", description: "Fresh pasta layered with ragù and béchamel, baked until the edges crisp. In Bologna the sheets are often green, made with spinach." },
-      { name: "Mortadella", description: "The city's pride. Order it sliced paper-thin, or in cubes with a glass of Pignoletto." },
-      { name: "Parmigiano Reggiano", description: "The king of cheeses, from just up the road. Try it aged 24 or 36 months, with a drop of balsamic vinegar." },
-      { name: "Crescentine & tigelle", description: "Fried dough and small flatbreads, made for salumi, cheese and squacquerone." },
-    ],
     places: {
       orsa: { area: "University quarter", description: "A lively student-quarter osteria with shared tables. Go for the tagliatelle al ragù." },
       santa: { area: "Via Urbana", description: "A warm, family-run trattoria loved for its handmade pasta and classic Bolognese cooking." },
@@ -278,16 +304,44 @@ const en = {
       "vecchia-stalla": { area: "Via Santo Stefano", description: "Rosa's favorite! Small cremeria with rich, creamy flavors. Perfect after a walk around Santo Stefano." },
       cavour: { area: "Piazza Cavour", description: "Elegant gelato under the porticoes. Their cream flavors are some of the best in town." },
       gianni: { area: "Via San Vitale", description: "A Bologna classic by the Two Towers, known for indulgent flavors like Crema Gianni." },
-      "piazza-maggiore": { area: "City center", description: "The heart of Bologna, framed by the vast, unfinished facade of San Petronio. Step inside to see the giant meridian line." },
-      nettuno: { area: "Piazza del Nettuno", description: "Giambologna's 16th-century Neptune, just off Piazza Maggiore. A favorite meeting point." },
+      "piazza-maggiore": {
+        area: "City center",
+        description:
+          "The heart of Bologna, framed by the vast, unfinished facade of San Petronio. Start with a cappuccino on the piazza, then step inside to see its giant meridian line.",
+      },
+      nettuno: {
+        area: "Piazza del Nettuno",
+        description:
+          "Giambologna's 16th-century Neptune fountain, just off Piazza Maggiore — the city's favorite meeting point. Next door, whisper into a corner of the Voltone del Podestà and you'll be heard across the arch.",
+      },
       salaborsa: { area: "Piazza del Nettuno", description: "The city library in the old stock exchange. Virtus Bologna used to play basketball here, and through the glass floor you can see the ruins of Roman Bononia below." },
-      archiginnasio: { area: "Piazza Galvani", description: "The university's first permanent seat, covered in coats of arms, with a carved wooden anatomy theater." },
-      "due-torri": { area: "Porta Ravegnana", description: "The leaning Asinelli and Garisenda towers, Bologna's medieval skyline. Garisenda is under restoration." },
-      "santo-stefano": { area: "Piazza Santo Stefano", description: "The \"Seven Churches\": a maze of chapels and cloisters on one of the city's prettiest squares." },
+      archiginnasio: {
+        area: "Piazza Galvani",
+        description: "The university's first permanent seat, its walls covered in coats of arms. Get a tour or walk in. ",
+        descriptionLink: {
+          label: "Book online",
+          href: "https://www.bolognawelcome.com/en/experiences/331861/Palazzo-dell-Archiginnasio-and-Teatro-Anatomico---Guided-or-audio-guided-tour",
+        },
+        descriptionAfter: " to see the carved wooden anatomy theater.",
+      },
+      "due-torri": {
+        area: "Porta Ravegnana",
+        description:
+          "The leaning Asinelli and Garisenda towers, Bologna's medieval skyline. Fine to look and take photos — you can't go up anymore. Garisenda is under restoration.",
+      },
+      "santo-stefano": {
+        area: "Piazza Santo Stefano",
+        description:
+          "Step inside the \"Seven Churches\": a maze of chapels and cloisters on one of the city's prettiest squares. Allow about 45 minutes.",
+      },
       "giardini-margherita": { area: "Viale Gozzadini", description: "Bologna's favorite park: shady lawns, a small lake and summer kiosks. Perfect for a lazy afternoon." },
-      "san-luca": { area: "Colle della Guardia", description: "The hilltop sanctuary watching over the city, reached by the world's longest portico. Worth the climb for the view." },
+      "san-luca": {
+        area: "Colle della Guardia",
+        description:
+          "The hilltop sanctuary watching over the city. Ride the San Luca Express trenino from Piazza Galvani (or walk the world's longest portico uphill — about 1 hour 15 minutes). Worth it for the view and the golden light.",
+      },
       portici: { area: "Throughout the city", description: "Over 60 km of arcaded walkways, a UNESCO World Heritage Site. Follow them from the center all the way up to San Luca, or admire them throughout the Centro Storico." },
-    } as Record<string, { name?: string; area: string; description: string }>,
+    } as Record<string, PlaceCopy>,
     openInMaps: "Open in Google Maps",
     saveList: "Save the whole list to Google Maps",
     mapLabel: "Map of our Bologna recommendations",
@@ -298,20 +352,36 @@ const en = {
       cta: "Only have one day?",
       ctaHint: "Here's our recommended itinerary",
       walk: "Walk it in Google Maps",
+      dinnerOr: "or",
       sections: { morning: "Morning", lunch: "Lunch", afternoon: "Afternoon", aperitivo: "Aperitivo", dinner: "Dinner" } as Record<string, string>,
       stops: {
         "piazza-maggiore": { note: "The heart of Bologna. Start with a cappuccino on the piazza, then step inside San Petronio to see its giant meridian line." },
-        nettuno: { note: "Giambologna's 16th-century Neptune, the city's favorite meeting point. Next door, whisper into a corner of the Voltone del Podestà and you'll be heard across the arch." },
-        archiginnasio: { note: "The university's first permanent home, its walls covered in coats of arms. Don't miss the carved wooden anatomy theater." },
+        nettuno: {
+          note: "Just next to Piazza Maggiore, take a look at the 16th-century Neptune fountain, the city's favorite meeting point. Next door, whisper into a corner of the Voltone del Podestà and you'll be heard across the arch.",
+        },
+        archiginnasio: {
+          note: "The university's first permanent home, its walls covered in coats of arms. Get a tour or walk in. ",
+          noteLink: {
+            label: "Book online",
+            href: "https://www.bolognawelcome.com/en/experiences/331861/Palazzo-dell-Archiginnasio-and-Teatro-Anatomico---Guided-or-audio-guided-tour",
+          },
+          noteAfter: " to see the carved wooden anatomy theater.",
+        },
         pescherie: { note: "Lunch in the old market lanes of the Quadrilatero: a board of mortadella, tigelle and a glass of Pignoletto at an outdoor table." },
-        "due-torri": { note: "The leaning Asinelli and Garisenda towers, Bologna's medieval skyline. The Garisenda is under restoration." },
-        "santo-stefano": { note: "The \"Seven Churches\": a maze of chapels and quiet cloisters on one of the city's prettiest squares." },
+        "due-torri": {
+          note: "The leaning Asinelli and Garisenda towers, Bologna's medieval skyline. Fine to look and take photos — you can't go up anymore.",
+        },
+        "santo-stefano": {
+          note: "Step inside the \"Seven Churches\": a maze of chapels and cloisters on one of the city's prettiest squares. Allow about 45 minutes.",
+        },
         "vecchia-stalla": { note: "Your gelato break, a few doors down the same street: a small cremeria with rich, creamy flavors." },
-        portici: { note: "From the center, follow the world's longest portico: 666 arches climbing up to San Luca. Prefer a ride? The San Luca Express trenino leaves from Piazza Galvani." },
-        "san-luca": { note: "The hilltop sanctuary watching over the city. Catch the golden light over the hills, then head back down by taxi, bus or trenino for aperitivo." },
+        "san-luca": {
+          note: "Ride the San Luca Express trenino from Piazza Galvani up to the hilltop sanctuary (or walk the portico uphill — about 1 hour 15 minutes). Catch the golden light, then ride back down to Piazza Galvani for aperitivo.",
+        },
         "le-stanze": { note: "Cocktails under Renaissance frescoes in a former chapel, before dinner." },
-        diana: { note: "Old-school elegance since 1909: white tablecloths, the bollito cart and perfect tortellini in brodo. Book ahead." },
-      } as Record<string, { note: string }>,
+        diana: { note: "Old-school elegance and white tablecloths." },
+        santa: { note: "Warm family-run trattoria." },
+      } as Record<string, { note: string; noteLink?: StopNoteLink; noteAfter?: string }>,
     },
   },
 
@@ -506,13 +576,12 @@ const en = {
         q: "What is the dress code?",
         a: [
           "Welcome Party (Friday): cocktail attire.",
-          "Wedding Celebration (Saturday): summer formal.",
+          "Wedding Celebration (Saturday): Formal.",
         ],
-        link: { label: "Tap the event cards for outfit ideas", href: "/#events" },
       },
       {
-        q: "Can I bring my kids or a plus-one?",
-        a: ["Bring your kids! We'll plan some entertainment for them. Your kids and plus-ones should be included in your RSVP."],
+        q: "Can I bring my kids",
+        a: ["Yes! Make sure they are on your RSVP. We'll have some entertainment planned."],
       },
       {
         q: "How do I get to Bologna?",
@@ -539,7 +608,7 @@ const en = {
       },
       {
         q: "What time should we arrive at the ceremony?",
-        a: ["The celebration starts at 5 PM. Please plan to arrive 15–30 minutes early. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
+        a: ["The celebration starts at 4:30 PM. Please plan to arrive 15–30 minutes early. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
       },
       {
         q: "Will there be vegetarian or other dietary options?",

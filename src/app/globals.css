@@ -97,10 +97,11 @@ body {
 
 /* Typography: Spectral (body), Inter (font-sans), Great Vibes (font-script). Use font-sans font-light for captions. */
 
+/* 16Dec2026 - Used Composer via Cursor to soften fade-in-up travel for StoryGlobe polaroids */
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(14px);
   }
 
   to {
@@ -281,7 +282,8 @@ body {
   @apply rounded-full border border-white/20 font-sans font-semibold text-white/70 backdrop-blur-sm transition-all duration-300 hover:border-gold/50 hover:text-gold;
 }
 /* 30Nov2026 - Used Claude Code to add the hero scroll-down hint */
-/* Hero scroll-down arrow: a slow nudge downwards */
+/* 16Dec2026 - Used Composer via Cursor to bounce scroll arrow a bit farther/faster */
+/* Hero scroll-down arrow: a nudge downwards */
 @keyframes hero-scroll-hint {
   0%,
   100% {
@@ -290,7 +292,7 @@ body {
   }
 
   50% {
-    transform: translateY(6px);
+    transform: translateY(9px);
     opacity: 1;
   }
 }

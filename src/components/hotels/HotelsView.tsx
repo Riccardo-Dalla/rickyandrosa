@@ -5,10 +5,18 @@
 // 01Dec2026 - Used Claude Code to make the hotel cards a swipeable side-by-side row on phones
 // 30Nov2026 - Used Claude Code to drop the map arrow and the photo credits
 // 11Dec2026 - Used Composer via Cursor to render Hotel Touring note mailto as a link
+// 16Dec2026 - Used Composer via Cursor to swap Touring Website for expandable Details + mailto
+// 16Dec2026 - Used Composer via Cursor to open Touring Details in on-page GuideModal
+// 16Dec2026 - Used Composer via Cursor to tighten hotels padding + add editorial divider after RSVP
+// 16Dec2026 - Used Composer via Cursor to swap RSVP→hotels editorial divider for WaveEdge squiggle
+// 16Dec2026 - Used Composer via Cursor to restore plus icon on Touring Details button
+// 16Dec2026 - Used Composer via Cursor to put WaveEdge at green→cream hotels boundary
 "use client";
 
+import { useState } from "react";
 import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
 import { FadeIn } from "@/components/AnimatedSection";
+import { GuideModal } from "@/components/bologna/GuideModal";
 import { HotelsMap } from "@/components/hotels/HotelsMap";
 import { useI18n } from "@/lib/i18n/context";
 import type { HotelNoteLink } from "@/lib/i18n/en";
@@ -42,12 +50,57 @@ function HotelNote({ note, noteLink }: { note: string; noteLink?: HotelNoteLink 
   );
 }
 
+/** Booking details with the word "email" (or IT equivalent) linked to a prefilled mailto. */
+function TouringDetails({
+  paragraphs,
+  emailLabel,
+  mailto,
+}: {
+  paragraphs: string[];
+  emailLabel: string;
+  mailto: string;
+}) {
+  return (
+    <div className="mt-4 space-y-3">
+      {paragraphs.map((para) => {
+        const i = para.toLowerCase().indexOf(emailLabel.toLowerCase());
+        if (i < 0) {
+          return (
+            <p key={para.slice(0, 32)} className="font-serif text-[15px] leading-relaxed text-charcoal/85">
+              {para}
+            </p>
+          );
+        }
+        // Match the label casing as it appears in the paragraph
+        const actual = para.slice(i, i + emailLabel.length);
+        return (
+          <p key={para.slice(0, 32)} className="font-serif text-[15px] leading-relaxed text-charcoal/85">
+            {para.slice(0, i)}
+            <a
+              href={mailto}
+              className="underline decoration-rr-gold/60 underline-offset-[3px] transition-colors hover:text-rr-green hover:decoration-rr-green"
+            >
+              {actual}
+            </a>
+            {para.slice(i + emailLabel.length)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | null> }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const h = t.hotels;
+  const closeLabel = locale === "it" ? "Chiudi" : "Close";
+  const [detailsHotelId, setDetailsHotelId] = useState<string | null>(null);
+
+  const detailsHotel = detailsHotelId ? HOTELS.find((hotel) => hotel.id === detailsHotelId) : undefined;
+  const detailsCopy = detailsHotelId ? h.list[detailsHotelId] : undefined;
 
   return (
-    <HomeSection id="hotels" tone="cream" waveFrom="green">
+    <HomeSection id="hotels" tone="cream" waveFrom="green" contentClassName="!pt-8 !pb-10 lg:!pt-10 lg:!pb-14">
         <div className="mb-8 lg:mb-10">
           <SectionHeader eyebrow={h.eyebrow} title={h.title} className="!mb-2 md:!mb-3" tone="cream" />
           <FadeIn>
@@ -63,6 +116,7 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
           {HOTELS.map((hotel, i) => {
             const copy = h.list[hotel.id];
             const photo = photos[hotel.id];
+            const hasDetails = !!copy?.details?.length;
             return (
               <FadeIn key={hotel.id} delay={i * 0.1} className="h-auto w-[78vw] shrink-0 snap-center sm:w-[60vw] md:h-full md:w-auto">
                 <article
@@ -108,17 +162,29 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
                       </p>
                     )}
 
-                    
                     <div className="mt-auto pt-3 md:pt-4">
-                      <a
-                        href={hotel.bookingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 font-sans text-[10px] font-semibold uppercase tracking-[0.25em] transition-colors md:px-6 md:py-3 md:text-[11px] bg-rr-gold text-rr-green hover:bg-rr-green hover:text-rr-cream`}
-                      >
-                        {h.book}
-                        <ExternalArrow />
-                      </a>
+                      {hasDetails ? (
+                        <button
+                          type="button"
+                          onClick={() => setDetailsHotelId(hotel.id)}
+                          className="flex w-full items-center justify-center gap-2 rounded-full bg-rr-gold px-4 py-2 font-sans text-[10px] font-semibold uppercase tracking-[0.25em] text-rr-green transition-colors hover:bg-rr-green hover:text-rr-cream md:px-6 md:py-3 md:text-[11px]"
+                        >
+                          {h.details}
+                          <span aria-hidden="true" className="text-[12px] leading-none">
+                            +
+                          </span>
+                        </button>
+                      ) : (
+                        <a
+                          href={hotel.bookingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex w-full items-center justify-center gap-2 rounded-full bg-rr-gold px-4 py-2 font-sans text-[10px] font-semibold uppercase tracking-[0.25em] text-rr-green transition-colors hover:bg-rr-green hover:text-rr-cream md:px-6 md:py-3 md:text-[11px]"
+                        >
+                          {h.book}
+                          <ExternalArrow />
+                        </a>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -139,6 +205,29 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
             </article>
           </FadeIn>
         </div>
+
+        <GuideModal
+          open={!!detailsHotel && !!detailsCopy?.details?.length}
+          onClose={() => setDetailsHotelId(null)}
+          labelledBy="hotel-details-title"
+          closeLabel={closeLabel}
+        >
+          {detailsHotel && detailsCopy?.details && detailsCopy.detailsEmailLabel && detailsCopy.detailsMailto && (
+            <>
+              <h3
+                id="hotel-details-title"
+                className="pr-8 font-sans text-lg font-semibold text-rr-green"
+              >
+                {detailsHotel.name}
+              </h3>
+              <TouringDetails
+                paragraphs={detailsCopy.details}
+                emailLabel={detailsCopy.detailsEmailLabel}
+                mailto={detailsCopy.detailsMailto}
+              />
+            </>
+          )}
+        </GuideModal>
     </HomeSection>
   );
 }

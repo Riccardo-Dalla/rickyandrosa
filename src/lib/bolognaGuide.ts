@@ -2,6 +2,7 @@
 // 29Nov2026 - Used Claude Code to add the "Bologna in One Day" walking itinerary
 // 03Dec2026 - Used Claude Code to add a photo (Wikimedia Commons) for each sightseeing pop-up
 // 11Dec2026 - Used Composer via Cursor to put sightseeing first in guide category order
+// 16Dec2026 - Used Composer via Cursor to drop portici from one-day; dinner = Diana + Santa; Galvani trenino
 
 export type GuideCategory = "restaurants" | "gelato" | "sights";
 
@@ -67,7 +68,7 @@ export const GUIDE_PLACES: GuidePlace[] = [
   { id: "portici", category: "sights", name: "Porticoes (UNESCO)", placeId: "ChIJmTA4GE7Uf0cRTD64zt3IRpg", lat: 44.4820406, lng: 11.3022969 },
 ];
 
-/** "Bologna in One Day": stops in walking order, by GuidePlace id. */
+/** "Bologna in One Day": numbered walking stops (dinner alternatives are listed separately). */
 export const ITINERARY_STOP_IDS = [
   "piazza-maggiore",
   "nettuno",
@@ -76,21 +77,22 @@ export const ITINERARY_STOP_IDS = [
   "due-torri",
   "santo-stefano",
   "vecchia-stalla",
-  "portici",
   "san-luca",
   "le-stanze",
-  "diana",
 ] as const;
+
+/** Piazza Galvani — San Luca Express trenino start and end. */
+export const PIAZZA_GALVANI = { lat: 44.49185, lng: 11.34335, name: "Piazza Galvani" };
 
 export type ItinerarySectionKey = "morning" | "lunch" | "afternoon" | "aperitivo" | "dinner";
 
-/** The day split into sections for display. Aperitivo and dinner are the last two numbered stops (taxi, bus or trenino down from San Luca). */
+/** The day split into sections. Dinner lists two restaurant alternatives (not walking stops). */
 export const ITINERARY_SECTIONS: { key: ItinerarySectionKey; stopIds: string[] }[] = [
   { key: "morning", stopIds: ["piazza-maggiore", "nettuno", "archiginnasio"] },
   { key: "lunch", stopIds: ["pescherie"] },
-  { key: "afternoon", stopIds: ["due-torri", "santo-stefano", "vecchia-stalla", "portici", "san-luca"] },
+  { key: "afternoon", stopIds: ["due-torri", "santo-stefano", "vecchia-stalla", "san-luca"] },
   { key: "aperitivo", stopIds: ["le-stanze"] },
-  { key: "dinner", stopIds: ["diana"] },
+  { key: "dinner", stopIds: ["diana", "santa"] },
 ];
 
 export function placeById(id: string): GuidePlace {
@@ -123,17 +125,6 @@ export function itineraryGoogleMapsUrl(): string {
   });
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
-
-// 30Nov2026 - Used Claude Code to add real photos (Wikimedia Commons, credited) for the foods to try
-/** Photo for each entry of t.bolognaGuide.foods, in the same order. Files in /public/bologna/foods; Commons photos carry their credit. */
-export const FOOD_PHOTOS: { src: string; credit?: string; href?: string }[] = [
-  { src: "/bologna/foods/tortellini-in-brodo.jpg", credit: "Nick.mon · CC0", href: "https://commons.wikimedia.org/wiki/File:Tortellini_in_brodo_Bologna.jpg" },
-  { src: "/bologna/foods/tagliatelle-al-ragu.jpg" },
-  { src: "/bologna/foods/lasagne-verdi.jpg" },
-  { src: "/bologna/foods/mortadella.jpg" },
-  { src: "/bologna/foods/parmigiano-reggiano.jpg" },
-  { src: "/bologna/foods/crescentine-tigelle.jpg", credit: "Nerodiseppia · CC BY-SA 3.0", href: "https://commons.wikimedia.org/wiki/File:Tigelle_of_Modena.JPG" },
-];
 
 /** Photos for the sightseeing pop-ups, by place id (Wikimedia Commons; credit shown under the photo). */
 export const SIGHT_PHOTOS: Record<string, { src: string; credit?: string; href?: string }> = {

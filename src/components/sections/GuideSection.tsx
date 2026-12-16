@@ -12,6 +12,10 @@
 // 01Dec2026 - Used Claude Code to shrink the Bologna in One Day card to a small pill with the link as subtext
 // 01Dec2026 - Used Claude Code to put the list back under the map on phones
 // 30Nov2026 - Used Claude Code to show one category at a time (no All), and food photos in the pop-up
+// 16Dec2026 - Used Composer via Cursor to remove Foods to Try tab, list, and modals
+// 16Dec2026 - Used Composer via Cursor to make Guide category pills equal-width and full-row
+// 16Dec2026 - Used Composer via Cursor to render place description links in sightseeing pop-ups
+// 16Dec2026 - Used Composer via Cursor to add external-arrow and plus icons on guide list items
 "use client";
 
 import { useCallback, useState } from "react";
@@ -24,7 +28,6 @@ import { pinyonScript } from "@/lib/fonts";
 import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
 import {
   CATEGORY_STYLE,
-  FOOD_PHOTOS,
   GUIDE_CATEGORIES,
   GUIDE_PLACES,
   SIGHT_PHOTOS,
@@ -32,11 +35,8 @@ import {
   type GuideCategory,
 } from "@/lib/bolognaGuide";
 
-type Filter = GuideCategory | "foods";
-
 type Popup =
   | { kind: "place"; id: string }
-  | { kind: "food"; index: number }
   | { kind: "about" }
   | null;
 
@@ -59,6 +59,33 @@ function ExternalArrow({ className = "h-3 w-3" }: { className?: string }) {
   );
 }
 
+/** Sightseeing pop-up body: optional mid-sentence link (e.g. Archiginnasio book online). */
+function PlaceDescription({
+  description,
+  descriptionLink,
+  descriptionAfter,
+}: {
+  description: string;
+  descriptionLink?: { label: string; href: string };
+  descriptionAfter?: string;
+}) {
+  if (!descriptionLink) return <>{description}</>;
+  return (
+    <>
+      {description}
+      <a
+        href={descriptionLink.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-rr-gold/60 underline-offset-[3px] transition-colors hover:text-rr-green hover:decoration-rr-green"
+      >
+        {descriptionLink.label}
+      </a>
+      {descriptionAfter}
+    </>
+  );
+}
+
 const eyebrow = "font-sans text-[10px] font-medium uppercase tracking-[0.35em]";
 const mapsButton = `${eyebrow} mt-6 inline-flex items-center gap-2 rounded-full bg-rr-green px-5 py-3 font-semibold text-rr-cream transition-colors hover:bg-rr-gold hover:text-rr-green`;
 
@@ -67,15 +94,14 @@ export function GuideSection() {
   const g = t.bolognaGuide;
   const closeLabel = locale === "it" ? "Chiudi" : "Close";
 
-  const [filter, setFilter] = useState<Filter>(GUIDE_CATEGORIES[0]);
+  const [filter, setFilter] = useState<GuideCategory>(GUIDE_CATEGORIES[0]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [popup, setPopup] = useState<Popup>(null);
   const closePopup = useCallback(() => setPopup(null), []);
 
-  // One category at a time ("Foods to try" keeps every pin on the map).
-  const listed = filter === "foods" ? GUIDE_PLACES : GUIDE_PLACES.filter((p) => p.category === filter);
+  const listed = GUIDE_PLACES.filter((p) => p.category === filter);
   const visibleIds = listed.map((p) => p.id);
 
   // Restaurants and gelato go straight to Google Maps; sights open their pop-up.
@@ -106,19 +132,14 @@ export function GuideSection() {
     popup?.kind === "place"
       ? GUIDE_PLACES.find((p) => p.id === popup.id)
       : undefined;
-  const popupFood = popup?.kind === "food" ? g.foods[popup.index] : undefined;
-  const popupFoodPhoto = popup?.kind === "food" ? FOOD_PHOTOS[popup.index] : undefined;
   const placeName = (id: string, fallback: string) =>
     g.places[id]?.name ?? fallback;
 
-  const filters: { key: Filter; label: string; color?: string }[] = [
-    ...GUIDE_CATEGORIES.map((c) => ({
-      key: c as Filter,
-      label: g.categories[c],
-      color: CATEGORY_STYLE[c].pin,
-    })),
-    { key: "foods", label: g.foodsTitle },
-  ];
+  const filters = GUIDE_CATEGORIES.map((c) => ({
+    key: c,
+    label: g.categories[c],
+    color: CATEGORY_STYLE[c].pin,
+  }));
 
   return (
     <HomeSection id="bologna-guide" waveFrom="cream" flipWave>
@@ -138,7 +159,7 @@ export function GuideSection() {
         <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-rr-cream lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         {/* Filters: one row across the top of the card on phones; on desktop above the list only (the map runs the full height) */}
         <div className="col-span-full px-3 pt-3 sm:px-5 sm:pt-5 lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:px-6 lg:pt-6">
-          <div className="flex justify-between gap-[0.8vw] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-start sm:gap-1.5" role="tablist">
+          <div className="mx-auto flex w-full gap-[0.8vw] sm:gap-1.5" role="tablist">
             {filters.map((f) => {
               const on = filter === f.key;
               return (
@@ -151,7 +172,7 @@ export function GuideSection() {
                     setFilter(f.key);
                     setSelectedId(null);
                   }}
-                  className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-[1.9vw] py-1 font-sans text-[clamp(7px,2.15vw,10px)] font-medium uppercase tracking-[0.05em] transition-colors sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-[0.18em] ${
+                  className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 font-sans text-[clamp(7px,2.15vw,10px)] font-medium uppercase tracking-[0.05em] transition-colors sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-[0.18em] ${
                     on
                       ? "border-rr-green bg-rr-green text-rr-cream"
                       : "border-divider bg-white text-warm-gray hover:border-rr-green/40 hover:text-rr-green"
@@ -186,54 +207,51 @@ export function GuideSection() {
 
         {/* Fixed desktop height so the map beside it doesn't jump between categories */}
         <section className="min-w-0 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 lg:col-start-1 lg:row-start-2 lg:min-h-[400px] lg:px-6 lg:pb-6">
-          {filter === "foods" ? (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {g.foods.map((food, i) => (
-                <button
-                  key={food.name}
-                  type="button"
-                  onClick={() => setPopup({ kind: "food", index: i })}
-                  className="rounded-full border border-divider bg-white px-3.5 py-2 font-sans text-[13px] font-medium text-rr-green transition-colors hover:border-rr-gold"
-                >
-                  {food.name}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <ul className="mt-3 grid gap-x-4 md:grid-cols-2">
-              {listed.map((place) => {
-                const on = selectedId === place.id;
-                return (
-                  <li key={place.id}>
-                    <button
-                      type="button"
-                      onClick={() => openPlace(place.id)}
-                      onMouseEnter={() => setHoverId(place.id)}
-                      onMouseLeave={() => setHoverId(null)}
-                      className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors sm:gap-2.5 sm:px-2 [@media(max-height:820px)]:lg:py-1 ${
-                        on ? "bg-rr-gold/20" : "hover:bg-rr-gold/10"
-                      }`}
-                    >
-                      <CategoryBadge
-                        category={place.category}
-                        className="h-6 w-6 shrink-0"
-                      />
-                      <span className="min-w-0">
-                        <span className="block font-sans text-[13px] font-medium leading-snug text-rr-green lg:truncate">
+          <ul className="mt-3 grid gap-x-4 md:grid-cols-2">
+            {listed.map((place) => {
+              const on = selectedId === place.id;
+              return (
+                <li key={place.id}>
+                  <button
+                    type="button"
+                    onClick={() => openPlace(place.id)}
+                    onMouseEnter={() => setHoverId(place.id)}
+                    onMouseLeave={() => setHoverId(null)}
+                    className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors sm:gap-2.5 sm:px-2 [@media(max-height:820px)]:lg:py-1 ${
+                      on ? "bg-rr-gold/20" : "hover:bg-rr-gold/10"
+                    }`}
+                  >
+                    <CategoryBadge
+                      category={place.category}
+                      className="h-6 w-6 shrink-0"
+                    />
+                    <span className="min-w-0">
+                      <span className="flex min-w-0 items-center gap-1">
+                        <span className="min-w-0 font-sans text-[13px] font-medium leading-snug text-rr-green lg:truncate">
                           {placeName(place.id, place.name)}
                         </span>
-                        {place.category === "restaurants" && (
-                          <span className="mt-0.5 line-clamp-2 block font-serif text-[12px] leading-snug text-warm-gray">
-                            {g.places[place.id]?.description}
+                        {place.category === "sights" ? (
+                          <span
+                            aria-hidden="true"
+                            className="shrink-0 text-[12px] leading-none text-rr-gold"
+                          >
+                            +
                           </span>
+                        ) : (
+                          <ExternalArrow className="h-3 w-3 shrink-0 text-rr-gold" />
                         )}
                       </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                      {place.category === "restaurants" && (
+                        <span className="mt-0.5 line-clamp-2 block font-serif text-[12px] leading-snug text-warm-gray">
+                          {g.places[place.id]?.description}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </section>
         </div>
 
@@ -294,9 +312,15 @@ export function GuideSection() {
                 )}
               </figure>
             )}
-            <p className="mt-4 font-serif text-[15px] leading-relaxed text-charcoal/85">
-              {g.places[popupPlace.id]?.description}
-            </p>
+            {g.places[popupPlace.id] && (
+              <p className="mt-4 font-serif text-[15px] leading-relaxed text-charcoal/85">
+                <PlaceDescription
+                  description={g.places[popupPlace.id].description}
+                  descriptionLink={g.places[popupPlace.id].descriptionLink}
+                  descriptionAfter={g.places[popupPlace.id].descriptionAfter}
+                />
+              </p>
+            )}
             <a
               href={googleMapsUrl(popupPlace)}
               target="_blank"
@@ -306,45 +330,6 @@ export function GuideSection() {
               {g.openInMaps}
               <ExternalArrow />
             </a>
-          </>
-        )}
-      </GuideModal>
-
-      <GuideModal
-        open={!!popupFood}
-        onClose={closePopup}
-        labelledBy="guide-popup-title"
-        closeLabel={closeLabel}
-      >
-        {popupFood && (
-          <>
-            <p className={`${eyebrow} text-rr-gold`}>{g.foodsTitle}</p>
-            <h3
-              id="guide-popup-title"
-              className="mt-1 pr-8 font-sans text-lg font-semibold text-rr-green"
-            >
-              {popupFood.name}
-            </h3>
-            {popupFoodPhoto && (
-              <figure className="mt-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- small local photo */}
-                <img
-                  src={popupFoodPhoto.src}
-                  alt={popupFood.name}
-                  className="aspect-[3/2] w-full rounded-xl object-cover"
-                />
-                {popupFoodPhoto.credit && (
-                  <figcaption className="mt-1.5 text-right font-sans text-[9px] text-warm-gray">
-                    <a href={popupFoodPhoto.href} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                      {popupFoodPhoto.credit} · Wikimedia Commons
-                    </a>
-                  </figcaption>
-                )}
-              </figure>
-            )}
-            <p className="mt-3 font-serif text-[15px] leading-relaxed text-charcoal/85">
-              {popupFood.description}
-            </p>
           </>
         )}
       </GuideModal>

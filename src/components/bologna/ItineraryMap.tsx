@@ -1,18 +1,19 @@
 // 11Dec2026 - Used Composer via Cursor to paint one-day route legs 7→8, 8→9, and 9→10 red
 // 03Dec2026 - Used Claude Code to number Le Stanze and Diana as the last stops on the one-day map
 // 30Nov2026 - Used Claude Code to add the Bologna in One Day map: numbered stops and the stored walking route (OpenStreetMap)
+// 16Dec2026 - Used Composer via Cursor to replace red climb with train icons; Piazza Galvani start/end
+// 16Dec2026 - Used Composer via Cursor to swap along-route train markers for a dashed San Luca polyline
+// 16Dec2026 - Used Composer via Cursor to dash San Luca return leg 8→9 (same style as climb)
+// 16Dec2026 - Used Composer via Cursor to drop Galvani/San Luca pins; dash only Galvani↔San Luca legs
+// 16Dec2026 - Used Composer via Cursor to restore San Luca numbered map pin (stop 8)
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { googleMapsUrl, itineraryStops, placeById, type GuidePlace } from "@/lib/bolognaGuide";
+import { googleMapsUrl, itineraryStops, placeById, PIAZZA_GALVANI, type GuidePlace } from "@/lib/bolognaGuide";
 import { ITINERARY_ROUTE } from "@/lib/itineraryRoute";
 import { MAPS_KEY, MAP_STYLES, createHtmlOverlay, loadGoogleMaps } from "@/components/bologna/googleMaps";
 
 const ROUTE_GREEN = "#1F3A2E";
-/** Highlight for the long portico climb (stops 7→8, 8→9, and 9→10). */
-const ROUTE_RED = "#C0392B";
-/** 1-based stop numbers whose outgoing leg is drawn in red (7→8, 8→9, and 9→10). */
-const RED_LEG_FROM = new Set([7, 8, 9]);
 
 /** Gold numbered disc for a walking stop (same language as the list beside it). */
 function numberPin(n: number) {
@@ -40,8 +41,60 @@ function routeIndicesForStops(stops: GuidePlace[]): number[] {
   return indices;
 }
 
+/** Nearest route point to `target` within inclusive index range. */
+function nearestRouteIndex(
+  target: { lat: number; lng: number },
+  from: number,
+  to: number,
+): number {
+  let bestI = from;
+  let bestD = Number.POSITIVE_INFINITY;
+  for (let i = from; i <= to; i++) {
+    const [lat, lng] = ITINERARY_ROUTE[i];
+    const d = (lat - target.lat) ** 2 + (lng - target.lng) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      bestI = i;
+    }
+  }
+  return bestI;
+}
+
 function pathSlice(fromIdx: number, toIdx: number): google.maps.LatLngLiteral[] {
   return ITINERARY_ROUTE.slice(fromIdx, toIdx + 1).map(([lat, lng]) => ({ lat, lng }));
+}
+
+function solidPolyline(map: google.maps.Map, path: google.maps.LatLngLiteral[]) {
+  return new google.maps.Polyline({
+    map,
+    path,
+    strokeColor: ROUTE_GREEN,
+    strokeOpacity: 0.8,
+    strokeWeight: 3.5,
+  });
+}
+
+/** Trenino climb/return: dashed green (hide solid stroke, repeat short line symbols). */
+function dashedPolyline(map: google.maps.Map, path: google.maps.LatLngLiteral[]) {
+  return new google.maps.Polyline({
+    map,
+    path,
+    strokeColor: ROUTE_GREEN,
+    strokeOpacity: 0,
+    strokeWeight: 3.5,
+    icons: [
+      {
+        icon: {
+          path: "M 0,-1 0,1",
+          strokeOpacity: 0.85,
+          strokeColor: ROUTE_GREEN,
+          scale: 3,
+        },
+        offset: "0",
+        repeat: "14px",
+      },
+    ],
+  });
 }
 
 export function ItineraryMap({ label, unavailableText }: { label: string; unavailableText: string }) {
@@ -71,7 +124,7 @@ export function ItineraryMap({ label, unavailableText }: { label: string; unavai
           backgroundColor: "#f7f4f1",
         });
 
-        // The numbered walking stops, in order.
+        // Numbered walking stops (including San Luca as stop 8).
         const walking = itineraryStops();
         const dayIds = walking.map((p) => p.id);
         dayIds.forEach((id) => {
@@ -88,29 +141,40 @@ export function ItineraryMap({ label, unavailableText }: { label: string; unavai
           overlays.push(createHtmlOverlay(map, { lat: place.lat, lng: place.lng }, el));
         });
 
-        // One polyline per stop-to-stop leg; 7→8, 8→9, and 9→10 in red, the rest in green.
+        // One polyline per stop-to-stop leg; only Galvani↔San Luca (climb + return) is dashed.
         const routeIdx = routeIndicesForStops(walking);
+        const sanLucaStop = walking.findIndex((p) => p.id === "san-luca");
+        const galvaniClimb =
+          sanLucaStop > 0
+            ? nearestRouteIndex(PIAZZA_GALVANI, routeIdx[sanLucaStop - 1], routeIdx[sanLucaStop])
+            : -1;
+        const galvaniReturn =
+          sanLucaStop >= 0 && sanLucaStop < routeIdx.length - 1
+            ? nearestRouteIndex(PIAZZA_GALVANI, routeIdx[sanLucaStop], routeIdx[sanLucaStop + 1])
+            : -1;
+
         for (let leg = 0; leg < routeIdx.length - 1; leg++) {
           const from = routeIdx[leg];
           const to = routeIdx[leg + 1];
           if (to <= from) continue;
-          const stopNumber = leg + 1; // 1-based start of this leg
-          lines.push(
-            new google.maps.Polyline({
-              map,
-              path: pathSlice(from, to),
-              strokeColor: RED_LEG_FROM.has(stopNumber) ? ROUTE_RED : ROUTE_GREEN,
-              strokeOpacity: 0.8,
-              strokeWeight: 3.5,
-            }),
-          );
+
+          if (leg === sanLucaStop - 1 && galvaniClimb >= from && galvaniClimb <= to) {
+            // Approach Galvani solid; Galvani → San Luca dashed (climb).
+            if (galvaniClimb > from) lines.push(solidPolyline(map, pathSlice(from, galvaniClimb)));
+            if (to > galvaniClimb) lines.push(dashedPolyline(map, pathSlice(galvaniClimb, to)));
+          } else if (leg === sanLucaStop && galvaniReturn >= from && galvaniReturn <= to) {
+            // San Luca → Galvani dashed (return); onward solid.
+            if (galvaniReturn > from) lines.push(dashedPolyline(map, pathSlice(from, galvaniReturn)));
+            if (to > galvaniReturn) lines.push(solidPolyline(map, pathSlice(galvaniReturn, to)));
+          } else {
+            lines.push(solidPolyline(map, pathSlice(from, to)));
+          }
         }
 
-        // Frame the walkable center; San Luca (up on the hill) stays a short pan away.
-        const center = { lat: 44.4939, lng: 11.3432 };
-        const near = dayIds.map(placeById).filter((p) => Math.hypot((p.lat - center.lat) * 111, (p.lng - center.lng) * 79) <= 1.5);
+        // Frame center + San Luca so the trenino climb fits.
         const frameBounds = new google.maps.LatLngBounds();
-        (near.length >= 2 ? near : dayIds.map(placeById)).forEach((p) => frameBounds.extend({ lat: p.lat, lng: p.lng }));
+        dayIds.map(placeById).forEach((p) => frameBounds.extend({ lat: p.lat, lng: p.lng }));
+        frameBounds.extend({ lat: PIAZZA_GALVANI.lat, lng: PIAZZA_GALVANI.lng });
         map.fitBounds(frameBounds, { top: 40, right: 40, bottom: 40, left: 40 });
         google.maps.event.addListenerOnce(map, "idle", () => {
           if (!cancelled) setReady(true);

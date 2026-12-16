@@ -1,4 +1,11 @@
 // 30Nov2026 - Used Claude Code to give Bologna in One Day its own page: guide-style card with the day beside its map (Back is in the top bar)
+// 16Dec2026 - Used Composer via Cursor to add stop note links, train icon on San Luca, dinner options
+// 16Dec2026 - Used Composer via Cursor to give San Luca train glyph a green circular badge
+// 16Dec2026 - Used Composer via Cursor to show dinner as side-by-side alternatives with or/oppure
+// 16Dec2026 - Used Composer via Cursor to shorten dinner or/oppure hairlines (in-section, not full-bleed)
+// 16Dec2026 - Used Composer via Cursor to keep San Luca gold #8 beside green train badge (not under/replacing it)
+// 16Dec2026 - Used Composer via Cursor to hide Walk it in Google Maps CTA on one-day map
+// 16Dec2026 - Used Composer via Cursor to put San Luca train badge beside title (gold #8 alone in marker rail)
 "use client";
 
 import { CategoryIcon } from "@/components/bologna/GuideIcons";
@@ -17,13 +24,83 @@ function ExternalArrow({ className = "h-3 w-3" }: { className?: string }) {
   );
 }
 
+function TrainGlyph({ className = "h-4 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 24" className={className} fill="none" aria-hidden="true">
+      <rect x="2" y="6" width="22" height="11" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M24 9h4l2 4v4h-6V9Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <circle cx="8" cy="18.5" r="2" fill="currentColor" />
+      <circle cx="18" cy="18.5" r="2" fill="currentColor" />
+      <path d="M6 11h4M13 11h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function StopNote({
+  note,
+  noteLink,
+  noteAfter,
+}: {
+  note: string;
+  noteLink?: { label: string; href: string };
+  noteAfter?: string;
+}) {
+  if (!noteLink) {
+    return <p className="mt-0.5 font-serif text-[15px] leading-relaxed text-charcoal/75">{note}</p>;
+  }
+  return (
+    <p className="mt-0.5 font-serif text-[15px] leading-relaxed text-charcoal/75">
+      {note}
+      <a
+        href={noteLink.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-rr-gold/60 underline-offset-[3px] transition-colors hover:text-rr-green hover:decoration-rr-green"
+      >
+        {noteLink.label}
+      </a>
+      {noteAfter}
+    </p>
+  );
+}
+
+function DinnerPlace({
+  id,
+  name,
+  note,
+}: {
+  id: string;
+  name: string;
+  note?: { note: string; noteLink?: { label: string; href: string }; noteAfter?: string };
+}) {
+  const place = placeById(id);
+  return (
+    <div className="flex min-w-0 gap-3">
+      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rr-gold">
+        <CategoryIcon category="restaurants" color="#1F3A2E" className="h-3.5 w-3.5" />
+      </span>
+      <div className="min-w-0">
+        <a
+          href={googleMapsUrl(place)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-rr-green underline-offset-4 hover:underline"
+        >
+          {name}
+          <ExternalArrow className="h-3 w-3 text-rr-gold" />
+        </a>
+        {note && <StopNote note={note.note} noteLink={note.noteLink} noteAfter={note.noteAfter} />}
+      </div>
+    </div>
+  );
+}
+
 export default function OneDayInBologna() {
   const { t, locale } = useI18n();
   const g = t.bolognaGuide;
   const d = g.oneDay;
   const walking = itineraryStops().map((p) => p.id);
   const placeName = (id: string, fallback: string) => g.places[id]?.name ?? fallback;
-
 
   return (
     <div className="min-h-[100dvh] bg-rr-green">
@@ -38,8 +115,8 @@ export default function OneDayInBologna() {
 
         {/* Same card as the guide: the day on the left, its map on the right (map on top on phones) */}
         <div className="overflow-hidden rounded-2xl bg-rr-cream">
-          {/* Top of the card: open the whole day as one walking route */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rr-gold/30 px-5 py-3.5 sm:px-7">
+          {/* Top of the card: open the whole day as one walking route — hidden for now; remove `hidden` to restore */}
+          <div className="hidden flex flex-wrap items-center justify-between gap-3 border-b border-rr-gold/30 px-5 py-3.5 sm:px-7">
             <p className={`${eyebrow} text-rr-green/70 max-sm:hidden`}>{locale === "it" ? "Il percorso a piedi" : "The walking route"}</p>
             <a
               href={itineraryGoogleMapsUrl()}
@@ -62,31 +139,78 @@ export default function OneDayInBologna() {
               {ITINERARY_SECTIONS.map((sec) => (
                 <li key={sec.key}>
                   <p className={`${eyebrow} border-b border-rr-gold/40 pb-2 text-rr-gold`}>{d.sections[sec.key]}</p>
-                  <ul className="mt-3 space-y-3">
-                    {sec.stopIds.map((id) => {
-                      const place = placeById(id);
-                      const n = walking.indexOf(id);
-                      return (
-                        <li key={id} className="flex gap-3">
-                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rr-gold font-sans text-[11px] font-semibold text-rr-green">
-                            {n >= 0 ? n + 1 : <CategoryIcon category="restaurants" color="#1F3A2E" className="h-3.5 w-3.5" />}
-                          </span>
-                          <div className="min-w-0">
-                            <a
-                              href={googleMapsUrl(place)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-rr-green underline-offset-4 hover:underline"
-                            >
-                              {placeName(id, place.name)}
-                              <ExternalArrow className="h-3 w-3 text-rr-gold" />
-                            </a>
-                            <p className="mt-0.5 font-serif text-[15px] leading-relaxed text-charcoal/75">{d.stops[id]?.note}</p>
+                  {sec.key === "dinner" ? (
+                    <div
+                      className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-start sm:gap-4"
+                      role="group"
+                      aria-label={d.sections.dinner}
+                    >
+                      {sec.stopIds.map((id, i) => {
+                        const place = placeById(id);
+                        return (
+                          <div key={id} className="contents">
+                            {i > 0 && (
+                              <div className="flex items-center justify-center gap-3 sm:flex-col sm:justify-center sm:gap-2 sm:self-stretch sm:py-1">
+                                <span className="h-px w-10 shrink-0 bg-rr-gold/35 sm:h-full sm:w-px sm:flex-none" aria-hidden="true" />
+                                <span className={`${eyebrow} shrink-0 text-[9px] tracking-[0.25em] text-rr-green/55`}>
+                                  {d.dinnerOr}
+                                </span>
+                                <span className="h-px w-10 shrink-0 bg-rr-gold/35 sm:h-full sm:w-px sm:flex-none" aria-hidden="true" />
+                              </div>
+                            )}
+                            <DinnerPlace id={id} name={placeName(id, place.name)} note={d.stops[id]} />
                           </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <ul className="mt-3 space-y-3">
+                      {sec.stopIds.map((id) => {
+                        const place = placeById(id);
+                        const n = walking.indexOf(id);
+                        const stop = d.stops[id];
+                        const stepNumber = n >= 0 ? n + 1 : null;
+                        const showTrain = id === "san-luca";
+                        return (
+                          <li key={id} className="flex gap-3">
+                            <span
+                              className="relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rr-gold font-sans text-[11px] font-semibold leading-none text-rr-green"
+                              aria-hidden={stepNumber == null}
+                            >
+                              {stepNumber != null ? (
+                                stepNumber
+                              ) : (
+                                <CategoryIcon category="restaurants" color="#1F3A2E" className="h-3.5 w-3.5" />
+                              )}
+                            </span>
+                            <div className="min-w-0">
+                              <a
+                                href={googleMapsUrl(place)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-rr-green underline-offset-4 hover:underline"
+                              >
+                                {placeName(id, place.name)}
+                                {showTrain && (
+                                  <span
+                                    className="flex h-6 w-6 items-center justify-center rounded-full bg-rr-green"
+                                    title="San Luca Express"
+                                    aria-label="San Luca Express"
+                                  >
+                                    <TrainGlyph className="h-3 w-3.5 text-rr-gold" />
+                                  </span>
+                                )}
+                                <ExternalArrow className="h-3 w-3 text-rr-gold" />
+                              </a>
+                              {stop && (
+                                <StopNote note={stop.note} noteLink={stop.noteLink} noteAfter={stop.noteAfter} />
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ol>

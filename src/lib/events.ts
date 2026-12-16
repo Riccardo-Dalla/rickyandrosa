@@ -3,6 +3,7 @@
 // 10Dec2026 - Used Composer via Cursor to drop unused inspoPhotos; dress-code collage lives in /public/dress-code
 // 11Dec2026 - Used Composer via Cursor to note ceremony Summer formal looks; welcome is text-only
 // 11Dec2026 - Used Composer via Cursor to rename venue to Palazzo Strazzaroli
+// 16Dec2026 - Used Composer via Cursor to set ceremony start 4:30; new Villa Benni line-art mask
 
 export interface WeddingEvent {
   /** Stable key; also used to look up translated copy in t.events.list */
@@ -51,8 +52,8 @@ export const WEDDING_EVENTS: WeddingEvent[] = [
       lng: 11.3192617,
       zoom: 15,
     },
-    // Sat 19 June 2027, 16:00 – Sun 02:00 Bologna (matches the save-the-date calendar entry)
-    calendar: { kind: "timed", startUtc: "20270619T140000Z", endUtc: "20270620T000000Z" },
+    // Sat 19 June 2027, 16:30 – Sun 02:00 Bologna (CEST = UTC+2)
+    calendar: { kind: "timed", startUtc: "20270619T143000Z", endUtc: "20270620T000000Z" },
     calendarLocation: "Villa Benni, Via Saragozza 210, Bologna",
   },
   {

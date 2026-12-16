@@ -1,6 +1,28 @@
 // 29Nov2026 - Used Claude Code to add the hotels list with Google place IDs and photo picks (Brun uses our own photo)
 // 11Dec2026 - Used Composer via Cursor to point Hotel Cavour at a local night-entrance photo
 // 11Dec2026 - Used Composer via Cursor to swap Hotel Cavour photo to lobby/reception and cache-bust
+// 16Dec2026 - Used Composer via Cursor to add Touring booking mailto template
+
+/** Mailto for Hotel Touring room requests (subject + fill-in body). */
+export const HOTEL_TOURING_MAILTO =
+  "mailto:hoteltouring@hoteltouring.it?subject=" +
+  encodeURIComponent("Rosa and Riccardo's wedding – room booking") +
+  "&body=" +
+  encodeURIComponent(
+    [
+      "Dear Manuela and Giulia,",
+      "",
+      "I would like to book a room for Rosa and Riccardo's wedding.",
+      "",
+      "Full name:",
+      "Check-in:",
+      "Check-out:",
+      "Number of guests:",
+      "Room type:",
+      "",
+      "Thank you,",
+    ].join("\n"),
+  );
 
 export interface Hotel {
   /** Stable key; also used to look up translated copy in t.hotels.list */
