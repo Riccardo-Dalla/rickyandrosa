@@ -11,6 +11,7 @@ import {
 // 17Dec2026 - Used Composer via Cursor to add Delizie Bolognesi gelato copy
 // 17Dec2026 - Used Composer via Cursor to add Sardinia event-card "dettagli qui" Notion link label
 // 17Dec2026 - Used Composer via Cursor to set Sardinia details link copy to "Dettagli qui!"
+// 17Dec2026 - Used Composer via Cursor to link Sardinia FAQ to /sardegna and urge early booking
 // 17Dec2026 - Used Composer via Cursor to set RSVP form fallback pill to "Non carica? Apri form"
 // 17Dec2026 - Used Composer via Cursor to update Fantoni restaurant description
 // 17Dec2026 - Used Composer via Cursor to add Trattoria Fantoni restaurant copy
@@ -629,7 +630,10 @@ const it: Translations = {
       },
       {
         q: "Quali sono i dettagli per la Sardegna?",
-        a: ["Da lunedì 21 a giovedì 24 giugno passeremo qualche giorno al mare in Sardegna con chi vorrà unirsi. Aiutateci a organizzarci inviando il vostro RSVP il prima possibile."],
+        a: [
+          "Da lunedì 21 a giovedì 24 giugno passeremo qualche giorno al mare in Sardegna con chi vorrà unirsi. Aiutateci a organizzarci inviando il vostro RSVP il prima possibile e prenotando per tempo!",
+        ],
+        link: { label: "Dettagli qui!", href: "/sardegna" },
       },
       {
         q: "A che ora dobbiamo arrivare alla cerimonia?",
