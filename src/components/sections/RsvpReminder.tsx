@@ -16,6 +16,9 @@
 // 16Dec2026 - Used Composer via Cursor to split RSVP CTA by tone: cream→green+white, green→paper+gold
 // 16Dec2026 - Used Composer via Cursor to make cream-tone RSVP inset gutter rr-green (keep gold hairlines)
 // 16Dec2026 - Used Composer via Cursor to switch cream-tone RSVP double hairline from gold to white
+// 17Dec2026 - Used Composer via Cursor to allow contentClassName override (story page top pad)
+// 17Dec2026 - Used Composer via Cursor to waveFrom opposite tone (cream→green story RSVP)
+// 17Dec2026 - Used Composer via Cursor to set green-tone RSVP script title white (See you in Bologna)
 "use client";
 
 import Link from "next/link";
@@ -51,6 +54,7 @@ export function RsvpReminder({
   compactBottom = false,
   tone = "cream",
   id = "rsvp-reminder",
+  contentClassName = "",
 }: {
   wave?: boolean;
   title?: string;
@@ -60,6 +64,8 @@ export function RsvpReminder({
   /** Home keeps green with Events; story page / closing CTA stay cream. */
   tone?: SectionTone;
   id?: string;
+  /** Extra HomeSection content padding (e.g. tighter pt under Adventures globe). */
+  contentClassName?: string;
 }) {
   const { t } = useI18n();
   const onGreen = tone === "green";
@@ -68,6 +74,7 @@ export function RsvpReminder({
     // Sit closer under the event card grid on home green
     onGreen && !wave ? "!pt-1 lg:!pt-2" : "",
     compactBottom ? "!pb-8 lg:!pb-10" : "",
+    contentClassName,
   ]
     .filter(Boolean)
     .join(" ");
@@ -82,7 +89,7 @@ export function RsvpReminder({
     <HomeSection
       id={id}
       tone={tone}
-      waveFrom={wave ? "green" : undefined}
+      waveFrom={wave ? (onGreen ? "cream" : "green") : undefined}
       contentClassName={pad}
     >
       {/* Content-sized CTA, centered; chrome splits by section tone. */}
@@ -90,7 +97,7 @@ export function RsvpReminder({
         {heading ? (
           <h2
             className={`${pinyonScript.className} text-balance text-[3rem] leading-[1.1] sm:text-[4.25rem] ${
-              onGreen ? "text-rr-gold" : "text-rr-green"
+              onGreen ? "text-white" : "text-rr-green"
             }`}
           >
             {heading}

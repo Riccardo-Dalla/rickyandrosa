@@ -1,3 +1,7 @@
+// 17Dec2026 - Used Composer via Cursor to add ~10% more spacing throughout Our Adventures
+// 17Dec2026 - Used Composer via Cursor to vertically center globe between intro and RSVP
+// 17Dec2026 - Used Composer via Cursor to try cream Adventures bg (swap with Story green; green top wave)
+// 17Dec2026 - Used Composer via Cursor to place Our Adventures after Our Story (id + cream→green wave; drop reel scroll cue)
 // 17Dec2026 - Used Composer via Cursor to drop StoryGlobe canvas-fail fallback (always show globe + StoryReel)
 // 16Dec2026 - Used Composer via Cursor to soften StoryGlobe pin bounce (3.6s, sin^4)
 // 16Dec2026 - Used Composer via Cursor to restore StoryGlobe gold pins + slower sin² bounce
@@ -198,7 +202,7 @@ function PlacePolaroids({ photos, locale }: { photos: PlacePhoto[]; locale: "en"
 }
 
 export function StoryGlobe() {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const canvasEl = useRef<HTMLCanvasElement>(null);
   const stageEl = useRef<HTMLDivElement>(null);
   const lngRef = useRef(LNG_DEFAULT);
@@ -686,50 +690,30 @@ export function StoryGlobe() {
   }, []);
 
   return (
-    <section className="relative bg-rr-green pt-20">
-      <div className="pointer-events-none relative z-10 px-6 pt-[4svh] text-center sm:pt-[6svh]">
+    <section id="our-adventures" className="relative flex flex-1 flex-col scroll-mt-16 bg-[#F7F4F1]">
+      {/* Green wave from Our Story above */}
+      <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className="relative z-[5] -mt-px block h-16 w-full shrink-0 sm:h-24 lg:h-32">
+        <path d="M0,0 H1440 V8 C1180,150 820,-30 420,72 C250,112 110,104 0,92 Z" fill="#1F3A2E" />
+        <path d="M1440,8 C1180,150 820,-30 420,72 C250,112 110,104 0,92" fill="none" stroke="#C5A47E" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+      </svg>
+
+      <div className="pointer-events-none relative z-10 shrink-0 px-6 pb-2 pt-5 text-center sm:pb-3 sm:pt-7">
         <IntroText locale={locale} />
       </div>
 
-      <div
-        ref={stageEl}
-        className="relative mx-auto aspect-square w-[min(92vw,520px)] cursor-grab overflow-visible touch-none active:cursor-grabbing sm:w-[min(80vw,560px)]"
-        aria-label={locale === "it" ? "Globo interattivo della nostra storia" : "Interactive Our story globe"}
-      >
-        <canvas ref={canvasEl} className="absolute inset-0 h-full w-full" aria-hidden="true" />
-        {hasPhotos ? (
-          <PlacePolaroids key={selected ?? "none"} photos={selectedPhotos} locale={locale} />
-        ) : null}
-      </div>
-
-      {/* Scroll down to the reel — same cue as the homepage hero */}
-      <div className="flex justify-center pb-2 pt-4 sm:pb-4 sm:pt-6">
-        <button
-          type="button"
-          onClick={() =>
-            document.getElementById("story-reel")?.scrollIntoView({ behavior: "smooth", block: "start" })
-          }
-          aria-label={t.home.scrollDown}
-          className="p-2 text-white/85 transition-colors hover:text-[#E3C78A]"
+      {/* Flex-grow: globe midway between Tinder intro and See you in Bologna */}
+      <div className="relative z-0 flex min-h-0 flex-1 flex-col items-center justify-center py-5 sm:py-7">
+        <div
+          ref={stageEl}
+          className="relative mx-auto aspect-square w-[min(92vw,min(520px,70svh))] cursor-grab overflow-visible touch-none active:cursor-grabbing sm:w-[min(80vw,min(560px,70svh))]"
+          aria-label={locale === "it" ? "Globo interattivo della nostra storia" : "Interactive Our story globe"}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.4}
-            className="h-8 w-8 motion-safe:animate-[hero-scroll-hint_2.4s_ease-in-out_infinite]"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+          <canvas ref={canvasEl} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+          {hasPhotos ? (
+            <PlacePolaroids key={selected ?? "none"} photos={selectedPhotos} locale={locale} />
+          ) : null}
+        </div>
       </div>
-
-      {/* Cream wave into the reel below */}
-      <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className="relative z-[5] -mb-px block h-14 w-full sm:h-20 lg:h-28">
-        <path d="M0,92 C110,104 250,112 420,72 C820,-30 1180,150 1440,8 V121 H0 Z" fill="#F7F4F1" />
-        <path d="M0,92 C110,104 250,112 420,72 C820,-30 1180,150 1440,8" fill="none" stroke="#C5A47E" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-      </svg>
     </section>
   );
 }
@@ -738,10 +722,10 @@ function IntroText({ locale }: { locale: "en" | "it" }) {
   const { t } = useI18n();
   return (
     <div className="mx-auto max-w-md">
-      <h2 className={`${pinyonScript.className} text-[3.2rem] leading-[1.15] text-[#F7F4F1] sm:text-[4rem]`}>
+      <h2 className={`${pinyonScript.className} text-[3.2rem] leading-[1.15] text-rr-green sm:text-[4rem]`}>
         {t.ourStory.ourAdventures}
       </h2>
-      <p className="mt-3 font-serif text-lg text-[#F7F4F1]/85 sm:text-xl">{STORY_COPY.intro[locale]}</p>
+      <p className="mt-4 font-serif text-lg text-rr-green/85 sm:mt-5 sm:text-xl">{STORY_COPY.intro[locale]}</p>
     </div>
   );
 }

@@ -1,3 +1,9 @@
+// 17Dec2026 - Used Composer via Cursor to grow Adventures block min-height ~10% for extra spacing
+// 17Dec2026 - Used Composer via Cursor to add cream→green wave before See you in Bologna + flip RSVP button
+// 17Dec2026 - Used Composer via Cursor to wrap Adventures+RSVP so globe centers between intro and Bologna
+// 17Dec2026 - Used Composer via Cursor to tighten story RSVP top pad so globe centers vs See you in Bologna
+// 17Dec2026 - Used Composer via Cursor to set story page shell green to match swapped StoryReel
+// 17Dec2026 - Used Composer via Cursor to put Our Story (reel) before Our Adventures (globe)
 // 17Dec2026 - Used Composer via Cursor to drop legacy FilmReel/WipeThrough variants; page is globe + StoryReel only
 // 11Dec2026 - Used Composer via Cursor to lay out globe on top and horizontal story reel below
 // 01Dec2026 - Used Claude Code to give the Our Story page two layouts to compare: the vertical film reel and the wipe-through
@@ -13,9 +19,19 @@ export default function OurStory() {
   const { locale } = useI18n();
 
   return (
-    <div className="bg-[#F7F4F1]">
-      <StoryGlobe />
+    <div className="bg-rr-green">
       <StoryReel />
+
+      {/* ~1.1 viewport: intro → centered globe → See you in Bologna */}
+      <div className="flex min-h-[calc(1.1*(100svh-4rem))] flex-col bg-[#F7F4F1]">
+        <StoryGlobe />
+        <RsvpReminder
+          wave
+          tone="green"
+          title={locale === "it" ? "Ci vediamo a Bologna!" : "See you in Bologna!"}
+          contentClassName="!pt-4 !pb-12 lg:!pt-6 lg:!pb-16"
+        />
+      </div>
 
       {/* For screen readers: the six story beats in order */}
       <ol className="sr-only">
@@ -25,8 +41,6 @@ export default function OurStory() {
           </li>
         ))}
       </ol>
-
-      <RsvpReminder wave={false} title={locale === "it" ? "Ci vediamo a Bologna!" : "See you in Bologna!"} />
     </div>
   );
 }
