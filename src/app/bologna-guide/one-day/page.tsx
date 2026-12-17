@@ -6,6 +6,7 @@
 // 16Dec2026 - Used Composer via Cursor to keep San Luca gold #8 beside green train badge (not under/replacing it)
 // 16Dec2026 - Used Composer via Cursor to hide Walk it in Google Maps CTA on one-day map
 // 16Dec2026 - Used Composer via Cursor to put San Luca train badge beside title (gold #8 alone in marker rail)
+// 16Dec2026 - Used Composer via Cursor to inset dinner OR hairline so it no longer meets the section divider
 "use client";
 
 import { CategoryIcon } from "@/components/bologna/GuideIcons";
@@ -150,12 +151,12 @@ export default function OneDayInBologna() {
                         return (
                           <div key={id} className="contents">
                             {i > 0 && (
-                              <div className="flex items-center justify-center gap-3 sm:flex-col sm:justify-center sm:gap-2 sm:self-stretch sm:py-1">
-                                <span className="h-px w-10 shrink-0 bg-rr-gold/35 sm:h-full sm:w-px sm:flex-none" aria-hidden="true" />
+                              <div className="flex items-center justify-center gap-3 sm:flex-col sm:justify-center sm:gap-2 sm:self-stretch sm:pt-5 sm:pb-3">
+                                <span className="h-px w-10 shrink-0 bg-rr-gold/35 sm:h-auto sm:min-h-0 sm:w-px sm:flex-1" aria-hidden="true" />
                                 <span className={`${eyebrow} shrink-0 text-[9px] tracking-[0.25em] text-rr-green/55`}>
                                   {d.dinnerOr}
                                 </span>
-                                <span className="h-px w-10 shrink-0 bg-rr-gold/35 sm:h-full sm:w-px sm:flex-none" aria-hidden="true" />
+                                <span className="h-px w-10 shrink-0 bg-rr-gold/35 sm:h-auto sm:min-h-0 sm:w-px sm:flex-1" aria-hidden="true" />
                               </div>
                             )}
                             <DinnerPlace id={id} name={placeName(id, place.name)} note={d.stops[id]} />

@@ -55,6 +55,7 @@
 // 16Dec2026 - Used Composer via Cursor to style hero & alone in Great Vibes (flourished glyph)
 // 16Dec2026 - Used Composer via Cursor to restore Rosa & Riccardo title amp/tracking from before Great Vibes pass
 // 16Dec2026 - Used Composer via Cursor to restore Rosa & Riccardo names markup/CSS from 567bbcf (~1 week ago)
+// 16Dec2026 - Used Composer via Cursor to add Finland lake boat hero clip from 2s
 "use client";
 
 import { useState, useEffect, useRef, useCallback, type SyntheticEvent } from "react";
@@ -106,6 +107,7 @@ const HERO_VIDEOS: HeroVideo[] = [
   { src: heroSrc("DubaiDesert00000360.mp4"), objectPosition: "45% 50%", location: "Arabian Desert" },
   { src: heroSrc("DubaiDunes00000000.mp4"), location: "Arabian Desert" },
   { src: heroSrc("IMG2659_00000300.mp4"), location: "Daymaniyat Islands, Oman" },
+  { src: heroSrc("Finland00002000.mp4"), location: "Pyhäjärvi, Finland" },
 ];
 
 function shuffleArray<T>(arr: T[]): T[] {
