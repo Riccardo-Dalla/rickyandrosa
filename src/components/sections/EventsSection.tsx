@@ -1,3 +1,4 @@
+// 16Dec2026 - Used Muse to unify event card text color; dress code non-italic
 // 30Nov2026 - Used Claude Code to restyle the events as invitation cards (cream stock, hairline gold frame, script names)
 // 30Nov2026 - Used Claude Code to drop the venue maps and scale the cards up on desktop
 // 30Nov2026 - Used Claude Code to add a one-line description under each event name
@@ -115,14 +116,14 @@ export function EventsSection() {
                     )}
 
                     {copy?.description && (
-                      <p className="mt-3 w-full max-w-none text-wrap font-serif text-[15px] leading-snug text-rr-green/75 lg:text-base">
+                      <p className="mt-3 w-full max-w-none text-wrap font-serif text-[15px] leading-snug text-rr-green lg:text-base">
                         {copy.description}
                       </p>
                     )}
 
                     {/* Always reserve the dress-code line so shorter cards (e.g. Sardinia) match height */}
                     <p
-                      className={`mt-2.5 font-serif text-[15px] italic text-rr-green/85 lg:text-base ${
+                      className={`mt-2.5 font-serif text-[15px] text-rr-green lg:text-base ${
                         copy?.dressCode ? "" : "invisible"
                       }`}
                       aria-hidden={!copy?.dressCode}

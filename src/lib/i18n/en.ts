@@ -193,7 +193,7 @@ const en = {
     forHim: "For him",
     inspo: {
       welcome: {
-        title: "Cocktail attire",
+        title: "Cocktail Attire",
         her: "A cocktail or midi dress, a chic jumpsuit, or dressy separates.",
         him: "A suit, or a blazer with tailored trousers. Breathable fabrics like linen recommended. Tie optional.",
         tip: "",
@@ -211,7 +211,7 @@ const en = {
         description: "An evening in the heart of Bologna to welcome everyone with cocktails and gelato.",
         when: "Friday, June 18",
         venue: "Palazzo Strazzaroli, Bologna",
-        dressCode: "Dress code: cocktail attire",
+        dressCode: "Dress code: Cocktail Attire",
         calendarTitle: "Rosa & Riccardo: Welcome Party 🥂",
       },
       ceremony: {
