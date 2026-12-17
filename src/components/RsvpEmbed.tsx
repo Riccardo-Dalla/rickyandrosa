@@ -1,11 +1,12 @@
 // 28Nov2026 - Used Claude Code to keep the RSVPify form loaded in the root layout so /rsvp opens instantly
 // 30Nov2026 - Used Claude Code to add an always-visible "open the form directly" fallback link
 // 30Nov2026 - Used Claude Code to preload the form on phones too (after the block check, skipped on data saver / slow connections)
+// 17Dec2026 - Used Composer via Cursor to move the mobile form fallback pill to the top right
+// 17Dec2026 - Used Composer via Cursor to remove iframe overlay pill (fallback lives in Navigation banner)
 "use client";
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useI18n } from "@/lib/i18n/context";
 
 /**
  * The page RSVPify's embed script loads. We render the iframe ourselves instead of
@@ -66,8 +67,6 @@ function useIsTouchDevice() {
  * who leave /rsvp mid-form also come back to where they were.
  */
 export function RsvpEmbed() {
-  const { t } = useI18n();
-  const r = t.rsvpPage;
   const pathname = usePathname();
   const isRsvp = pathname === RSVP_PATH;
   const skip = SKIP_PRELOAD.some((p) => pathname?.startsWith(p));
@@ -153,28 +152,15 @@ export function RsvpEmbed() {
             title="RSVP"
             allow="payment"
             className={`mx-auto block min-h-0 w-full max-w-3xl flex-1 border-0 transition-opacity duration-500 ${
-              isTouch ? "order-last" : ""
-            } ${showForm ? "opacity-100" : "invisible opacity-0"}`}
+              showForm ? "opacity-100" : "invisible opacity-0"
+            }`}
           />
           {!showForm && (
             <div className="absolute inset-0 flex items-center justify-center" aria-live="polite">
               <span className="h-8 w-8 animate-spin rounded-full border-2 border-rr-gold/30 border-t-rr-gold" />
             </div>
           )}
-          {/* Always-available way out if the embed is blocked (blank "refused to connect" frame).
-              Phones: a quiet line under the menu. Desktop: a small pill in the corner. */}
-          <a
-            href={RSVPIFY_DIRECT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={
-              isTouch
-                ? "flex shrink-0 items-center justify-center gap-1.5 px-4 py-1.5 font-sans text-[11px] text-rr-cream/60 underline decoration-rr-cream/30 underline-offset-2"
-                : "absolute bottom-4 left-4 rounded-full bg-rr-green/90 px-4 py-2 font-sans text-[11px] text-rr-cream/80 shadow-lg ring-1 ring-rr-cream/15 backdrop-blur transition-colors hover:text-rr-gold"
-            }
-          >
-            {r.fallback} ↗
-          </a>
+          {/* Fallback "open form directly" link lives in Navigation (top banner, right). */}
         </>
       )}
     </div>

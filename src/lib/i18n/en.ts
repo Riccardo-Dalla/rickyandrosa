@@ -1,3 +1,5 @@
+// 17Dec2026 - Used Composer via Cursor to set RSVP form fallback pill to "Not loading? Open form"
+// 17Dec2026 - Used Composer via Cursor to add Trattoria Fantoni restaurant copy
 // 22Oct2026 - Used Composer via Cursor to add homepage dateShort/city copy keys
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav i18n key
 // 22Oct2026 - Used Composer via Cursor to rename Reverse Registry labels to Registry
@@ -27,8 +29,21 @@
 // 16Dec2026 - Used Composer via Cursor to sync Guide sightseeing pop-ups with one-day itinerary notes
 // 16Dec2026 - Used Composer via Cursor to capitalize Learned/Fat/Red in Bologna guide + Learned in story milestone
 // 16Dec2026 - Used Composer via Cursor to flip Our Story pretext to Rosa & Riccardo
+// 16Dec2026 - Used Composer via Cursor to set FAQ celebration start to 5:00 PM
+// 17Dec2026 - Used Composer via Cursor to update FAQ transportation answer for Saturday shuttle details
+// 17Dec2026 - Used Composer via Cursor to refresh hotels intro, Touring note, and Details copy
+// 17Dec2026 - Used Composer via Cursor to note transport FAQ details shared via email
+// 17Dec2026 - Used Composer via Cursor to add via email to hotels intro transport note
+// 17Dec2026 - Used Composer via Cursor to add pick-your-own map pin labels + mapUnavailable
+// 17Dec2026 - Used Composer via Cursor to capitalize FAQ Cocktail Attire
+// 17Dec2026 - Used Composer via Cursor to note kids entertainment planned on wedding day
+// 17Dec2026 - Used Composer via Cursor to drop since 1909 from Diana restaurant blurb
 
-import { HOTEL_TOURING_MAILTO } from "@/lib/hotels";
+import {
+  HOTEL_TOURING_MAILTO,
+  HOTEL_TOURING_PHONE_HREF,
+  HOTEL_TOURING_WHATSAPP_HREF,
+} from "@/lib/hotels";
 
 /** One FAQ entry: answer paragraphs, plus an optional link under them. */
 export type FaqItem = { q: string; a: string[]; link?: { label: string; href: string } };
@@ -177,7 +192,7 @@ const en = {
   },
 
   rsvpPage: {
-    fallback: "Trouble with the form? Open it here",
+    fallback: "Not loading? Open form",
   },
 
   events: {
@@ -236,26 +251,36 @@ const en = {
   hotels: {
     eyebrow: "Where to Stay",
     title: "Hotels",
-    intro: "These are some hotel options in the heart of Bologna. Feel free to find another you like, but we suggest you stay in the historic center area.",
+    intro:
+      "Here are a few hotels we recommend in the heart of Bologna, all within a 5-minute walk of our wedding shuttle pickup point at Piazza Galvani. Feel free to explore other options in the historic center as well. We’ll share more transportation details via email closer to the wedding.",
     averagePrice: "Average price",
     book: "Website",
     details: "Details",
     photoBy: "Photo:",
     openInMaps: "Open in Google Maps",
-    mapLabel: "Map of the hotels, with the recommended area to stay highlighted",
+    mapLabel: "Map of the hotels, with bride and groom hotel and shuttle pickup marked",
     centro: "Recommended area",
+    pinBrideGroom: "Bride and groom hotel",
+    pinShuttle: "Shuttle pickup",
+    mapUnavailable: "The map couldn't load. Browse the hotels above, or open Google Maps for Piazza Galvani.",
     pickTitle: "Pick your own",
     pickNote: "We recommend staying in the historic center (Centro Storico)",
     list: {
       touring: {
         area: "Via de' Mattuiani · near San Domenico",
+        note: "The bride and groom will be staying here!",
         details: [
-          "We have reserved a limited number of rooms at Hotel Touring Bologna for the nights of 18–20 June 2027. To book, please email the hotel directly at hoteltouring@hoteltouring.it, for the attention of Manuela and Giulia, and mention Rosa and Riccardo's wedding. In your email, please include your full name, check-in and check-out dates, the number of guests, and the room type you would like. You can also call the hotel on +39 051 584305 or contact them on WhatsApp at +39 350 0251251.",
-          "Please send your booking request by 31 March 2027 at the latest, as rooms are limited and will be assigned on a first-come, first-served basis. The hotel will confirm availability, the agreed rate and the booking details directly with you, and will send you a secure link for payment. Payment is due by 18 May 2027. Rates include breakfast; city tax (€7 per person per night) is additional.",
-          "Please note: the hotel is closed from 4 to 10 January 2027, so replies may take a little longer over that period.",
+          "The bride and groom will be staying here! ❤️ We’ve also reserved a limited room block for the wedding weekend.",
+          "To book, please email the hotel directly and mention Rosa & Riccardo’s wedding. Include your full name, dates, number of guests and preferred room type.",
+          "You can also reach them at +39 051 584305 (phone) or +39 350 0251251 (WhatsApp).",
+          "Please book by March 31 2027. Rooms are limited and available on a first-come, first-served basis. The hotel will share a secure payment link and payment is due by May 18, 2027.",
         ],
         detailsEmailLabel: "email",
         detailsMailto: HOTEL_TOURING_MAILTO,
+        detailsLinks: [
+          { label: "+39 051 584305", href: HOTEL_TOURING_PHONE_HREF },
+          { label: "+39 350 0251251", href: HOTEL_TOURING_WHATSAPP_HREF },
+        ],
       },
       brun: { area: "Piazza Galilei · steps from Piazza Maggiore" },
       cavour: { area: "Via Goito · just off Via Indipendenza" },
@@ -268,6 +293,7 @@ const en = {
         details?: string[];
         detailsEmailLabel?: string;
         detailsMailto?: string;
+        detailsLinks?: HotelNoteLink[];
       }
     >,
   },
@@ -296,13 +322,14 @@ const en = {
     places: {
       orsa: { area: "University quarter", description: "A lively student-quarter osteria with shared tables. Go for the tagliatelle al ragù." },
       santa: { area: "Via Urbana", description: "A warm, family-run trattoria loved for its handmade pasta and classic Bolognese cooking." },
-      diana: { area: "Via Volturno", description: "Old-school elegance since 1909: white tablecloths, the bollito cart and perfect tortellini in brodo." },
+      diana: { area: "Via Volturno", description: "Old-school elegance: white tablecloths, the bollito cart and perfect tortellini in brodo." },
       pescherie: { area: "Quadrilatero", description: "The old market lanes, packed with salumerie and wine bars. Grab a board of mortadella and a glass outside." },
       "piccola-baita": { area: "Via Saragozza", description: "A much-loved neighborhood deli on Via Saragozza, on the way to San Luca. Tell them Ricky sent you!" },
       "borgo-delle-erbe": { area: "Via Ugo Bassi", description: "Get away from the heat and grab a bite in this indoor market." },
       "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Bologna fast-food, terrace with a view upstairs." },
       "da-me-nella-torre": { area: "Corte de' Galluzzi", description: "A trattoria in the Galluzzi tower." },
       "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktails under Renaissance frescoes in a former chapel." },
+      fantoni: { area: "Via del Pratello", description: "Classic trattoria on Via del Pratello: checkered cloths, handmade pasta and proper Bolognese cooking. Arrive early." },
       "vecchia-stalla": { area: "Via Santo Stefano", description: "Rosa's favorite! Small cremeria with rich, creamy flavors. Perfect after a walk around Santo Stefano." },
       cavour: { area: "Piazza Cavour", description: "Elegant gelato under the porticoes. Their cream flavors are some of the best in town." },
       gianni: { area: "Via San Vitale", description: "A Bologna classic by the Two Towers, known for indulgent flavors like Crema Gianni." },
@@ -577,13 +604,13 @@ const en = {
       {
         q: "What is the dress code?",
         a: [
-          "Welcome Party (Friday): cocktail attire.",
+          "Welcome Party (Friday): Cocktail Attire.",
           "Wedding Celebration (Saturday): Formal.",
         ],
       },
       {
         q: "Can I bring my kids",
-        a: ["Yes! Make sure they are on your RSVP. We'll have some entertainment planned."],
+        a: ["Yes! Make sure they are on your RSVP. We'll have some entertainment planned on the wedding day."],
       },
       {
         q: "How do I get to Bologna?",
@@ -594,7 +621,7 @@ const en = {
       },
       {
         q: "Will transportation be provided to the wedding?",
-        a: ["We're planning shuttles between the city center and Villa Benni. We'll let you know the pickup point and time!"],
+        a: ["Transportation to Villa Benni will be provided on Saturday. We'll share your designated departure time and pickup location via email closer to the wedding."],
       },
       {
         q: "How do we get around Bologna?",
@@ -610,7 +637,7 @@ const en = {
       },
       {
         q: "What time should we arrive at the ceremony?",
-        a: ["The celebration starts at 4:30 PM. Please plan to arrive 15–30 minutes early. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
+        a: ["The celebration starts at 5:00 PM. Please plan to arrive 15–30 minutes early. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
       },
       {
         q: "Will there be vegetarian or other dietary options?",

@@ -1,3 +1,4 @@
+// 17Dec2026 - Used Composer via Cursor to drop legacy FilmReel/WipeThrough variants; page is globe + StoryReel only
 // 11Dec2026 - Used Composer via Cursor to lay out globe on top and horizontal story reel below
 // 01Dec2026 - Used Claude Code to give the Our Story page two layouts to compare: the vertical film reel and the wipe-through
 "use client";

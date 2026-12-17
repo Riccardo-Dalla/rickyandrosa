@@ -4,14 +4,22 @@
 // 22Oct2026 - Used Composer via Cursor to soften homepage minimal-nav logo hierarchy
 // 16Dec2026 - Used Composer via Cursor to show language pill at top until sticky header; then hand off
 // 16Dec2026 - Used Composer via Cursor to remove floating hero language pill; keep sticky-header toggle only
+// 17Dec2026 - Used Composer via Cursor to make R&R logo return to home hero (scroll or navigate)
+// 17Dec2026 - Used Composer via Cursor to place RSVP form fallback pill in the top banner
+// 17Dec2026 - Used Composer via Cursor to shrink RSVP Open-form pill to single-line Back height
+// 17Dec2026 - Used Composer via Cursor to tighten RSVP fallback pill tracking for "Not loading?" label
+// 17Dec2026 - Used Composer via Cursor to drop RSVP fallback pill uppercase for natural i18n casing
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/lib/i18n/context";
 import { rememberReturnSection } from "@/lib/returnHome";
+
+/** Same form opened top-level — Cloudflare's browser check works outside the embed. */
+const RSVPIFY_DIRECT_URL = "https://rickyandrosa.rsvpify.com/";
 
 /** Inner pages: which home section Back lands on (null = top). */
 const BACK_TARGET: Record<string, string | null> = {
@@ -28,7 +36,8 @@ export function Navigation() {
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
-  const { locale } = useI18n();
+  const isRsvp = pathname === "/rsvp";
+  const { locale, t } = useI18n();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -47,7 +56,15 @@ export function Navigation() {
     router.push("/", { scroll: false });
   };
 
-  const showLang = pathname !== "/rsvp";
+  /** Logo → home hero: other routes navigate to `/`; on home, smooth-scroll to top. */
+  const goToHero = (e: MouseEvent<HTMLAnchorElement>) => {
+    rememberReturnSection(null);
+    if (!isHome) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const showLang = !isRsvp;
   /** Sticky green bar is active — language lives in the header. */
   const stickyHeader = scrolled || (mounted && !isHome);
 
@@ -62,7 +79,7 @@ export function Navigation() {
         style={{ paddingTop: "max(1rem, env(safe-area-inset-top, 0px))" }}
       >
         <div className="flex items-center gap-4">
-          <Link href="/" className="block shrink-0" aria-label="R&R Home">
+          <Link href="/" onClick={goToHero} className="block shrink-0" aria-label="R&R Home">
             {/* eslint-disable-next-line @next/next/no-img-element -- R2-hosted logo */}
             <img src="https://media.rickyandrosa.com/rr-logo-gold.png" alt="R&R" className="h-auto w-[52px]" />
           </Link>
@@ -77,6 +94,16 @@ export function Navigation() {
           )}
         </div>
 
+        {isRsvp && (
+          <a
+            href={RSVPIFY_DIRECT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex max-w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-rr-cream/25 px-3 py-2 font-sans text-[10px] font-semibold tracking-wide text-rr-cream/85 transition-colors hover:border-rr-gold/50 hover:text-rr-gold"
+          >
+            {t.rsvpPage.fallback} ↗
+          </a>
+        )}
         {showLang && stickyHeader && <LanguageToggle className="relative z-50 text-white/90" />}
       </nav>
     </header>

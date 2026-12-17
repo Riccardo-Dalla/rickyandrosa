@@ -3,6 +3,9 @@
 // 03Dec2026 - Used Claude Code to add a photo (Wikimedia Commons) for each sightseeing pop-up
 // 11Dec2026 - Used Composer via Cursor to put sightseeing first in guide category order
 // 16Dec2026 - Used Composer via Cursor to drop portici from one-day; dinner = Diana + Santa; Galvani trenino
+// 17Dec2026 - Used Composer via Cursor to export Piazza Galvani Maps search URL for hotels pick link
+// 17Dec2026 - Used Composer via Cursor to switch Galvani Maps link to place URL
+// 17Dec2026 - Used Composer via Cursor to add Trattoria Fantoni to guide restaurants
 
 export type GuideCategory = "restaurants" | "gelato" | "sights";
 
@@ -52,6 +55,7 @@ export const GUIDE_PLACES: GuidePlace[] = [
   { id: "bottega-portici", category: "restaurants", name: "Bottega Portici", placeId: "ChIJzzy9iL7Uf0cR2wW-kMkMRuQ", lat: 44.4946536, lng: 11.34673 },
   { id: "da-me-nella-torre", category: "restaurants", name: "Trattoria da Me nella Torre", placeId: "ChIJuSPGQubVf0cRjJ4Dfb7dks0", lat: 44.491904, lng: 11.3421744 },
   { id: "le-stanze", category: "restaurants", name: "Le Stanze", placeId: "ChIJp55DHb3Uf0cRfYR0GW_xgS4", lat: 44.4980542, lng: 11.3477994 },
+  { id: "fantoni", category: "restaurants", name: "Trattoria Fantoni", placeId: "ChIJi1FVzpPUf0cRCzEbWEf7kf8", lat: 44.4956427, lng: 11.3355381 },
   // Gelato
   { id: "vecchia-stalla", category: "gelato", name: "Cremeria La Vecchia Stalla", placeId: "ChIJuz-K3r7Uf0cRVZ_i2IdD8bU", lat: 44.4930181, lng: 11.3474453 },
   { id: "cavour", category: "gelato", name: "Cremeria Cavour", placeId: "ChIJC0EQSoErfkcR4osmsyonkSM", lat: 44.4911711, lng: 11.3442361 },
@@ -83,6 +87,10 @@ export const ITINERARY_STOP_IDS = [
 
 /** Piazza Galvani — San Luca Express trenino start and end. */
 export const PIAZZA_GALVANI = { lat: 44.49185, lng: 11.34335, name: "Piazza Galvani" };
+
+/** Google Maps place for Piazza Galvani (shuttle pickup / pick-your-own). */
+export const PIAZZA_GALVANI_MAPS_URL =
+  "https://www.google.com/maps/place/P.zza+Galvani,+40124+Bologna+BO,+Italy/@44.49185,11.34335,17z/data=!4m6!3m5!1s0x477fd4bfe8b36de1:0x5da839fb80038ee2!8m2!3d44.4916569!4d11.3429427!16s%2Fg%2F11cn3d_ddq";
 
 export type ItinerarySectionKey = "morning" | "lunch" | "afternoon" | "aperitivo" | "dinner";
 

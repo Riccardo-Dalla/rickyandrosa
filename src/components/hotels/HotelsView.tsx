@@ -12,17 +12,26 @@
 // 16Dec2026 - Used Composer via Cursor to restore plus icon on Touring Details button
 // 16Dec2026 - Used Composer via Cursor to put WaveEdge at green→cream hotels boundary
 // 16Dec2026 - Used Composer via Cursor to show Touring photo in Details GuideModal
+// 17Dec2026 - Used Composer via Cursor to link Touring Details phone/WhatsApp + refresh copy wiring
+// 17Dec2026 - Used Composer via Cursor to pass pick-your-own map pin labels + unavailable copy
+// 17Dec2026 - Used Composer via Cursor to pass centroLabel for pick-your-own map legend
+// 17Dec2026 - Used Composer via Cursor to link Pick your own title to Piazza Galvani Maps
+// 17Dec2026 - Used Composer via Cursor to drop ExternalArrow from Pick your own title
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { HomeSection, SectionHeader } from "@/components/sections/SectionHeader";
 import { FadeIn } from "@/components/AnimatedSection";
 import { GuideModal } from "@/components/bologna/GuideModal";
 import { HotelsMap } from "@/components/hotels/HotelsMap";
+import { PIAZZA_GALVANI_MAPS_URL } from "@/lib/bolognaGuide";
 import { useI18n } from "@/lib/i18n/context";
 import type { HotelNoteLink } from "@/lib/i18n/en";
 import { pinyonScript } from "@/lib/fonts";
 import { HOTELS, type HotelPhoto } from "@/lib/hotels";
+
+const detailLinkClass =
+  "underline decoration-rr-gold/60 underline-offset-[3px] transition-colors hover:text-rr-green hover:decoration-rr-green";
 
 function ExternalArrow({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
@@ -40,10 +49,7 @@ function HotelNote({ note, noteLink }: { note: string; noteLink?: HotelNoteLink 
   return (
     <>
       {note.slice(0, i)}
-      <a
-        href={noteLink.href}
-        className="underline decoration-rr-gold/60 underline-offset-[3px] transition-colors hover:text-rr-green hover:decoration-rr-green"
-      >
+      <a href={noteLink.href} className={detailLinkClass}>
         {noteLink.label}
       </a>
       {note.slice(i + noteLink.label.length)}
@@ -51,42 +57,58 @@ function HotelNote({ note, noteLink }: { note: string; noteLink?: HotelNoteLink 
   );
 }
 
-/** Booking details with the word "email" (or IT equivalent) linked to a prefilled mailto. */
+/** Split a paragraph on the earliest matching link label (case-insensitive for email). */
+function linkifyParagraph(para: string, links: HotelNoteLink[]): ReactNode[] {
+  if (!links.length) return [para];
+
+  let earliest = -1;
+  let match: HotelNoteLink | undefined;
+  let actual = "";
+
+  for (const link of links) {
+    const i = para.toLowerCase().indexOf(link.label.toLowerCase());
+    if (i >= 0 && (earliest < 0 || i < earliest)) {
+      earliest = i;
+      match = link;
+      actual = para.slice(i, i + link.label.length);
+    }
+  }
+
+  if (!match || earliest < 0) return [para];
+
+  const before = para.slice(0, earliest);
+  const after = para.slice(earliest + match.label.length);
+  const isExternal = match.href.startsWith("http");
+
+  return [
+    before,
+    <a
+      key={`${match.href}-${earliest}`}
+      href={match.href}
+      className={detailLinkClass}
+      {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
+      {actual}
+    </a>,
+    ...linkifyParagraph(after, links),
+  ];
+}
+
+/** Booking details with email → mailto and optional phone / WhatsApp links. */
 function TouringDetails({
   paragraphs,
-  emailLabel,
-  mailto,
+  links,
 }: {
   paragraphs: string[];
-  emailLabel: string;
-  mailto: string;
+  links: HotelNoteLink[];
 }) {
   return (
     <div className="mt-4 space-y-3">
-      {paragraphs.map((para) => {
-        const i = para.toLowerCase().indexOf(emailLabel.toLowerCase());
-        if (i < 0) {
-          return (
-            <p key={para.slice(0, 32)} className="font-serif text-[15px] leading-relaxed text-charcoal/85">
-              {para}
-            </p>
-          );
-        }
-        // Match the label casing as it appears in the paragraph
-        const actual = para.slice(i, i + emailLabel.length);
-        return (
-          <p key={para.slice(0, 32)} className="font-serif text-[15px] leading-relaxed text-charcoal/85">
-            {para.slice(0, i)}
-            <a
-              href={mailto}
-              className="underline decoration-rr-gold/60 underline-offset-[3px] transition-colors hover:text-rr-green hover:decoration-rr-green"
-            >
-              {actual}
-            </a>
-            {para.slice(i + emailLabel.length)}
-          </p>
-        );
-      })}
+      {paragraphs.map((para) => (
+        <p key={para.slice(0, 32)} className="font-serif text-[15px] leading-relaxed text-charcoal/85">
+          {linkifyParagraph(para, links)}
+        </p>
+      ))}
     </div>
   );
 }
@@ -197,10 +219,25 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
           <FadeIn delay={HOTELS.length * 0.1} className="h-auto w-[78vw] shrink-0 snap-center sm:w-[60vw] md:h-full md:w-auto">
             <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-24px_rgba(31,58,46,0.45)] ring-1 ring-rr-green/10">
               <div className="relative aspect-[16/10] overflow-hidden bg-rr-green/10">
-                <HotelsMap label={h.mapLabel} centroLabel={h.centro} />
+                <HotelsMap
+                  label={h.mapLabel}
+                  centroLabel={h.centro}
+                  unavailableText={h.mapUnavailable}
+                  brideGroomLabel={h.pinBrideGroom}
+                  shuttleLabel={h.pinShuttle}
+                />
               </div>
               <div className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
-                <h2 className="font-sans text-sm font-semibold uppercase tracking-[0.15em] text-rr-green md:text-base">{h.pickTitle}</h2>
+                <h2 className="font-sans text-sm font-semibold uppercase tracking-[0.15em] text-rr-green md:text-base">
+                  <a
+                    href={PIAZZA_GALVANI_MAPS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-rr-gold"
+                  >
+                    {h.pickTitle}
+                  </a>
+                </h2>
                 <p className="mt-2 font-serif text-sm leading-snug text-warm-gray md:leading-relaxed">{h.pickNote}</p>
               </div>
             </article>
@@ -236,8 +273,10 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
               )}
               <TouringDetails
                 paragraphs={detailsCopy.details}
-                emailLabel={detailsCopy.detailsEmailLabel}
-                mailto={detailsCopy.detailsMailto}
+                links={[
+                  { label: detailsCopy.detailsEmailLabel, href: detailsCopy.detailsMailto },
+                  ...(detailsCopy.detailsLinks ?? []),
+                ]}
               />
             </>
           )}

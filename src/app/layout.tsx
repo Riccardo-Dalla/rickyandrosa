@@ -95,7 +95,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://assets.rsvpify.com" crossOrigin="anonymous" />
       </head>
       <body
-        className={`${spectral.variable} ${inter.variable} ${greatVibes.variable} ${forum.variable} ${bodoniModa.variable} ${pinyonScript.variable} ${parisienne.variable} ${italianno.variable} ${allura.variable} ${playfairDisplay.variable} antialiased`}
+        className={`${spectral.variable} ${inter.variable} ${greatVibes.variable} ${forum.variable} ${pinyonScript.variable} ${parisienne.variable} ${italianno.variable} ${allura.variable} ${playfairDisplay.variable} antialiased`}
       >
         <script
           dangerouslySetInnerHTML={{

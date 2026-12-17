@@ -1,3 +1,4 @@
+// 17Dec2026 - Used Composer via Cursor to drop StoryGlobe canvas-fail fallback (always show globe + StoryReel)
 // 16Dec2026 - Used Composer via Cursor to soften StoryGlobe pin bounce (3.6s, sin^4)
 // 16Dec2026 - Used Composer via Cursor to restore StoryGlobe gold pins + slower sin² bounce
 // 16Dec2026 - Used Composer via Cursor to draw StoryGlobe map-pin markers with slow bounce
@@ -210,7 +211,6 @@ export function StoryGlobe() {
   const selectedRef = useRef<PlaceId | null>(null);
   const localeRef = useRef(locale);
   const [selected, setSelected] = useState<PlaceId | null>(null);
-  const [failed, setFailed] = useState(false);
 
   localeRef.current = locale;
   const selectedPhotos = selected ? photosForPlace(selected) : [];
@@ -228,17 +228,12 @@ export function StoryGlobe() {
   useEffect(() => {
     const canvas = canvasEl.current;
     const stageNode = stageEl.current;
-    if (!canvas || !stageNode) {
-      setFailed(true);
-      return;
-    }
+    // No canvas/2d → skip draw loop; keep globe chrome + StoryReel below (no alternate reel UI).
+    if (!canvas || !stageNode) return;
     const surface = canvas;
     const stage = stageNode;
     const ctx = surface.getContext("2d");
-    if (!ctx) {
-      setFailed(true);
-      return;
-    }
+    if (!ctx) return;
 
     let cancelled = false;
     let raf = 0;
@@ -689,14 +684,6 @@ export function StoryGlobe() {
       stage.removeEventListener("wheel", onWheel);
     };
   }, []);
-
-  if (failed) {
-    return (
-      <section className="relative bg-rr-green px-6 pb-16 pt-24 text-center">
-        <IntroText locale={locale} />
-      </section>
-    );
-  }
 
   return (
     <section className="relative bg-rr-green pt-20">
