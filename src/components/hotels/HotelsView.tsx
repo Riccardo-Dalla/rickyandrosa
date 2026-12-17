@@ -17,6 +17,7 @@
 // 17Dec2026 - Used Composer via Cursor to pass centroLabel for pick-your-own map legend
 // 17Dec2026 - Used Composer via Cursor to link Pick your own title to Piazza Galvani Maps
 // 17Dec2026 - Used Composer via Cursor to drop ExternalArrow from Pick your own title
+// 17Dec2026 - Used Composer via Cursor to widen Hotels intro body to max-w-2xl
 "use client";
 
 import { useState, type ReactNode } from "react";
@@ -127,7 +128,7 @@ export function HotelsView({ photos }: { photos: Record<string, HotelPhoto | nul
         <div className="mb-8 lg:mb-10">
           <SectionHeader eyebrow={h.eyebrow} title={h.title} className="!mb-2 md:!mb-3" tone="cream" />
           <FadeIn>
-            <p className="font-serif text-[13px] leading-[1.4] text-rr-green/85 sm:text-base md:max-w-md md:text-lg md:leading-relaxed">
+            <p className="font-serif text-[13px] leading-[1.4] text-rr-green/85 sm:text-base md:max-w-2xl md:text-lg md:leading-relaxed">
               {h.intro}
             </p>
           </FadeIn>
