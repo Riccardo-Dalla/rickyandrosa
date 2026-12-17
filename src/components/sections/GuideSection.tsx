@@ -14,6 +14,7 @@
 // 30Nov2026 - Used Claude Code to show one category at a time (no All), and food photos in the pop-up
 // 16Dec2026 - Used Composer via Cursor to remove Foods to Try tab, list, and modals
 // 16Dec2026 - Used Composer via Cursor to make Guide category pills equal-width and full-row
+// 17Dec2026 - Used Composer via Cursor to make Bologna guide filter pills a bit taller
 // 16Dec2026 - Used Composer via Cursor to render place description links in sightseeing pop-ups
 // 16Dec2026 - Used Composer via Cursor to add external-arrow and plus icons on guide list items
 // 16Dec2026 - Used Composer via Cursor to bold+rose Learned / Dotta in Bologna guide copy
@@ -231,7 +232,7 @@ export function GuideSection() {
                     setFilter(f.key);
                     setSelectedId(null);
                   }}
-                  className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 font-sans text-[clamp(7px,2.15vw,10px)] font-medium uppercase tracking-[0.05em] transition-colors sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-[0.18em] ${
+                  className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2 py-2 font-sans text-[clamp(7px,2.15vw,10px)] font-medium uppercase tracking-[0.05em] transition-colors sm:gap-1.5 sm:px-3 sm:py-2.5 sm:text-[10px] sm:tracking-[0.18em] ${
                     on
                       ? "border-rr-green bg-rr-green text-rr-cream"
                       : "border-divider bg-white text-warm-gray hover:border-rr-green/40 hover:text-rr-green"

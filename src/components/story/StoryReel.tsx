@@ -7,6 +7,8 @@
 // 17Dec2026 - Used Composer via Cursor to keep original card proportions; cap mobile height so scroll arrow fits
 // 17Dec2026 - Used Composer via Cursor to try green StoryReel bg (swap with Adventures cream)
 // 17Dec2026 - Used Composer via Cursor to lead Our Story page with reel (padding + scroll cue to globe)
+// 17Dec2026 - Used Composer via Cursor to put cream story reel under green Adventures globe
+// 17Dec2026 - Used Composer via Cursor to force StoryReel flex-col so wave doesn’t crush cards
 // 11Dec2026 - Used Composer via Cursor to flush mobile StoryReel title against film (drop cream gap)
 // 11Dec2026 - Used Composer via Cursor to place Our Story title above reel + slow in-view auto-roll
 // 11Dec2026 - Used Composer via Cursor to equalize reel card heights and drop card outlines
@@ -23,8 +25,8 @@ import { pinyonScript } from "@/lib/fonts";
 import { STORY_REEL } from "@/lib/ourStoryTimeline";
 
 /**
- * Horizontal story strip (page lead): swipeable scroll-snap cards (static until user scrolls).
- * No film/sprocket chrome — green page with photo cards (swapped vs Adventures cream).
+ * Horizontal story strip under Adventures: swipeable scroll-snap cards.
+ * Cream page with photo cards; green wave from Adventures above.
  */
 export function StoryReel() {
   const { t, locale } = useI18n();
@@ -32,11 +34,28 @@ export function StoryReel() {
   return (
     <section
       id="story-reel"
-      className="flex max-sm:min-h-[100svh] max-sm:flex-col overflow-x-clip bg-rr-green pb-8 pt-20 sm:pb-12"
+      className="flex max-sm:min-h-[100svh] flex-col overflow-x-clip bg-[#F7F4F1] pb-8 sm:pb-12"
       aria-label={locale === "it" ? "La nostra storia" : "Our story"}
     >
+      {/* Green wave from Our Adventures above */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+        className="relative z-[5] -mt-px block h-16 w-full shrink-0 sm:h-24 lg:h-32"
+      >
+        <path d="M0,0 H1440 V8 C1180,150 820,-30 420,72 C250,112 110,104 0,92 Z" fill="#1F3A2E" />
+        <path
+          d="M1440,8 C1180,150 820,-30 420,72 C250,112 110,104 0,92"
+          fill="none"
+          stroke="#C5A47E"
+          strokeWidth={1.5}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
       <header className="mx-auto mb-3 max-w-3xl shrink-0 px-6 text-center sm:mb-8">
-        <h1 className={`${pinyonScript.className} text-[3.5rem] leading-[1.15] text-[#F7F4F1] sm:text-[4.5rem]`}>
+        <h1 className={`${pinyonScript.className} text-[3.5rem] leading-[1.15] text-rr-green sm:text-[4.5rem]`}>
           {t.ourStory.ourStory}
         </h1>
       </header>
@@ -85,28 +104,6 @@ export function StoryReel() {
         </ol>
       </div>
 
-      {/* Scroll down to Our adventures — same cue as the homepage hero */}
-      <div className="flex shrink-0 justify-center pb-2 pt-4 sm:pb-4 sm:pt-8">
-        <button
-          type="button"
-          onClick={() =>
-            document.getElementById("our-adventures")?.scrollIntoView({ behavior: "smooth", block: "start" })
-          }
-          aria-label={t.home.scrollDown}
-          className="p-2 text-[#F7F4F1]/70 transition-colors hover:text-rr-gold"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.4}
-            className="h-8 w-8 motion-safe:animate-[hero-scroll-hint_2.4s_ease-in-out_infinite]"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </div>
     </section>
   );
 }

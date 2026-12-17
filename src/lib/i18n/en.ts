@@ -42,6 +42,7 @@
 // 17Dec2026 - Used Composer via Cursor to refresh hotels intro, Touring note, and Details copy
 // 17Dec2026 - Used Composer via Cursor to note transport FAQ details shared via email
 // 17Dec2026 - Used Composer via Cursor to add restaurant Quick eats / Full meal group labels
+// 17Dec2026 - Used Composer via Cursor to regroup restaurants: Best for lunch / dinner / Anytime
 // 17Dec2026 - Used Composer via Cursor to add via email to hotels intro transport note
 // 17Dec2026 - Used Composer via Cursor to add pick-your-own map pin labels + mapUnavailable
 // 17Dec2026 - Used Composer via Cursor to capitalize FAQ Cocktail Attire
@@ -335,8 +336,9 @@ const en = {
       sights: "Sightseeing",
     } as Record<string, string>,
     restaurantGroups: {
-      quickEats: "Quick eats",
-      fullMeal: "Full meal",
+      lunch: "Best for lunch",
+      dinner: "Best for dinner",
+      anytime: "Anytime",
     } as Record<string, string>,
     categoryIntros: {
       restaurants: "Where we'd take you for dinner. Book ahead, especially on weekends.",

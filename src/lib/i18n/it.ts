@@ -8,6 +8,7 @@ import {
 // 17Dec2026 - Used Composer via Cursor to add trailing periods on Bologna guide place descriptions
 // 17Dec2026 - Used Composer via Cursor to swap Piccola Baita Ricky-sent-you note for wedding owner meet
 // 17Dec2026 - Used Composer via Cursor to add restaurant Qualcosa di veloce / Pasto completo group labels
+// 17Dec2026 - Used Composer via Cursor to regroup restaurants: Meglio a pranzo / cena / Sempre
 // 17Dec2026 - Used Composer via Cursor to add Delizie Bolognesi gelato copy
 // 17Dec2026 - Used Composer via Cursor to add Sardinia event-card "dettagli qui" Notion link label
 // 17Dec2026 - Used Composer via Cursor to set Sardinia details link copy to "Dettagli qui!"
@@ -306,8 +307,9 @@ const it: Translations = {
       sights: "Da Vedere",
     } as Record<string, string>,
     restaurantGroups: {
-      quickEats: "Qualcosa di veloce",
-      fullMeal: "Pasto completo",
+      lunch: "Meglio a pranzo",
+      dinner: "Meglio a cena",
+      anytime: "Sempre",
     } as Record<string, string>,
     categoryIntros: {
       restaurants: "Dove vi porteremmo a cena. Meglio prenotare, soprattutto nel weekend.",

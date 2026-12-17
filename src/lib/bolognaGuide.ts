@@ -9,11 +9,12 @@
 // 17Dec2026 - Used Composer via Cursor to add Delizie Bolognesi gelato to the Bologna guide
 // 17Dec2026 - Used Composer via Cursor to split restaurants into Quick eats / Full meal groups
 // 17Dec2026 - Used Composer via Cursor to reorder Quick eats (Orsa, Portici, Pescherie, Baita, Stanze, Borgo)
+// 17Dec2026 - Used Composer via Cursor to regroup restaurants: lunch / dinner / anytime
 
 export type GuideCategory = "restaurants" | "gelato" | "sights";
 
 /** Sub-groups under the Restaurants tab (same visual treatment as one-day Morning/Afternoon). */
-export type RestaurantGroupKey = "quickEats" | "fullMeal";
+export type RestaurantGroupKey = "lunch" | "dinner" | "anytime";
 
 export interface GuidePlace {
   /** Stable key; also used to look up translated copy in t.bolognaGuide.places */
@@ -49,31 +50,35 @@ export function googleMapsUrl(place: GuidePlace) {
   )}&query_place_id=${place.placeId}`;
 }
 
-/** Restaurants tab: Quick eats first (guest order), then Full meal. */
+/** Restaurants tab: Best for lunch → dinner → anytime. */
 export const RESTAURANT_GROUPS: { key: RestaurantGroupKey; placeIds: string[] }[] = [
   {
-    key: "quickEats",
-    placeIds: ["orsa", "bottega-portici", "pescherie", "piccola-baita", "le-stanze", "borgo-delle-erbe"],
+    key: "lunch",
+    placeIds: ["orsa", "bottega-portici", "pescherie"],
   },
   {
-    key: "fullMeal",
-    placeIds: ["santa", "diana", "da-me-nella-torre", "fantoni"],
+    key: "dinner",
+    placeIds: ["santa", "diana", "fantoni", "da-me-nella-torre"],
+  },
+  {
+    key: "anytime",
+    placeIds: ["piccola-baita", "borgo-delle-erbe", "le-stanze"],
   },
 ];
 
 // Coordinates and place IDs from Google Places text search (Nov 2026).
 export const GUIDE_PLACES: GuidePlace[] = [
-  // Restaurants — Quick eats, then Full meal (see RESTAURANT_GROUPS)
+  // Restaurants — lunch, dinner, anytime (see RESTAURANT_GROUPS)
   { id: "orsa", category: "restaurants", name: "Osteria dell'Orsa", placeId: "ChIJV9LKrL3Uf0cR0QZWL9siaWg", lat: 44.4971384, lng: 11.3474965 },
   { id: "bottega-portici", category: "restaurants", name: "Bottega Portici", placeId: "ChIJzzy9iL7Uf0cR2wW-kMkMRuQ", lat: 44.4946536, lng: 11.34673 },
   { id: "pescherie", category: "restaurants", name: "Pescherie Vecchie", placeId: "ChIJ3YvtN77Uf0cRh99VkHQOEoU", lat: 44.493648, lng: 11.3445294 },
-  { id: "piccola-baita", category: "restaurants", name: "La Piccola Baita", placeId: "ChIJwxP98PLUf0cR7WxOUkwk2Hg", lat: 44.4905548, lng: 11.3280432 },
-  { id: "le-stanze", category: "restaurants", name: "Le Stanze", placeId: "ChIJp55DHb3Uf0cRfYR0GW_xgS4", lat: 44.4980542, lng: 11.3477994 },
-  { id: "borgo-delle-erbe", category: "restaurants", name: "Borgo delle Erbe", placeId: "ChIJGdnGYdfVf0cRDb7zJSo6lBA", lat: 44.4958391, lng: 11.3380691 },
   { id: "santa", category: "restaurants", name: "Trattoria della Santa", placeId: "ChIJC6EkwurUf0cRkV_amCpozuE", lat: 44.4902679, lng: 11.3396529 },
   { id: "diana", category: "restaurants", name: "Ristorante Diana", placeId: "ChIJGcm7NZbUf0cROMiHUj4FLdg", lat: 44.4977511, lng: 11.3432085 },
-  { id: "da-me-nella-torre", category: "restaurants", name: "Trattoria da Me nella Torre", placeId: "ChIJuSPGQubVf0cRjJ4Dfb7dks0", lat: 44.491904, lng: 11.3421744 },
   { id: "fantoni", category: "restaurants", name: "Trattoria Fantoni", placeId: "ChIJi1FVzpPUf0cRCzEbWEf7kf8", lat: 44.4956427, lng: 11.3355381 },
+  { id: "da-me-nella-torre", category: "restaurants", name: "Trattoria da Me nella Torre", placeId: "ChIJuSPGQubVf0cRjJ4Dfb7dks0", lat: 44.491904, lng: 11.3421744 },
+  { id: "piccola-baita", category: "restaurants", name: "La Piccola Baita", placeId: "ChIJwxP98PLUf0cR7WxOUkwk2Hg", lat: 44.4905548, lng: 11.3280432 },
+  { id: "borgo-delle-erbe", category: "restaurants", name: "Borgo delle Erbe", placeId: "ChIJGdnGYdfVf0cRDb7zJSo6lBA", lat: 44.4958391, lng: 11.3380691 },
+  { id: "le-stanze", category: "restaurants", name: "Le Stanze", placeId: "ChIJp55DHb3Uf0cRfYR0GW_xgS4", lat: 44.4980542, lng: 11.3477994 },
   // Gelato
   { id: "vecchia-stalla", category: "gelato", name: "Cremeria La Vecchia Stalla", placeId: "ChIJuz-K3r7Uf0cRVZ_i2IdD8bU", lat: 44.4930181, lng: 11.3474453 },
   { id: "delizie-bolognesi", category: "gelato", name: "Delizie Bolognesi", placeId: "ChIJXYWb6JDUf0cRt63M_o2MLKM", lat: 44.4991072, lng: 11.337779 },

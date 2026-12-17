@@ -7,6 +7,8 @@
 // 17Dec2026 - Used Composer via Cursor to drop legacy FilmReel/WipeThrough variants; page is globe + StoryReel only
 // 11Dec2026 - Used Composer via Cursor to lay out globe on top and horizontal story reel below
 // 01Dec2026 - Used Claude Code to give the Our Story page two layouts to compare: the vertical film reel and the wipe-through
+// 17Dec2026 - Used Composer via Cursor to flip Our Adventures (globe) above Our Story (reel)
+// 17Dec2026 - Used Composer via Cursor to shrink Adventures min-height around globe
 "use client";
 
 import { RsvpReminder } from "@/components/sections/RsvpReminder";
@@ -20,18 +22,19 @@ export default function OurStory() {
 
   return (
     <div className="bg-rr-green">
+      {/* Intro → globe — tighter than full viewport */}
+      <div className="flex min-h-[calc(100svh-4rem)] flex-col bg-rr-green">
+        <StoryGlobe />
+      </div>
+
       <StoryReel />
 
-      {/* ~1.1 viewport: intro → centered globe → See you in Bologna */}
-      <div className="flex min-h-[calc(1.1*(100svh-4rem))] flex-col bg-[#F7F4F1]">
-        <StoryGlobe />
-        <RsvpReminder
-          wave
-          tone="green"
-          title={locale === "it" ? "Ci vediamo a Bologna!" : "See you in Bologna!"}
-          contentClassName="!pt-4 !pb-12 lg:!pt-6 lg:!pb-16"
-        />
-      </div>
+      <RsvpReminder
+        wave
+        tone="green"
+        title={locale === "it" ? "Ci vediamo a Bologna!" : "See you in Bologna!"}
+        contentClassName="!pt-4 !pb-12 lg:!pt-6 lg:!pb-16"
+      />
 
       {/* For screen readers: the six story beats in order */}
       <ol className="sr-only">

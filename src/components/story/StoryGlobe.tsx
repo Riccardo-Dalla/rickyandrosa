@@ -2,6 +2,8 @@
 // 17Dec2026 - Used Composer via Cursor to vertically center globe between intro and RSVP
 // 17Dec2026 - Used Composer via Cursor to try cream Adventures bg (swap with Story green; green top wave)
 // 17Dec2026 - Used Composer via Cursor to place Our Adventures after Our Story (id + cream→green wave; drop reel scroll cue)
+// 17Dec2026 - Used Composer via Cursor to lead with green Adventures globe above cream story reel
+// 17Dec2026 - Used Composer via Cursor to tighten space above/below Adventures globe
 // 17Dec2026 - Used Composer via Cursor to drop StoryGlobe canvas-fail fallback (always show globe + StoryReel)
 // 16Dec2026 - Used Composer via Cursor to soften StoryGlobe pin bounce (3.6s, sin^4)
 // 16Dec2026 - Used Composer via Cursor to restore StoryGlobe gold pins + slower sin² bounce
@@ -202,7 +204,7 @@ function PlacePolaroids({ photos, locale }: { photos: PlacePhoto[]; locale: "en"
 }
 
 export function StoryGlobe() {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const canvasEl = useRef<HTMLCanvasElement>(null);
   const stageEl = useRef<HTMLDivElement>(null);
   const lngRef = useRef(LNG_DEFAULT);
@@ -690,19 +692,13 @@ export function StoryGlobe() {
   }, []);
 
   return (
-    <section id="our-adventures" className="relative flex flex-1 flex-col scroll-mt-16 bg-[#F7F4F1]">
-      {/* Green wave from Our Story above */}
-      <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className="relative z-[5] -mt-px block h-16 w-full shrink-0 sm:h-24 lg:h-32">
-        <path d="M0,0 H1440 V8 C1180,150 820,-30 420,72 C250,112 110,104 0,92 Z" fill="#1F3A2E" />
-        <path d="M1440,8 C1180,150 820,-30 420,72 C250,112 110,104 0,92" fill="none" stroke="#C5A47E" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-      </svg>
-
-      <div className="pointer-events-none relative z-10 shrink-0 px-6 pb-2 pt-5 text-center sm:pb-3 sm:pt-7">
+    <section id="our-adventures" className="relative flex flex-1 flex-col scroll-mt-16 bg-rr-green pt-16">
+      <div className="pointer-events-none relative z-10 shrink-0 px-6 pb-1 pt-3 text-center sm:pb-2 sm:pt-4">
         <IntroText locale={locale} />
       </div>
 
-      {/* Flex-grow: globe midway between Tinder intro and See you in Bologna */}
-      <div className="relative z-0 flex min-h-0 flex-1 flex-col items-center justify-center py-5 sm:py-7">
+      {/* Flex-grow: globe centered in the adventures block */}
+      <div className="relative z-0 flex min-h-0 flex-1 flex-col items-center justify-center py-2 sm:py-3">
         <div
           ref={stageEl}
           className="relative mx-auto aspect-square w-[min(92vw,min(520px,70svh))] cursor-grab overflow-visible touch-none active:cursor-grabbing sm:w-[min(80vw,min(560px,70svh))]"
@@ -714,6 +710,29 @@ export function StoryGlobe() {
           ) : null}
         </div>
       </div>
+
+      {/* Scroll down to Our story */}
+      <div className="flex shrink-0 justify-center pb-1 pt-1 sm:pb-2 sm:pt-2">
+        <button
+          type="button"
+          onClick={() =>
+            document.getElementById("story-reel")?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+          aria-label={t.home.scrollDown}
+          className="p-2 text-[#F7F4F1]/70 transition-colors hover:text-rr-gold"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.4}
+            className="h-8 w-8 motion-safe:animate-[hero-scroll-hint_2.4s_ease-in-out_infinite]"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
     </section>
   );
 }
@@ -722,10 +741,10 @@ function IntroText({ locale }: { locale: "en" | "it" }) {
   const { t } = useI18n();
   return (
     <div className="mx-auto max-w-md">
-      <h2 className={`${pinyonScript.className} text-[3.2rem] leading-[1.15] text-rr-green sm:text-[4rem]`}>
+      <h2 className={`${pinyonScript.className} text-[3.2rem] leading-[1.15] text-[#F7F4F1] sm:text-[4rem]`}>
         {t.ourStory.ourAdventures}
       </h2>
-      <p className="mt-4 font-serif text-lg text-rr-green/85 sm:mt-5 sm:text-xl">{STORY_COPY.intro[locale]}</p>
+      <p className="mt-2 font-serif text-lg text-[#F7F4F1]/85 sm:mt-3 sm:text-xl">{STORY_COPY.intro[locale]}</p>
     </div>
   );
 }
