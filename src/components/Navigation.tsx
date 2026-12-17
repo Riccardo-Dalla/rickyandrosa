@@ -9,6 +9,9 @@
 // 17Dec2026 - Used Composer via Cursor to shrink RSVP Open-form pill to single-line Back height
 // 17Dec2026 - Used Composer via Cursor to tighten RSVP fallback pill tracking for "Not loading?" label
 // 17Dec2026 - Used Composer via Cursor to drop RSVP fallback pill uppercase for natural i18n casing
+// 17Dec2026 - Used Composer via Cursor to add /sardinia Back → events
+// 17Dec2026 - Used Composer via Cursor to point Back target at /sardegna
+// 17Dec2026 - Used Composer via Cursor to match /sardegna nav bar to Notion dark #191919
 "use client";
 
 import { useState, useEffect, type MouseEvent } from "react";
@@ -26,6 +29,7 @@ const BACK_TARGET: Record<string, string | null> = {
   "/our-story": "our-story",
   "/bologna-guide/one-day": "bologna-guide",
   "/rsvp": null,
+  "/sardegna": "events",
 };
 
 export function Navigation() {
@@ -65,13 +69,17 @@ export function Navigation() {
   };
 
   const showLang = !isRsvp;
-  /** Sticky green bar is active — language lives in the header. */
+  const isSardegna = pathname === "/sardegna";
+  /** Sticky bar is active — language lives in the header. */
   const stickyHeader = scrolled || (mounted && !isHome);
+  const stickyBarClass = isSardegna
+    ? "bg-[#191919]/90 backdrop-blur-md"
+    : "bg-rr-green/90 backdrop-blur-md";
 
   return (
     <header
       className={`fixed left-0 right-0 top-0 z-50 transition-colors duration-500 ${
-        stickyHeader ? "bg-rr-green/90 backdrop-blur-md" : "bg-transparent"
+        stickyHeader ? stickyBarClass : "bg-transparent"
       }`}
     >
       <nav

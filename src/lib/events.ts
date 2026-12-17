@@ -8,6 +8,8 @@
 // 17Dec2026 - Used Composer via Cursor to put Notion/maps/site URLs in Google Calendar and .ics descriptions
 // 17Dec2026 - Used Composer via Cursor to simplify calendar descriptions to site homepage URL only
 // 17Dec2026 - Used Composer via Cursor to set calendar description to bare www.rickyandrosa.com
+// 17Dec2026 - Used Composer via Cursor to point Sardinia details at /sardinia Notion embed
+// 17Dec2026 - Used Composer via Cursor to point Sardinia details at /sardegna
 
 export interface WeddingEvent {
   /** Stable key; also used to look up translated copy in t.events.list */
@@ -68,10 +70,10 @@ export const WEDDING_EVENTS: WeddingEvent[] = [
     // Mon 21 – Thu 24 June 2027; place and hotel to be announced
     calendar: { kind: "allDay", startDate: "20270621", endDateExclusive: "20270625" },
     calendarLocation: "Sardinia, Italy",
-    detailsUrl:
-      "https://app.notion.com/p/Sardinia-Post-Wedding-Adventure-3fc40aeef3db80a9842ff84ae30fa08b",
+    detailsUrl: "/sardegna",
   },
 ];
+
 
 export function venueMapsUrl(event: WeddingEvent): string | null {
   if (!event.venue) return null;

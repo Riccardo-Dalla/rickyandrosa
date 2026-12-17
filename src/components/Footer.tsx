@@ -1,4 +1,6 @@
 // 28Nov2026 - Used Claude Code to hide the footer on /rsvp (form fills the viewport)
+// 17Dec2026 - Used Composer via Cursor to hide footer on /sardinia Notion embed
+// 17Dec2026 - Used Composer via Cursor to hide footer on /sardegna
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -8,7 +10,14 @@ export function Footer() {
   const pathname = usePathname();
   const { t } = useI18n();
 
-  if (pathname === "/" || pathname === "/save-the-date" || pathname === "/rsvp" || pathname?.startsWith("/singles")) return null;
+  if (
+    pathname === "/" ||
+    pathname === "/save-the-date" ||
+    pathname === "/rsvp" ||
+    pathname === "/sardegna" ||
+    pathname?.startsWith("/singles")
+  )
+    return null;
 
   return (
     <footer className="border-t border-divider bg-ivory py-16">

@@ -14,9 +14,11 @@
 // 16Dec2026 - Used Composer via Cursor to pull RSVP closer under event cards
 // 17Dec2026 - Used Composer via Cursor to add Sardinia Notion "details here" link on event card
 // 17Dec2026 - Used Composer via Cursor to put Sardinia details link in dress-code slot (no extra card height)
+// 17Dec2026 - Used Composer via Cursor to open internal Sardinia details on-site (no new tab)
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { FadeIn } from "@/components/AnimatedSection";
 import { AddToCalendar } from "@/components/events/AddToCalendar";
 import { useI18n } from "@/lib/i18n/context";
@@ -125,15 +127,24 @@ export function EventsSection() {
 
                     {/* One footer-of-copy line: dress code, Sardinia details link, or invisible spacer — keeps equal card height without stacking both */}
                     {event.detailsUrl && copy?.detailsLink ? (
-                      <a
-                        href={event.detailsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2.5 inline-flex items-center gap-1 self-center font-serif text-[15px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green lg:text-base"
-                      >
-                        {copy.detailsLink}
-                        <ExternalArrow className="h-3 w-3 text-rr-gold" />
-                      </a>
+                      event.detailsUrl.startsWith("/") ? (
+                        <Link
+                          href={event.detailsUrl}
+                          className="mt-2.5 inline-flex items-center gap-1 self-center font-serif text-[15px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green lg:text-base"
+                        >
+                          {copy.detailsLink}
+                        </Link>
+                      ) : (
+                        <a
+                          href={event.detailsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2.5 inline-flex items-center gap-1 self-center font-serif text-[15px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green lg:text-base"
+                        >
+                          {copy.detailsLink}
+                          <ExternalArrow className="h-3 w-3 text-rr-gold" />
+                        </a>
+                      )
                     ) : (
                       <p
                         className={`mt-2.5 font-serif text-[15px] text-rr-green lg:text-base ${

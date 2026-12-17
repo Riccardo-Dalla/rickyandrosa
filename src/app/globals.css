@@ -100,6 +100,13 @@ body {
   --font-monogram: var(--font-pinyon);
 }
 
+/* /sardegna Notion embed: dark shell (Notion iframe follows prefers-color-scheme) */
+html:has([data-sardegna-page]),
+body:has([data-sardegna-page]) {
+  background-color: #191919;
+  color-scheme: only dark;
+}
+
 ::selection {
   background-color: var(--color-gold);
   color: white;
