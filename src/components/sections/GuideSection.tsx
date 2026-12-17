@@ -20,6 +20,8 @@
 // 16Dec2026 - Used Composer via Cursor to restore Learned / Dotta emphasis to surrounding cream/body color
 // 16Dec2026 - Used Composer via Cursor to drop Learned / Dotta bold wrap (plain guide copy)
 // 16Dec2026 - Used Composer via Cursor to remove gold nickname subtitle from Guide about modal
+// 17Dec2026 - Used Composer via Cursor to group restaurants under Quick eats / Full meal section headers
+// 17Dec2026 - Used Composer via Cursor to tighten gap before Full meal restaurant group
 "use client";
 
 import { useCallback, useState } from "react";
@@ -34,9 +36,11 @@ import {
   CATEGORY_STYLE,
   GUIDE_CATEGORIES,
   GUIDE_PLACES,
+  RESTAURANT_GROUPS,
   SIGHT_PHOTOS,
   googleMapsUrl,
   type GuideCategory,
+  type GuidePlace,
 } from "@/lib/bolognaGuide";
 
 type Popup =
@@ -87,6 +91,57 @@ function PlaceDescription({
       </a>
       {descriptionAfter}
     </>
+  );
+}
+
+function PlaceRow({
+  place,
+  selected,
+  name,
+  description,
+  onOpen,
+  onHover,
+}: {
+  place: GuidePlace;
+  selected: boolean;
+  name: string;
+  description?: string;
+  onOpen: (id: string) => void;
+  onHover: (id: string | null) => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => onOpen(place.id)}
+        onMouseEnter={() => onHover(place.id)}
+        onMouseLeave={() => onHover(null)}
+        className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors sm:gap-2.5 sm:px-2 [@media(max-height:820px)]:lg:py-1 ${
+          selected ? "bg-rr-gold/20" : "hover:bg-rr-gold/10"
+        }`}
+      >
+        <CategoryBadge category={place.category} className="h-6 w-6 shrink-0" />
+        <span className="min-w-0">
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="min-w-0 font-sans text-[13px] font-medium leading-snug text-rr-green lg:truncate">
+              {name}
+            </span>
+            {place.category === "sights" ? (
+              <span aria-hidden="true" className="shrink-0 text-[12px] leading-none text-rr-gold">
+                +
+              </span>
+            ) : (
+              <ExternalArrow className="h-3 w-3 shrink-0 text-rr-gold" />
+            )}
+          </span>
+          {description && (
+            <span className="mt-0.5 line-clamp-2 block font-serif text-[12px] leading-snug text-warm-gray">
+              {description}
+            </span>
+          )}
+        </span>
+      </button>
+    </li>
   );
 }
 
@@ -211,51 +266,53 @@ export function GuideSection() {
 
         {/* Fixed desktop height so the map beside it doesn't jump between categories */}
         <section className="min-w-0 px-3 pb-3 pt-1 sm:px-5 sm:pb-5 lg:col-start-1 lg:row-start-2 lg:min-h-[400px] lg:px-6 lg:pb-6">
-          <ul className="mt-3 grid gap-x-4 md:grid-cols-2">
-            {listed.map((place) => {
-              const on = selectedId === place.id;
-              return (
-                <li key={place.id}>
-                  <button
-                    type="button"
-                    onClick={() => openPlace(place.id)}
-                    onMouseEnter={() => setHoverId(place.id)}
-                    onMouseLeave={() => setHoverId(null)}
-                    className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors sm:gap-2.5 sm:px-2 [@media(max-height:820px)]:lg:py-1 ${
-                      on ? "bg-rr-gold/20" : "hover:bg-rr-gold/10"
-                    }`}
-                  >
-                    <CategoryBadge
-                      category={place.category}
-                      className="h-6 w-6 shrink-0"
-                    />
-                    <span className="min-w-0">
-                      <span className="flex min-w-0 items-center gap-1">
-                        <span className="min-w-0 font-sans text-[13px] font-medium leading-snug text-rr-green lg:truncate">
-                          {placeName(place.id, place.name)}
-                        </span>
-                        {place.category === "sights" ? (
-                          <span
-                            aria-hidden="true"
-                            className="shrink-0 text-[12px] leading-none text-rr-gold"
-                          >
-                            +
-                          </span>
-                        ) : (
-                          <ExternalArrow className="h-3 w-3 shrink-0 text-rr-gold" />
-                        )}
-                      </span>
-                      {place.category === "restaurants" && (
-                        <span className="mt-0.5 line-clamp-2 block font-serif text-[12px] leading-snug text-warm-gray">
-                          {g.places[place.id]?.description}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {filter === "restaurants" ? (
+            <div className="mt-3 space-y-3">
+              {RESTAURANT_GROUPS.map((group) => {
+                const places = group.placeIds
+                  .map((id) => GUIDE_PLACES.find((p) => p.id === id))
+                  .filter((p): p is GuidePlace => !!p);
+                return (
+                  <div key={group.key}>
+                    <p className={`${eyebrow} border-b border-rr-gold/40 pb-2 text-rr-gold`}>
+                      {g.restaurantGroups[group.key]}
+                    </p>
+                    <ul className="mt-2 grid gap-x-4 md:grid-cols-2">
+                      {places.map((place) => (
+                        <PlaceRow
+                          key={place.id}
+                          place={place}
+                          selected={selectedId === place.id}
+                          name={placeName(place.id, place.name)}
+                          description={g.places[place.id]?.description}
+                          onOpen={openPlace}
+                          onHover={setHoverId}
+                        />
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <ul className="mt-3 grid gap-x-4 md:grid-cols-2">
+              {listed.map((place) => (
+                <PlaceRow
+                  key={place.id}
+                  place={place}
+                  selected={selectedId === place.id}
+                  name={placeName(place.id, place.name)}
+                  description={
+                    place.category === "restaurants"
+                      ? g.places[place.id]?.description
+                      : undefined
+                  }
+                  onOpen={openPlace}
+                  onHover={setHoverId}
+                />
+              ))}
+            </ul>
+          )}
         </section>
         </div>
 

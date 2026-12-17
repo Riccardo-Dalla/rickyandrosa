@@ -5,6 +5,10 @@ import {
   HOTEL_TOURING_WHATSAPP_HREF,
 } from "@/lib/hotels";
 
+// 17Dec2026 - Used Composer via Cursor to add trailing periods on Bologna guide place descriptions
+// 17Dec2026 - Used Composer via Cursor to swap Piccola Baita Ricky-sent-you note for wedding owner meet
+// 17Dec2026 - Used Composer via Cursor to add restaurant Qualcosa di veloce / Pasto completo group labels
+// 17Dec2026 - Used Composer via Cursor to add Delizie Bolognesi gelato copy
 // 17Dec2026 - Used Composer via Cursor to add Sardinia event-card "dettagli qui" Notion link label
 // 17Dec2026 - Used Composer via Cursor to set Sardinia details link copy to "Dettagli qui!"
 // 17Dec2026 - Used Composer via Cursor to set RSVP form fallback pill to "Non carica? Apri form"
@@ -300,6 +304,10 @@ const it: Translations = {
       gelato: "Gelato",
       sights: "Da Vedere",
     } as Record<string, string>,
+    restaurantGroups: {
+      quickEats: "Qualcosa di veloce",
+      fullMeal: "Pasto completo",
+    } as Record<string, string>,
     categoryIntros: {
       restaurants: "Dove vi porteremmo a cena. Meglio prenotare, soprattutto nel weekend.",
       gelato: "A Bologna il gelato è una cosa seria. Provate un gusto crema in ognuna e scegliete il vostro preferito.",
@@ -310,13 +318,14 @@ const it: Translations = {
       santa: { area: "Via Urbana", description: "Trattoria accogliente a conduzione familiare, amata per la pasta fatta a mano e la cucina bolognese classica." },
       diana: { area: "Via Volturno", description: "Eleganza d'altri tempi: tovaglie bianche, il carrello dei bolliti e tortellini in brodo perfetti." },
       pescherie: { area: "Quadrilatero", description: "Le vie dell'antico mercato, piene di salumerie e osterie. Un tagliere di mortadella e un calice all'aperto." },
-      "piccola-baita": { area: "Via Saragozza", description: "Una gastronomia di quartiere amatissima in Via Saragozza, sulla strada per San Luca. Dite che vi manda Ricky!" },
+      "piccola-baita": { area: "Via Saragozza", description: "Una gastronomia di quartiere amatissima in Via Saragozza, sulla strada per San Luca. Incontrate il proprietario al matrimonio." },
       "borgo-delle-erbe": { area: "Via Ugo Bassi", description: "Rifugiatevi dal caldo e fate uno spuntino in questo mercato coperto." },
       "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Fast food bolognese, con terrazza panoramica al piano di sopra." },
       "da-me-nella-torre": { area: "Corte de' Galluzzi", description: "Una trattoria nella torre dei Galluzzi." },
       "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktail sotto affreschi rinascimentali in un'antica cappella." },
-      fantoni: { area: "Via del Pratello", description: "Trattoria classica con tovaglie a scacchi e pasta fatta a mano" },
+      fantoni: { area: "Via del Pratello", description: "Trattoria classica con tovaglie a scacchi e pasta fatta a mano." },
       "vecchia-stalla": { area: "Via Santo Stefano", description: "La preferita di Rosa! Piccola cremeria dai gusti ricchi e cremosi. Perfetta dopo un giro a Santo Stefano." },
+      "delizie-bolognesi": { area: "Via Riva di Reno", description: "Gelato artigianale in Via Riva di Reno — classici cremosi e gusti inventivi, vale la breve passeggiata dal centro." },
       cavour: { area: "Piazza Cavour", description: "Gelato elegante sotto i portici. I gusti crema sono tra i migliori della città." },
       gianni: { area: "Via San Vitale", description: "Un classico bolognese vicino alle Due Torri, famoso per gusti golosi come la Crema Gianni." },
       "piazza-maggiore": {

@@ -1,3 +1,6 @@
+// 17Dec2026 - Used Composer via Cursor to add trailing periods on Bologna guide place descriptions
+// 17Dec2026 - Used Composer via Cursor to swap Piccola Baita Ricky-sent-you note for wedding owner meet
+// 17Dec2026 - Used Composer via Cursor to add Delizie Bolognesi gelato copy
 // 17Dec2026 - Used Composer via Cursor to add Sardinia event-card "details here" Notion link label
 // 17Dec2026 - Used Composer via Cursor to set Sardinia details link copy to "Details here!"
 // 17Dec2026 - Used Composer via Cursor to set RSVP form fallback pill to "Not loading? Open form"
@@ -37,6 +40,7 @@
 // 17Dec2026 - Used Composer via Cursor to update FAQ transportation answer for Saturday shuttle details
 // 17Dec2026 - Used Composer via Cursor to refresh hotels intro, Touring note, and Details copy
 // 17Dec2026 - Used Composer via Cursor to note transport FAQ details shared via email
+// 17Dec2026 - Used Composer via Cursor to add restaurant Quick eats / Full meal group labels
 // 17Dec2026 - Used Composer via Cursor to add via email to hotels intro transport note
 // 17Dec2026 - Used Composer via Cursor to add pick-your-own map pin labels + mapUnavailable
 // 17Dec2026 - Used Composer via Cursor to capitalize FAQ Cocktail Attire
@@ -329,6 +333,10 @@ const en = {
       gelato: "Gelato",
       sights: "Sightseeing",
     } as Record<string, string>,
+    restaurantGroups: {
+      quickEats: "Quick eats",
+      fullMeal: "Full meal",
+    } as Record<string, string>,
     categoryIntros: {
       restaurants: "Where we'd take you for dinner. Book ahead, especially on weekends.",
       gelato: "Bologna takes gelato seriously. Try a cream flavor at each and pick a favorite.",
@@ -339,13 +347,14 @@ const en = {
       santa: { area: "Via Urbana", description: "A warm, family-run trattoria loved for its handmade pasta and classic Bolognese cooking." },
       diana: { area: "Via Volturno", description: "Old-school elegance: white tablecloths, the bollito cart and perfect tortellini in brodo." },
       pescherie: { area: "Quadrilatero", description: "The old market lanes, packed with salumerie and wine bars. Grab a board of mortadella and a glass outside." },
-      "piccola-baita": { area: "Via Saragozza", description: "A much-loved neighborhood deli on Via Saragozza, on the way to San Luca. Tell them Ricky sent you!" },
+      "piccola-baita": { area: "Via Saragozza", description: "A much-loved neighborhood deli on Via Saragozza, on the way to San Luca. Meet the owner at the wedding." },
       "borgo-delle-erbe": { area: "Via Ugo Bassi", description: "Get away from the heat and grab a bite in this indoor market." },
       "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Bologna fast-food, terrace with a view upstairs." },
       "da-me-nella-torre": { area: "Corte de' Galluzzi", description: "A trattoria in the Galluzzi tower." },
       "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktails under Renaissance frescoes in a former chapel." },
-      fantoni: { area: "Via del Pratello", description: "Classic trattoria with checkered cloths and handmade pasta" },
+      fantoni: { area: "Via del Pratello", description: "Classic trattoria with checkered cloths and handmade pasta." },
       "vecchia-stalla": { area: "Via Santo Stefano", description: "Rosa's favorite! Small cremeria with rich, creamy flavors. Perfect after a walk around Santo Stefano." },
+      "delizie-bolognesi": { area: "Via Riva di Reno", description: "Artisan gelato on Via Riva di Reno — creamy classics and inventive scoops, worth the short walk from the center." },
       cavour: { area: "Piazza Cavour", description: "Elegant gelato under the porticoes. Their cream flavors are some of the best in town." },
       gianni: { area: "Via San Vitale", description: "A Bologna classic by the Two Towers, known for indulgent flavors like Crema Gianni." },
       "piazza-maggiore": {
