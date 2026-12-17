@@ -633,7 +633,7 @@ const en = {
         ],
       },
       {
-        q: "Can I bring my kids",
+        q: "Can I bring my kids?",
         a: ["Yes! Make sure they are on your RSVP. We'll have some entertainment planned on the wedding day."],
       },
       {
@@ -661,7 +661,7 @@ const en = {
       },
       {
         q: "What time should we arrive at the ceremony?",
-        a: ["The celebration starts at 5:00 PM. Please plan to arrive 15–30 minutes early. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
+        a: ["Please plan to arrive at 4:30pm. If you're taking the shuttle, we'll share the departure times so you arrive with time to spare."],
       },
       {
         q: "Will there be vegetarian or other dietary options?",

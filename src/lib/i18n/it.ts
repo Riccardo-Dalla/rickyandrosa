@@ -215,7 +215,7 @@ const it: Translations = {
         description: "Una serata nel cuore di Bologna per dare il benvenuto a tutti con cocktail e gelato.",
         when: "Venerdì 18 giugno",
         venue: "Palazzo Strazzaroli, Bologna",
-        dressCode: "Dress code: cocktail",
+        dressCode: "Dress code: Cocktail",
         calendarTitle: "Rosa & Riccardo: Festa di Benvenuto 🥂",
       },
       ceremony: {
@@ -605,7 +605,7 @@ const it: Translations = {
         ],
       },
       {
-        q: "Posso portare i bambini",
+        q: "Posso portare i bambini?",
         a: ["Sì! Assicuratevi che siano nel vostro RSVP. Il giorno del matrimonio avremo qualcosa di pensato per loro."],
       },
       {
@@ -633,7 +633,7 @@ const it: Translations = {
       },
       {
         q: "A che ora dobbiamo arrivare alla cerimonia?",
-        a: ["La festa inizia alle 17:00. Vi chiediamo di arrivare 15–30 minuti prima. Se prendete la navetta, vi comunicheremo gli orari di partenza per arrivare con calma."],
+        a: ["Vi chiediamo di arrivare alle 16:30. Se prendete la navetta, vi comunicheremo gli orari di partenza per arrivare con calma."],
       },
       {
         q: "Ci saranno opzioni vegetariane o per altre esigenze alimentari?",
