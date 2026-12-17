@@ -37,6 +37,7 @@ import {
 // 11Dec2026 - Used Composer via Cursor to lowercase nostra storia display titles
 // 16Dec2026 - Used Composer via Cursor to capitalize Imparato in story milestone (Learned equivalent)
 // 16Dec2026 - Used Composer via Cursor to flip Our Story pretext to Rosa & Riccardo
+// 17Dec2026 - Used Composer via Cursor to drop ourStory.riccardoRosa eyebrow copy
 // 17Dec2026 - Used Composer via Cursor to update FAQ transportation answer for Saturday shuttle details
 // 17Dec2026 - Used Composer via Cursor to refresh hotels intro, Touring note, and Details copy
 // 17Dec2026 - Used Composer via Cursor to note transport FAQ details shared via email
@@ -119,7 +120,6 @@ const it: Translations = {
   },
 
   ourStory: {
-    riccardoRosa: "Rosa & Riccardo",
     ourStory: "La nostra storia",
     ourAdventures: "Le nostre avventure",
     subtitle: "I momenti che ci hanno portato fin qui",

@@ -35,6 +35,8 @@
 /* 16Dec2026 - Used Composer via Cursor to align hero & to bottom of title row */
 /* 16Dec2026 - Used Composer via Cursor to restore hero & Playfair italic + title tracking from before today */
 /* 16Dec2026 - Used Composer via Cursor to restore Rosa & Riccardo title CSS from 567bbcf (~1 week ago) */
+/* 17Dec2026 - Used Composer via Cursor to match hero date/place font-size to WEDDING line */
+/* 17Dec2026 - Used Composer via Cursor to let .hero-amp inherit color for FAQ titles */
 
 :root {
   --color-ivory: #FAF7F2;
@@ -233,14 +235,14 @@ body {
   user-select: none;
 }
 
-/* Classic italic serif amp — not Pinyon’s script glyph (same idea as .rr-amp). */
+/* Classic italic serif amp — not Pinyon’s script glyph (same idea as .rr-amp).
+   Color inherits (hero title white; section titles gold/green). */
 .hero-amp {
   font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
   font-style: italic;
   font-weight: 400;
   font-size: 0.6em;
   margin: 0 0.04em;
-  color: #fff;
   line-height: 1;
 }
 
@@ -265,10 +267,10 @@ body {
   color: #fff;
 }
 
-/* Date + place — same Bodoni caps, slightly smaller, tracked out */
+/* Date + place — same Bodoni caps + size as WEDDING, tracked out */
 .hero-details-line {
   margin: 0;
-  font-size: clamp(0.62rem, 1.55vw + 0.3rem, 1.05rem);
+  font-size: clamp(0.78rem, 1.9vw + 0.4rem, 1.35rem);
   font-weight: 400;
   letter-spacing: clamp(0.22em, 0.45vw + 0.16em, 0.4em);
   text-transform: uppercase;

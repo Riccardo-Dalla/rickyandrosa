@@ -1,4 +1,6 @@
 // 01Dec2026 - Used Claude Code to rebuild the Our Story section: title on top, then an auto-scrolling film strip of photos that links to the story page
+// 17Dec2026 - Used Composer via Cursor to match Read our story CTA type to Only have one day
+// 17Dec2026 - Used Composer via Cursor to drop Rosa & Riccardo eyebrow above Our Story heading
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -72,7 +74,7 @@ export function OurStoryTeaser() {
   return (
     <HomeSection id="our-story" tone="cream" waveFrom="green" className="overflow-x-clip">
       <style>{`@keyframes film-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}@keyframes film-grain{0%{transform:translate3d(0,0,0)}20%{transform:translate3d(-40px,25px,0)}40%{transform:translate3d(30px,-50px,0)}60%{transform:translate3d(-60px,-20px,0)}80%{transform:translate3d(45px,40px,0)}100%{transform:translate3d(0,0,0)}}@keyframes film-sway{from{transform:rotate(-2deg) translateY(-8px)}to{transform:rotate(-0.3deg) translateY(8px)}}`}</style>
-      <SectionHeader eyebrow={s.riccardoRosa} title={s.ourStory} tone="cream" className="text-center" />
+      <SectionHeader title={s.ourStory} tone="cream" className="text-center" />
 
       <FadeIn>
         {/* The whole film is the link; hovering pauses it */}
@@ -127,7 +129,7 @@ export function OurStoryTeaser() {
           </div>
 
           <span className="mt-10 flex justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-rr-green/40 px-7 py-3 font-sans text-[10px] font-semibold uppercase tracking-[0.25em] text-rr-green transition-colors duration-300 group-hover:border-rr-green group-hover:bg-rr-green group-hover:text-rr-cream">
+            <span className="inline-flex items-center gap-2 rounded-full border border-rr-green/40 px-7 py-3 font-serif text-lg leading-tight text-rr-green transition-colors duration-300 group-hover:border-rr-green group-hover:bg-rr-green group-hover:text-rr-cream">
               {s.cta}
               <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
             </span>

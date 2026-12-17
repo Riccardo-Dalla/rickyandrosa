@@ -29,6 +29,7 @@
 // 16Dec2026 - Used Composer via Cursor to sync Guide sightseeing pop-ups with one-day itinerary notes
 // 16Dec2026 - Used Composer via Cursor to capitalize Learned/Fat/Red in Bologna guide + Learned in story milestone
 // 16Dec2026 - Used Composer via Cursor to flip Our Story pretext to Rosa & Riccardo
+// 17Dec2026 - Used Composer via Cursor to drop ourStory.riccardoRosa eyebrow copy
 // 16Dec2026 - Used Composer via Cursor to set FAQ celebration start to 5:00 PM
 // 17Dec2026 - Used Composer via Cursor to update FAQ transportation answer for Saturday shuttle details
 // 17Dec2026 - Used Composer via Cursor to refresh hotels intro, Touring note, and Details copy
@@ -137,7 +138,6 @@ const en = {
   },
 
   ourStory: {
-    riccardoRosa: "Rosa & Riccardo",
     ourStory: "Our story",
     ourAdventures: "Our adventures",
     subtitle: "The moments that brought us here",

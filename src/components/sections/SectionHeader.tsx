@@ -1,13 +1,31 @@
 // 30Nov2026 - Used Claude Code to add a shared header for the single-page home sections
 // 30Nov2026 - Used Claude Code to alternate section backgrounds between the brand green and cream
 // 16Dec2026 - Used Composer via Cursor to allow per-section content padding overrides
+// 17Dec2026 - Used Composer via Cursor to style title & with hero Playfair italic amp
 "use client";
 
+import { Fragment } from "react";
 import { motion } from "framer-motion";
 import { pinyonScript } from "@/lib/fonts";
 
 /** Section background: the brand green, or the warm off-white from the design guide (green ink on it). */
 export type SectionTone = "green" | "cream";
+
+/** Render title with `&` in the same Playfair italic amp as the hero (`.hero-amp`). */
+function TitleWithAmp({ title }: { title: string }) {
+  const parts = title.split("&");
+  if (parts.length === 1) return <>{title}</>;
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span className="hero-amp">&amp;</span>}
+          {part.trim()}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 /** Small spaced label above a gold script title, faded in as the section scrolls into view. */
 export function SectionHeader({
@@ -37,7 +55,7 @@ export function SectionHeader({
       <h2
         className={`${pinyonScript.className} text-[3.5rem] leading-[1.05] sm:text-[4.5rem] ${tone === "cream" ? "text-rr-green" : "text-rr-gold"}`}
       >
-        {title}
+        <TitleWithAmp title={title} />
       </h2>
     </motion.header>
   );
