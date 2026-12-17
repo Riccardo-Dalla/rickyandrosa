@@ -5,7 +5,10 @@ import {
   HOTEL_TOURING_WHATSAPP_HREF,
 } from "@/lib/hotels";
 
+// 17Dec2026 - Used Composer via Cursor to add Sardinia event-card "dettagli qui" Notion link label
+// 17Dec2026 - Used Composer via Cursor to set Sardinia details link copy to "Dettagli qui!"
 // 17Dec2026 - Used Composer via Cursor to set RSVP form fallback pill to "Non carica? Apri form"
+// 17Dec2026 - Used Composer via Cursor to update Fantoni restaurant description
 // 17Dec2026 - Used Composer via Cursor to add Trattoria Fantoni restaurant copy
 // 16Dec2026 - Used Composer via Cursor to update hotels Details, Formal dress, itinerary, FAQ, foods removal
 // 16Dec2026 - Used Composer via Cursor to set FAQ celebration start to 17:00
@@ -226,8 +229,20 @@ const it: Translations = {
         venue: "Sardegna",
         dressCode: "",
         calendarTitle: "Rosa & Riccardo: Sardegna 🏖️",
+        detailsLink: "Dettagli qui!",
       },
-    } as Record<string, { name: string; description: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
+    } as Record<
+      string,
+      {
+        name: string;
+        description: string;
+        when: string;
+        venue: string;
+        dressCode: string;
+        calendarTitle: string;
+        detailsLink?: string;
+      }
+    >,
   },
 
   hotels: {
@@ -300,7 +315,7 @@ const it: Translations = {
       "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Fast food bolognese, con terrazza panoramica al piano di sopra." },
       "da-me-nella-torre": { area: "Corte de' Galluzzi", description: "Una trattoria nella torre dei Galluzzi." },
       "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktail sotto affreschi rinascimentali in un'antica cappella." },
-      fantoni: { area: "Via del Pratello", description: "Trattoria classica in Via del Pratello: tovaglie a scacchi, pasta fatta a mano e cucina bolognese vera. Meglio arrivare presto." },
+      fantoni: { area: "Via del Pratello", description: "Trattoria classica con tovaglie a scacchi e pasta fatta a mano" },
       "vecchia-stalla": { area: "Via Santo Stefano", description: "La preferita di Rosa! Piccola cremeria dai gusti ricchi e cremosi. Perfetta dopo un giro a Santo Stefano." },
       cavour: { area: "Piazza Cavour", description: "Gelato elegante sotto i portici. I gusti crema sono tra i migliori della città." },
       gianni: { area: "Via San Vitale", description: "Un classico bolognese vicino alle Due Torri, famoso per gusti golosi come la Crema Gianni." },

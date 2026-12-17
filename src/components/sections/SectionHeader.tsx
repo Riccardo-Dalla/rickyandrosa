@@ -2,6 +2,7 @@
 // 30Nov2026 - Used Claude Code to alternate section backgrounds between the brand green and cream
 // 16Dec2026 - Used Composer via Cursor to allow per-section content padding overrides
 // 17Dec2026 - Used Composer via Cursor to style title & with hero Playfair italic amp
+// 17Dec2026 - Used Composer via Cursor to space title & like hero flex gap
 "use client";
 
 import { Fragment } from "react";
@@ -11,19 +12,22 @@ import { pinyonScript } from "@/lib/fonts";
 /** Section background: the brand green, or the warm off-white from the design guide (green ink on it). */
 export type SectionTone = "green" | "cream";
 
-/** Render title with `&` in the same Playfair italic amp as the hero (`.hero-amp`). */
+/**
+ * Render title with `&` in the same Playfair italic amp as the hero (`.hero-amp`).
+ * Flex + gap matches `.hero-title-row` so the amp breathes (trim alone left it cramped).
+ */
 function TitleWithAmp({ title }: { title: string }) {
   const parts = title.split("&");
   if (parts.length === 1) return <>{title}</>;
   return (
-    <>
+    <span className="inline-flex flex-wrap items-baseline justify-center gap-[0.12em]">
       {parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 && <span className="hero-amp">&amp;</span>}
-          {part.trim()}
+          <span>{part.trim()}</span>
         </Fragment>
       ))}
-    </>
+    </span>
   );
 }
 

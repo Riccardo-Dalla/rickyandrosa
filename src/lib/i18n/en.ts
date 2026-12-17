@@ -1,4 +1,7 @@
+// 17Dec2026 - Used Composer via Cursor to add Sardinia event-card "details here" Notion link label
+// 17Dec2026 - Used Composer via Cursor to set Sardinia details link copy to "Details here!"
 // 17Dec2026 - Used Composer via Cursor to set RSVP form fallback pill to "Not loading? Open form"
+// 17Dec2026 - Used Composer via Cursor to update Fantoni restaurant description
 // 17Dec2026 - Used Composer via Cursor to add Trattoria Fantoni restaurant copy
 // 22Oct2026 - Used Composer via Cursor to add homepage dateShort/city copy keys
 // 22Oct2026 - Used Composer via Cursor to remove gallery nav i18n key
@@ -244,8 +247,20 @@ const en = {
         venue: "Sardinia",
         dressCode: "",
         calendarTitle: "Rosa & Riccardo: Sardinia 🏖️",
+        detailsLink: "Details here!",
       },
-    } as Record<string, { name: string; description: string; when: string; venue: string; dressCode: string; calendarTitle: string }>,
+    } as Record<
+      string,
+      {
+        name: string;
+        description: string;
+        when: string;
+        venue: string;
+        dressCode: string;
+        calendarTitle: string;
+        detailsLink?: string;
+      }
+    >,
   },
 
   hotels: {
@@ -329,7 +344,7 @@ const en = {
       "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Bologna fast-food, terrace with a view upstairs." },
       "da-me-nella-torre": { area: "Corte de' Galluzzi", description: "A trattoria in the Galluzzi tower." },
       "le-stanze": { area: "Via del Borgo di San Pietro", description: "Cocktails under Renaissance frescoes in a former chapel." },
-      fantoni: { area: "Via del Pratello", description: "Classic trattoria on Via del Pratello: checkered cloths, handmade pasta and proper Bolognese cooking. Arrive early." },
+      fantoni: { area: "Via del Pratello", description: "Classic trattoria with checkered cloths and handmade pasta" },
       "vecchia-stalla": { area: "Via Santo Stefano", description: "Rosa's favorite! Small cremeria with rich, creamy flavors. Perfect after a walk around Santo Stefano." },
       cavour: { area: "Piazza Cavour", description: "Elegant gelato under the porticoes. Their cream flavors are some of the best in town." },
       gianni: { area: "Via San Vitale", description: "A Bologna classic by the Two Towers, known for indulgent flavors like Crema Gianni." },

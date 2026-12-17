@@ -4,6 +4,10 @@
 // 11Dec2026 - Used Composer via Cursor to note ceremony Summer formal looks; welcome is text-only
 // 11Dec2026 - Used Composer via Cursor to rename venue to Palazzo Strazzaroli
 // 16Dec2026 - Used Composer via Cursor to set ceremony start 4:30; new Villa Benni line-art mask
+// 17Dec2026 - Used Composer via Cursor to add Sardinia Notion details URL on the event card
+// 17Dec2026 - Used Composer via Cursor to put Notion/maps/site URLs in Google Calendar and .ics descriptions
+// 17Dec2026 - Used Composer via Cursor to simplify calendar descriptions to site homepage URL only
+// 17Dec2026 - Used Composer via Cursor to set calendar description to bare www.rickyandrosa.com
 
 export interface WeddingEvent {
   /** Stable key; also used to look up translated copy in t.events.list */
@@ -25,6 +29,8 @@ export interface WeddingEvent {
    * Ceremony outfit looks live under /public/dress-code/cutouts/summer-formal; welcome is copy only.
    */
   pinterestBoard?: string;
+  /** Optional external details page (e.g. Notion itinerary); label comes from i18n */
+  detailsUrl?: string;
 }
 
 export const WEDDING_EVENTS: WeddingEvent[] = [
@@ -62,6 +68,8 @@ export const WEDDING_EVENTS: WeddingEvent[] = [
     // Mon 21 – Thu 24 June 2027; place and hotel to be announced
     calendar: { kind: "allDay", startDate: "20270621", endDateExclusive: "20270625" },
     calendarLocation: "Sardinia, Italy",
+    detailsUrl:
+      "https://app.notion.com/p/Sardinia-Post-Wedding-Adventure-3fc40aeef3db80a9842ff84ae30fa08b",
   },
 ];
 
@@ -72,19 +80,34 @@ export function venueMapsUrl(event: WeddingEvent): string | null {
   )}&query_place_id=${event.venue.placeId}`;
 }
 
+/** Plain-text calendar DESCRIPTION / GCal `details` — same bare host for every event. */
+export function calendarDescription(_event?: WeddingEvent): string {
+  return "www.rickyandrosa.com";
+}
+
 function calendarDates(event: WeddingEvent): string {
   return event.calendar.kind === "timed"
     ? `${event.calendar.startUtc}/${event.calendar.endUtc}`
     : `${event.calendar.startDate}/${event.calendar.endDateExclusive}`;
 }
 
+/** RFC 5545 text escapes for DESCRIPTION / LOCATION. */
+function icsEscapeText(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r\n|\n|\r/g, "\\n");
+}
+
 export function googleCalendarUrl(event: WeddingEvent, title: string): string {
+  // URLSearchParams encodes once — correct for GCal `details` (do not pre-encode URLs).
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: title,
     dates: calendarDates(event),
     location: event.calendarLocation,
-    details: "Event details: www.rickyandrosa.com/events",
+    details: calendarDescription(event),
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
@@ -103,9 +126,9 @@ export function icsFile(event: WeddingEvent, title: string): string {
     `UID:rr-wedding-${event.id}@rickyandrosa.com`,
     "DTSTAMP:20261129T000000Z",
     ...when,
-    `SUMMARY:${title}`,
-    `LOCATION:${event.calendarLocation.replace(/,/g, "\\,")}`,
-    "DESCRIPTION:Event details: www.rickyandrosa.com/events",
+    `SUMMARY:${icsEscapeText(title)}`,
+    `LOCATION:${icsEscapeText(event.calendarLocation)}`,
+    `DESCRIPTION:${icsEscapeText(calendarDescription(event))}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");

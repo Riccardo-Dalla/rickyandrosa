@@ -12,6 +12,8 @@
 // 16Dec2026 - Used Composer via Cursor to tighten events bottom so RSVP continues same green
 // 16Dec2026 - Used Composer via Cursor to equalize event card heights via flex stretch
 // 16Dec2026 - Used Composer via Cursor to pull RSVP closer under event cards
+// 17Dec2026 - Used Composer via Cursor to add Sardinia Notion "details here" link on event card
+// 17Dec2026 - Used Composer via Cursor to put Sardinia details link in dress-code slot (no extra card height)
 "use client";
 
 import { useState } from "react";
@@ -121,15 +123,27 @@ export function EventsSection() {
                       </p>
                     )}
 
-                    {/* Always reserve the dress-code line so shorter cards (e.g. Sardinia) match height */}
-                    <p
-                      className={`mt-2.5 font-serif text-[15px] text-rr-green lg:text-base ${
-                        copy?.dressCode ? "" : "invisible"
-                      }`}
-                      aria-hidden={!copy?.dressCode}
-                    >
-                      {copy?.dressCode || "\u00a0"}
-                    </p>
+                    {/* One footer-of-copy line: dress code, Sardinia details link, or invisible spacer — keeps equal card height without stacking both */}
+                    {event.detailsUrl && copy?.detailsLink ? (
+                      <a
+                        href={event.detailsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2.5 inline-flex items-center gap-1 self-center font-serif text-[15px] text-rr-green underline decoration-rr-gold/60 underline-offset-[5px] transition-colors hover:decoration-rr-green lg:text-base"
+                      >
+                        {copy.detailsLink}
+                        <ExternalArrow className="h-3 w-3 text-rr-gold" />
+                      </a>
+                    ) : (
+                      <p
+                        className={`mt-2.5 font-serif text-[15px] text-rr-green lg:text-base ${
+                          copy?.dressCode ? "" : "invisible"
+                        }`}
+                        aria-hidden={!copy?.dressCode}
+                      >
+                        {copy?.dressCode || "\u00a0"}
+                      </p>
+                    )}
 
                     {/* Pinned to the bottom so all cards end on the same line */}
                     <div className="mt-auto pt-5 lg:pt-6">
