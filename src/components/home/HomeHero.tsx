@@ -52,6 +52,8 @@
 // 16Dec2026 - Used Composer via Cursor to keep Daymaniyat and El Nido hero clips out of first three shuffle slots
 // 16Dec2026 - Used Composer via Cursor to cache-bust after last-R-and-A-only rock blur
 // 18Dec2026 - Used Composer via Cursor to serve cleaned Daymaniyat hero clips (landscape + vertical) from R2
+// 18Dec2026 - Used Composer via Cursor to drop Daymaniyat from deferred openers (El Nido only)
+// 18Dec2026 - Used Composer via Cursor to defer El Nido, Tortuguero, and Kawasan from first three slots
 // 16Dec2026 - Used Composer via Cursor to restore Pinyon Script for Rosa & Riccardo names
 // 16Dec2026 - Used Composer via Cursor to style hero & alone in Great Vibes (flourished glyph)
 // 16Dec2026 - Used Composer via Cursor to restore Rosa & Riccardo title amp/tracking from before Great Vibes pass
@@ -132,10 +134,14 @@ function shuffleArray<T>(arr: T[]): T[] {
   return shuffled;
 }
 
-/** Never open the hero on these clips — keep them at index ≥ 3 after shuffle. */
+/**
+ * Never open the hero on these clips — keep them at index ≥ 3 after shuffle.
+ * Daymaniyat is intentionally not deferred.
+ */
 const DEFERRED_OPENER_FILES = new Set([
   "GH010152_1773561192800.mp4", // El Nido, Philippines
-  "IMG2659_00000300.mp4", // Daymaniyat Islands, Oman
+  "GH010071_1732989066470.mp4", // Tortuguero, Costa Rica
+  "GH010273_1773562971855.mp4", // Kawasan Falls, Philippines
 ]);
 const DEFERRED_OPENER_MIN_INDEX = 3;
 
@@ -147,7 +153,7 @@ function isDeferredOpener(video: HeroVideo): boolean {
   return DEFERRED_OPENER_FILES.has(heroFileName(video));
 }
 
-/** After Fisher–Yates, swap Daymaniyat / El Nido out of slots 0–2 into later free slots. */
+/** After Fisher–Yates, swap deferred clips out of slots 0–2 into later free slots. */
 function enforceDeferredOpeners(queue: HeroVideo[]): HeroVideo[] {
   const out = [...queue];
   for (let i = 0; i < DEFERRED_OPENER_MIN_INDEX && i < out.length; i++) {
