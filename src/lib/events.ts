@@ -10,6 +10,7 @@
 // 17Dec2026 - Used Composer via Cursor to set calendar description to bare www.rickyandrosa.com
 // 17Dec2026 - Used Composer via Cursor to point Sardinia details at /sardinia Notion embed
 // 17Dec2026 - Used Composer via Cursor to point Sardinia details at /sardegna
+// 17Dec2026 - Muse updated Villa Benni illustration to new logo (site green mask)
 
 export interface WeddingEvent {
   /** Stable key; also used to look up translated copy in t.events.list */
