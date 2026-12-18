@@ -349,7 +349,7 @@ const en = {
       orsa: { area: "University quarter", description: "A lively student-quarter osteria with shared tables. Go for the tagliatelle al ragù." },
       santa: { area: "Via Urbana", description: "A warm, family-run trattoria loved for its handmade pasta and classic Bolognese cooking." },
       diana: { area: "Via Volturno", description: "Old-school elegance: white tablecloths, the bollito cart and perfect tortellini in brodo." },
-      pescherie: { area: "Quadrilatero", description: "The old market lanes, packed with salumerie and wine bars. Grab a board of mortadella and a glass outside." },
+      pescherie: { area: "Quadrilatero", description: "The old market lanes, packed with salumerie and wine bars. Grab some tigelle and a glass of wine." },
       "piccola-baita": { area: "Via Saragozza", description: "A much-loved neighborhood deli on Via Saragozza, on the way to San Luca. Meet the owner at the wedding." },
       "borgo-delle-erbe": { area: "Via Ugo Bassi", description: "Get away from the heat and grab a bite in this indoor market." },
       "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Bologna fast-food, terrace with a view upstairs." },

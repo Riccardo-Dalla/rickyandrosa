@@ -320,7 +320,7 @@ const it: Translations = {
       orsa: { area: "Zona universitaria", description: "Osteria vivace in zona universitaria, con tavoli condivisi. Da provare le tagliatelle al ragù." },
       santa: { area: "Via Urbana", description: "Trattoria accogliente a conduzione familiare, amata per la pasta fatta a mano e la cucina bolognese classica." },
       diana: { area: "Via Volturno", description: "Eleganza d'altri tempi: tovaglie bianche, il carrello dei bolliti e tortellini in brodo perfetti." },
-      pescherie: { area: "Quadrilatero", description: "Le vie dell'antico mercato, piene di salumerie e osterie. Un tagliere di mortadella e un calice all'aperto." },
+      pescherie: { area: "Quadrilatero", description: "Le vie dell'antico mercato, piene di salumerie e osterie. Prendete delle tigelle e un calice di vino." },
       "piccola-baita": { area: "Via Saragozza", description: "Una gastronomia di quartiere amatissima in Via Saragozza, sulla strada per San Luca. Incontrate il proprietario al matrimonio." },
       "borgo-delle-erbe": { area: "Via Ugo Bassi", description: "Rifugiatevi dal caldo e fate uno spuntino in questo mercato coperto." },
       "bottega-portici": { area: "Piazza di Porta Ravegnana", description: "Fast food bolognese, con terrazza panoramica al piano di sopra." },
