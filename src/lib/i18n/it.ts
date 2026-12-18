@@ -214,7 +214,7 @@ const it: Translations = {
     list: {
       welcome: {
         name: "Festa di Benvenuto",
-        description: "Una serata nel cuore di Bologna per dare il benvenuto a tutti con cocktail e gelato.",
+        description: "Una serata nel cuore di Bologna per dare il benvenuto ai nostri amici e familiari più stretti.",
         when: "Venerdì 18 giugno",
         venue: "Palazzo Strazzaroli, Bologna",
         dressCode: "Dress code: Cocktail",

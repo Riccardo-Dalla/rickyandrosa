@@ -232,7 +232,7 @@ const en = {
     list: {
       welcome: {
         name: "Welcome Party",
-        description: "An evening in the heart of Bologna to welcome everyone with cocktails and gelato.",
+        description: "An evening in the heart of Bologna to welcome our closest friends and family.",
         when: "Friday, June 18",
         venue: "Palazzo Strazzaroli, Bologna",
         dressCode: "Dress code: Cocktail Attire",
