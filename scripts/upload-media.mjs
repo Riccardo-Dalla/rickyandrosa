@@ -8,6 +8,7 @@
 // 16Dec2026 - Used Composer via Cursor to sync HERO_CACHE_BUST after milder rock-lettering blur
 // 16Dec2026 - Used Composer via Cursor to sync HERO_CACHE_BUST after right-side rocks-only milder blur
 // 16Dec2026 - Used Composer via Cursor to sync HERO_CACHE_BUST after last-R-and-A-only rock blur
+// 18Dec2026 - Used Composer via Cursor to sync HERO_CACHE_BUST after cleaned Daymaniyat landscape+vertical upload
 import { S3Client, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { resolve, join, relative, basename } from "path";
@@ -24,7 +25,7 @@ if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_N
 
 const MEDIA_DOMAIN = "https://media.rickyandrosa.com";
 /** Keep in sync with HERO_CACHE_BUST in src/app/page.tsx — CF caches ?v= separately from bare URL. */
-const HERO_CACHE_BUST = "v=20261216d";
+const HERO_CACHE_BUST = "v=20261218a";
 const HERO_GOLD_PNGS = new Set(["rosa-gold.png", "riccardo-gold.png", "rr-amp-gold.png"]);
 
 const s3 = new S3Client({

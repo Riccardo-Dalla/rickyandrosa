@@ -51,6 +51,7 @@
 // 16Dec2026 - Used Composer via Cursor to restore thinner hero scroll arrow stroke/size
 // 16Dec2026 - Used Composer via Cursor to keep Daymaniyat and El Nido hero clips out of first three shuffle slots
 // 16Dec2026 - Used Composer via Cursor to cache-bust after last-R-and-A-only rock blur
+// 18Dec2026 - Used Composer via Cursor to serve cleaned Daymaniyat hero clips (landscape + vertical) from R2
 // 16Dec2026 - Used Composer via Cursor to restore Pinyon Script for Rosa & Riccardo names
 // 16Dec2026 - Used Composer via Cursor to style hero & alone in Great Vibes (flourished glyph)
 // 16Dec2026 - Used Composer via Cursor to restore Rosa & Riccardo title amp/tracking from before Great Vibes pass
@@ -67,12 +68,14 @@ let homeHasAnimated = false;
 
 const MEDIA_BASE = "https://media.rickyandrosa.com";
 /** Bumps when hero MP4s change so browsers drop old immutable caches. */
-const HERO_CACHE_BUST = "v=20261216d";
+const HERO_CACHE_BUST = "v=20261218a";
 /** Fleetwood Mac — “I want to be with you everywhere”. Upload via `npm run upload-media`. */
 const HOME_MUSIC = `${MEDIA_BASE}/everywhere.mp3`;
 
 interface HeroVideo {
   src: string;
+  /** Optional vertical crop for phones / portrait; landscape `src` stays the desktop default. */
+  srcPortrait?: string;
   objectPosition?: string;
   location: string;
 }
@@ -82,11 +85,17 @@ function heroSrc(file: string) {
 }
 
 /** Bumps when the poster JPGs change. */
-const HERO_POSTER_CACHE_BUST = "p=20261216d";
+const HERO_POSTER_CACHE_BUST = "p=20261218a";
 
 /** Still of the clip (hero-videos/posters/<name>.jpg), shown only when autoplay is blocked. */
 function heroPoster(videoSrc: string) {
-  const file = videoSrc.split("/").pop()!.split("?")[0].replace(/\.mp4$/, ".jpg");
+  // Portrait files are `*_vertical.mp4`; poster always uses the landscape basename.
+  const file = videoSrc
+    .split("/")
+    .pop()!
+    .split("?")[0]
+    .replace(/_vertical\.mp4$/, ".mp4")
+    .replace(/\.mp4$/, ".jpg");
   return `${MEDIA_BASE}/hero-videos/posters/${file}?${HERO_POSTER_CACHE_BUST}`;
 }
 
@@ -106,7 +115,11 @@ const HERO_VIDEOS: HeroVideo[] = [
   { src: heroSrc("Dubai00000000.mp4"), location: "Dubai, UAE" },
   { src: heroSrc("DubaiDesert00000360.mp4"), objectPosition: "45% 50%", location: "Arabian Desert" },
   { src: heroSrc("DubaiDunes00000000.mp4"), location: "Arabian Desert" },
-  { src: heroSrc("IMG2659_00000300.mp4"), location: "Daymaniyat Islands, Oman" },
+  {
+    src: heroSrc("IMG2659_00000300.mp4"),
+    srcPortrait: heroSrc("IMG2659_00000300_vertical.mp4"),
+    location: "Daymaniyat Islands, Oman",
+  },
   { src: heroSrc("Finland00002000.mp4"), location: "Pyhäjärvi, Finland" },
 ];
 
@@ -278,6 +291,7 @@ function useRotatingVideo(intervalMs = 8000) {
 
   return {
     current,
+    next,
     nextSrc: next?.src ?? null,
     advance: requestAdvance,
     skipForward: commitAdvance,
@@ -392,6 +406,7 @@ export function HomeHero() {
   const { t } = useI18n();
   const {
     current: currentVideo,
+    next: nextVideo,
     nextSrc,
     advance,
     skipForward,
@@ -528,13 +543,13 @@ export function HomeHero() {
       style={{ WebkitTouchCallout: "none", touchAction: "pan-y" }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {nextSrc && (
+      {nextVideo && (
         <video
-          key={nextSrc}
+          key={nextVideo.src}
           ref={(el) => {
             preloadRef.current = el;
           }}
-          src={nextSrc}
+          {...(nextVideo.srcPortrait ? {} : { src: nextVideo.src })}
           preload="auto"
           muted
           playsInline
@@ -544,7 +559,17 @@ export function HomeHero() {
             // Fallback when canplaythrough never fires (some mobile browsers)
             if (e.currentTarget.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) onNextReady();
           }}
-        />
+        >
+          {nextVideo.srcPortrait ? (
+            <>
+              <source
+                src={nextVideo.srcPortrait}
+                media="(max-width: 767px), (orientation: portrait)"
+              />
+              <source src={nextVideo.src} />
+            </>
+          ) : null}
+        </video>
       )}
       <AnimatePresence mode="popLayout">
         {currentVideo && (
@@ -563,12 +588,25 @@ export function HomeHero() {
             transition={{ duration: 1.5 }}
             className="absolute inset-0 h-full w-full object-cover"
             style={{ objectPosition: currentVideo.objectPosition }}
-            src={currentVideo.src}
+            {...(currentVideo.srcPortrait ? {} : { src: currentVideo.src })}
             onPlaying={onPlaying}
             onEnded={(e) => {
-              if (e.currentTarget.src.includes(activeSrcRef.current.split("?")[0])) advance();
+              const active = e.currentTarget.currentSrc || e.currentTarget.src;
+              if (active.includes(activeSrcRef.current.split("?")[0]) || active.includes("IMG2659_00000300")) {
+                advance();
+              }
             }}
-          />
+          >
+            {currentVideo.srcPortrait ? (
+              <>
+                <source
+                  src={currentVideo.srcPortrait}
+                  media="(max-width: 767px), (orientation: portrait)"
+                />
+                <source src={currentVideo.src} />
+              </>
+            ) : null}
+          </motion.video>
         )}
       </AnimatePresence>
       {/* Autoplay blocked: a still of each clip in its place (tap anywhere to play) */}
