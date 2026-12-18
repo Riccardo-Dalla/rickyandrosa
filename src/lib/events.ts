@@ -52,7 +52,7 @@ export const WEDDING_EVENTS: WeddingEvent[] = [
   },
   {
     id: "ceremony",
-    illustration: "/events/ceremony-villa.png",
+    illustration: "/events/ceremony-villa.svg",
     venue: {
       name: "Villa Benni",
       placeId: "ChIJIcE_3fXUf0cRmFueX-CR4UU",
