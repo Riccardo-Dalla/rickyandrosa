@@ -381,7 +381,7 @@ const it: Translations = {
       ctaHint: "Ecco il nostro itinerario consigliato",
       walk: "Percorrilo su Google Maps",
       dinnerOr: "oppure",
-      sections: { morning: "Mattina", lunch: "Pranzo", afternoon: "Pomeriggio", aperitivo: "Aperitivo", dinner: "Cena" } as Record<string, string>,
+      sections: { morning: "Mattina", lunch: "Pranzo", afternoon: "Pomeriggio", dinner: "Cena" } as Record<string, string>,
       stops: {
         "piazza-maggiore": { note: "Il cuore di Bologna. Un cappuccino in piazza, poi entrate in San Petronio per vedere la grande meridiana." },
         nettuno: {
@@ -404,9 +404,8 @@ const it: Translations = {
         },
         "vecchia-stalla": { note: "Pausa gelato, a pochi passi sulla stessa via: una piccola cremeria dai gusti ricchi e cremosi." },
         "san-luca": {
-          note: "Dal trenino San Luca Express a Piazza Galvani salite al santuario sul colle (oppure a piedi sotto i portici in salita — circa 1 ora e 15 minuti). Godetevi la luce dorata, poi tornate a Piazza Galvani per l'aperitivo.",
+          note: "Dal trenino San Luca Express a Piazza Galvani salite al santuario sul colle (oppure a piedi sotto i portici in salita — circa 1 ora e 15 minuti). Godetevi la luce dorata, poi tornate a Piazza Galvani per la cena.",
         },
-        "le-stanze": { note: "Cocktail sotto affreschi rinascimentali in un'antica cappella, prima di cena." },
         diana: { note: "Eleganza d'altri tempi e tovaglie bianche." },
         santa: { note: "Trattoria familiare e accogliente." },
       },

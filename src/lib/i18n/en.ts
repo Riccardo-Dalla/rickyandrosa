@@ -409,7 +409,7 @@ const en = {
       ctaHint: "Here's our recommended itinerary",
       walk: "Walk it in Google Maps",
       dinnerOr: "or",
-      sections: { morning: "Morning", lunch: "Lunch", afternoon: "Afternoon", aperitivo: "Aperitivo", dinner: "Dinner" } as Record<string, string>,
+      sections: { morning: "Morning", lunch: "Lunch", afternoon: "Afternoon", dinner: "Dinner" } as Record<string, string>,
       stops: {
         "piazza-maggiore": { note: "The heart of Bologna. Start with a cappuccino on the piazza, then step inside San Petronio to see its giant meridian line." },
         nettuno: {
@@ -432,9 +432,8 @@ const en = {
         },
         "vecchia-stalla": { note: "Your gelato break, a few doors down the same street: a small cremeria with rich, creamy flavors." },
         "san-luca": {
-          note: "Ride the San Luca Express trenino from Piazza Galvani up to the hilltop sanctuary (or walk the portico uphill — about 1 hour 15 minutes). Catch the golden light, then ride back down to Piazza Galvani for aperitivo.",
+          note: "Ride the San Luca Express trenino from Piazza Galvani up to the hilltop sanctuary (or walk the portico uphill — about 1 hour 15 minutes). Catch the golden light, then ride back down to Piazza Galvani for dinner.",
         },
-        "le-stanze": { note: "Cocktails under Renaissance frescoes in a former chapel, before dinner." },
         diana: { note: "Old-school elegance and white tablecloths." },
         santa: { note: "Warm family-run trattoria." },
       } as Record<string, { note: string; noteLink?: StopNoteLink; noteAfter?: string }>,

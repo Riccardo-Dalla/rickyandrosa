@@ -10,6 +10,7 @@
 // 17Dec2026 - Used Composer via Cursor to split restaurants into Quick eats / Full meal groups
 // 17Dec2026 - Used Composer via Cursor to reorder Quick eats (Orsa, Portici, Pescherie, Baita, Stanze, Borgo)
 // 17Dec2026 - Used Composer via Cursor to regroup restaurants: lunch / dinner / anytime
+// 20Dec2026 - Used Muse to remove the aperitivo section (Le Stanze) from the one-day itinerary
 
 export type GuideCategory = "restaurants" | "gelato" | "sights";
 
@@ -106,7 +107,6 @@ export const ITINERARY_STOP_IDS = [
   "santo-stefano",
   "vecchia-stalla",
   "san-luca",
-  "le-stanze",
 ] as const;
 
 /** Piazza Galvani — San Luca Express trenino start and end. */
@@ -116,14 +116,13 @@ export const PIAZZA_GALVANI = { lat: 44.49185, lng: 11.34335, name: "Piazza Galv
 export const PIAZZA_GALVANI_MAPS_URL =
   "https://www.google.com/maps/place/P.zza+Galvani,+40124+Bologna+BO,+Italy/@44.49185,11.34335,17z/data=!4m6!3m5!1s0x477fd4bfe8b36de1:0x5da839fb80038ee2!8m2!3d44.4916569!4d11.3429427!16s%2Fg%2F11cn3d_ddq";
 
-export type ItinerarySectionKey = "morning" | "lunch" | "afternoon" | "aperitivo" | "dinner";
+export type ItinerarySectionKey = "morning" | "lunch" | "afternoon" | "dinner";
 
 /** The day split into sections. Dinner lists two restaurant alternatives (not walking stops). */
 export const ITINERARY_SECTIONS: { key: ItinerarySectionKey; stopIds: string[] }[] = [
   { key: "morning", stopIds: ["piazza-maggiore", "nettuno", "archiginnasio"] },
   { key: "lunch", stopIds: ["pescherie"] },
   { key: "afternoon", stopIds: ["due-torri", "santo-stefano", "vecchia-stalla", "san-luca"] },
-  { key: "aperitivo", stopIds: ["le-stanze"] },
   { key: "dinner", stopIds: ["diana", "santa"] },
 ];
 
